@@ -1,6 +1,8 @@
 // Ekushia PocketBase collections (PRD v2). Rules restate docs/PRD.md; the PRD
 // wins. All datetimes are UTC. PocketBase adds `id`, `created` and `updated`
 // to every collection; they are written below as created_at / updated_at.
+// The Go migrations name them `created` and `updated` (PocketBase default);
+// check_stats has neither.
 //
 // No collection is publicly readable. The public web only calls
 // POST /api/check and POST /api/reports on the API Server.
@@ -16,10 +18,19 @@ Enum keyword_pattern {
 	pay_first       // pay before working
 	sensitive_data  // OTP, card number, KTP/KK before a contract
 	run_code        // run unknown code or install an unknown meeting app
-	chat_only       // off-platform chat only, pressure to decide
+	chat_only       // off-platform chat only, chat-only interview
 	free_email      // recruiter on a free email domain
 	sold_account    // platform accounts sold by third parties
 	fake_login      // login page outside the official domain
+	// from docs/data/remote-job-scam-indicators.json (keyword-curation.md)
+	fake_check      // a check or transfer to buy equipment from their vendor
+	task_scam       // paid tasks, top up a balance to withdraw
+	money_mule      // receive and pass on money or parcels
+	too_good        // pay or promises far above the market
+	urgency         // pressure to decide now (moved out of chat_only)
+	unsolicited     // contacted without applying
+	too_fast        // hired without a process
+	vague_job       // tasks and company left vague
 }
 
 // Seed list of known platforms, edited in the PocketBase dashboard. Used to
@@ -40,13 +51,13 @@ Table platforms {
 // weight_override, when set by the team, wins.
 Table keywords {
 	id TEXT [primary key]
-	phrase TEXT [not null, unique]   // lowercase, matched as a substring
+	phrase TEXT [not null, unique]   // lowercase, Indonesian or English, matched on word boundaries
 	pattern keyword_pattern [not null]
 	source TEXT                      // where the seed came from, e.g. "chat #53"
 	bad_hits INTEGER [not null, default: 0]
 	other_hits INTEGER [not null, default: 0]
 	weight REAL [not null, default: 1.5]
-	weight_override REAL             // null unless the team sets it
+	weight_override REAL             // 0 = unset (PocketBase numbers are never null); set is_active=0 to silence
 	is_active INTEGER [not null, default: 1]
 	weights_updated_at TEXT
 	created_at TEXT [not null]

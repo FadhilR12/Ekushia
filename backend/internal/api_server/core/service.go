@@ -1,0 +1,104 @@
+package core
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"time"
+
+	"github.com/ghazlabs/ekushia/backend/internal/shared/utils"
+)
+
+// maxPageText caps the fetched page text that is scanned.
+const maxPageText = 200_000
+
+type Service interface {
+	// Check recommends how careful the reader should be with what they
+	// pasted. The input is never stored or logged.
+	Check(ctx context.Context, req CheckRequest) (*CheckResult, error)
+}
+
+type ServiceConfig struct {
+	Storage     Storage     `validate:"required"`
+	PageFetcher PageFetcher `validate:"required"`
+	// Now returns the current time, time.Now when nil.
+	Now func() time.Time
+	// Logger logs the failures that don't fail the check, slog.Default when
+	// nil.
+	Logger *slog.Logger
+}
+
+func NewService(cfg ServiceConfig) (Service, error) {
+	err := utils.ValidateStruct(cfg)
+	if err != nil {
+		return nil, fmt.Errorf("invalid config: %w", err)
+	}
+	if cfg.Now == nil {
+		cfg.Now = time.Now
+	}
+	if cfg.Logger == nil {
+		cfg.Logger = slog.Default()
+	}
+	return &service{ServiceConfig: cfg}, nil
+}
+
+type service struct {
+	ServiceConfig
+}
+
+func (s *service) Check(ctx context.Context, req CheckRequest) (*CheckResult, error) {
+	raw, err := req.validate()
+	if err != nil {
+		return nil, err
+	}
+	input := normalize(raw)
+	ex := extract(input)
+
+	// the page of the first link adds its visible text; a page that can't
+	// be read leaves the link text only
+	var page string
+	if len(ex.URLs) > 0 {
+		text, err := s.PageFetcher.Fetch(ctx, ex.URLs[0])
+		if err != nil {
+			// the error carries the link, which is part of the input and
+			// must not be logged
+			s.Logger.Info("failed to fetch the linked page, checking the pasted text only")
+		} else {
+			page = normalize(text)
+			if len(page) > maxPageText {
+				page = page[:maxPageText]
+			}
+		}
+	}
+
+	keywords, err := s.Storage.ListActiveKeywords(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list the keywords: %w", err)
+	}
+	platforms, err := s.Storage.ListPlatforms(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list the platforms: %w", err)
+	}
+
+	found := findKeywords(input, page, keywords)
+	platform := recognizePlatform(input, ex, platforms)
+
+	var stats *ReportStats
+	if platform != nil {
+		st, err := s.Storage.GetReportStats(ctx, platform.ID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to count the reports of %v: %w", platform.Name, err)
+		}
+		stats = &st
+	}
+
+	tier := decideTier(score(found, stats), stats)
+	result := buildResult(tier, found, platform, stats)
+
+	day := s.Now().UTC().Format(time.DateOnly)
+	err = s.Storage.IncrementCheckStat(ctx, day, tier)
+	if err != nil {
+		s.Logger.Error("failed to count the check", "err", err, "day", day, "tier", tier)
+	}
+	return &result, nil
+}

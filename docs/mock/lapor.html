@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekushia: ceritakan pengalamanmu dengan lowongan remote</title>
+<meta name="description" content="Ceritakan pengalamanmu dengan sebuah lowongan atau recruiter. Ceritamu tidak ditampilkan ke publik dan membantu Ekushia memberi saran yang lebih tepat ke anggota IDNRemote.">
+<meta name="theme-color" content="#090b0a">
+<meta property="og:title" content="Ekushia: ceritakan pengalamanmu dengan lowongan remote">
+<meta property="og:description" content="Ceritamu tidak ditampilkan ke publik. Kami memakainya untuk menyusun saran bagi anggota lain.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090b0a'/%3E%3Cpath d='M10 9h12M10 16h9M10 23h12M10 9v14' stroke='%23b6d8a8' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Token dan dasar sama dengan index.html */
+  :root {
+    --bg: #090b0a;
+    --panel: #101311;
+    --panel-2: #141815;
+    --text: #f4f0e8;
+    --muted: rgba(244, 240, 232, 0.64);
+    --faint: rgba(244, 240, 232, 0.52);
+    --line: rgba(244, 240, 232, 0.12);
+    --line-strong: rgba(244, 240, 232, 0.22);
+    --accent: #8fbc8f;
+    --accent-strong: #b6d8a8;
+    --error: #f3b6a8;
+    --amber: #e8c67a;
+    --container: 1080px;
+    --gutter: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  button, input, textarea { font: inherit; color: inherit; }
+  .display { font-family: "Space Grotesk", system-ui, sans-serif; }
+
+  :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+
+  .skip-link {
+    position: absolute;
+    /* Sejajar dengan garis kiri container, bukan menempel ke tepi layar */
+    left: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); top: -60px;
+    z-index: 20;
+    padding: 0.6rem 1rem;
+    background: var(--accent-strong);
+    color: #0b120c;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 8px; }
+
+  .u-draw {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size .25s ease, color .15s;
+  }
+  .u-draw:hover { background-size: 100% 1px; }
+
+  .enter > * { animation: enter .6s cubic-bezier(.2,.7,.2,1) both; }
+  .enter > *:nth-child(2) { animation-delay: .06s; }
+  .enter > *:nth-child(3) { animation-delay: .12s; }
+  .enter > *:nth-child(4) { animation-delay: .18s; }
+  @keyframes enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .container {
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+
+  /* ---------- Navbar ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(9, 11, 10, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header .container {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .nav { display: flex; gap: 0.35rem; margin-right: -0.85rem; }
+  .nav a, .nav button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.85rem;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .15s, border-color .15s, transform .15s;
+  }
+  .nav a:hover, .nav button:hover { color: var(--text); border-color: var(--line); }
+  .nav a:active, .nav button:active { transform: scale(0.97); }
+  .nav a[aria-current="page"] { color: var(--text); border-color: var(--line); }
+
+  /* ---------- Halaman lapor ---------- */
+  main { flex: 1; padding: 56px 0 88px; }
+  .report { max-width: 640px; margin: 0 auto; }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--text); }
+
+  .report h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5.2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .lead {
+    margin: 1rem 0 0;
+    max-width: 56ch;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .privacy {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+    margin: 1.6rem 0 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .privacy svg { flex: none; width: 18px; height: 18px; margin-top: 0.1rem; color: var(--accent-strong); }
+  .privacy b { color: var(--text); font-weight: 500; }
+
+  /* Form */
+  .form { margin-top: 2.4rem; display: grid; gap: 2.4rem; }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 1.4rem; }
+  legend {
+    padding: 0;
+    margin-bottom: 1.4rem;
+    width: 100%;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  legend .num {
+    font-family: "Geist Mono", monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--faint);
+    letter-spacing: 0.1em;
+  }
+
+  .field { display: grid; gap: 0.45rem; }
+  .field > label, .field .label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .opt { font-weight: 400; color: var(--faint); }
+  .help { margin: 0; font-size: 0.76rem; color: var(--faint); }
+  .input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.95rem;
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 0.75rem;
+    font-size: 16px;
+    line-height: 1.5;
+    transition: border-color .15s, background .15s;
+  }
+  .input::placeholder { color: var(--faint); }
+  .input:hover { border-color: rgba(244,240,232,0.34); }
+  .input:focus-visible { outline: none; border-color: var(--accent-strong); background: var(--panel-2); }
+  textarea.input { resize: vertical; min-height: 132px; }
+  .input[aria-invalid="true"] { border-color: rgba(243,182,168,0.7); background: rgba(243,182,168,0.04); }
+  .input[aria-invalid="true"]:focus-visible { border-color: var(--error); }
+  .field__error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--error);
+    animation: err-in .2s ease both;
+  }
+  .field__error::before, .form__status.error::before {
+    content: "";
+    flex: none;
+    width: 15px; height: 15px;
+    margin-top: 0.12rem;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  @keyframes err-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+  .field__error:empty { display: none; }
+  .count { justify-self: end; font-size: 0.72rem; color: var(--faint); margin-top: -0.2rem; }
+
+  /* Pilihan (radio dan checkbox) sebagai baris yang bisa diklik */
+  .choices { display: grid; gap: 0.5rem; }
+  .choices.two { grid-template-columns: 1fr 1fr; }
+  .choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.65rem 0.95rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color .15s, color .15s, transform .15s, background .15s;
+  }
+  .choice:hover { border-color: var(--line-strong); color: var(--text); transform: translateY(-1px); }
+  .choice input, .check input {
+    flex: none;
+    appearance: none;
+    width: 18px; height: 18px;
+    margin: 0;
+    border: 1.5px solid var(--line-strong);
+    background: transparent;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .choice input[type="radio"] { border-radius: 50%; }
+  .choice input[type="checkbox"], .check input { border-radius: 5px; }
+  .choice input:checked, .check input:checked { border-color: var(--accent-strong); background: var(--accent-strong); }
+  .choice input[type="radio"]:checked { background: transparent; box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 9px var(--accent-strong); }
+  .choice input[type="checkbox"]:checked::after, .check input:checked::after {
+    content: "";
+    width: 9px; height: 5px;
+    border-left: 2px solid #0b120c;
+    border-bottom: 2px solid #0b120c;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+  .choice:has(input:checked) { border-color: rgba(182,216,168,0.5); color: var(--text); background: var(--panel-2); }
+  .choice input:focus-visible, .check input:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+
+  /* "Hal lain" */
+  .other-field { display: none; }
+  .other-field.show { display: grid; animation: err-in .2s ease both; }
+
+  /* Bagian kirim: persetujuan tepat di atas tombol */
+  .submit-area {
+    display: grid;
+    gap: 1.2rem;
+    padding-top: 1.8rem;
+    border-top: 1px solid var(--line);
+  }
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 44px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .check:hover, .check:has(input:checked) { color: var(--text); }
+  .check input { margin-top: 0.15rem; }
+  .check input[aria-invalid="true"] { border-color: var(--error); }
+
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+  .actions { display: grid; gap: 0.75rem; justify-items: start; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 1.6rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent-strong);
+    color: #0b120c;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .15s, background .2s, box-shadow .2s;
+  }
+  .btn:hover { background: #c6e4ba; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(182,216,168,0.18); }
+  .btn:active { transform: translateY(0) scale(0.96); box-shadow: none; }
+  .btn[aria-busy="true"] { opacity: 0.6; pointer-events: none; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line-strong); }
+  .btn.ghost:hover { border-color: var(--text); box-shadow: none; }
+  .form__status { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .form__status:empty { display: none; }
+  .form__status.error {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid rgba(243,182,168,0.3);
+    background: rgba(243,182,168,0.06);
+    border-radius: 0.75rem;
+    color: var(--error);
+  }
+  .form__status.error:empty { display: none; }
+  .after { margin: 0; font-size: 0.76rem; color: var(--faint); }
+
+  /* Terkirim */
+  .sent { display: none; max-width: 560px; margin: 0 auto; text-align: center; padding-top: 6vh; }
+  .sent-mark {
+    width: 64px; height: 64px;
+    margin: 0 auto 1.6rem;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    border: 1px solid rgba(182,216,168,0.4);
+    background: radial-gradient(circle, rgba(143,188,143,0.16), transparent 70%);
+    color: var(--accent-strong);
+  }
+  .sent-mark svg { width: 26px; height: 26px; }
+  .sent-mark path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: draw .6s .2s ease forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .sent h1 { margin: 0; font-size: clamp(1.8rem, 4.6vw, 2.6rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; }
+  .sent p { margin: 1rem auto 0; max-width: 46ch; color: var(--muted); font-size: 0.9rem; }
+  .sent .row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 2rem; }
+  .sent:focus { outline: none; }
+  body.is-sent .report { display: none; }
+  body.is-sent .sent { display: block; }
+
+  /* ---------- Footer ---------- */
+  .site-footer { border-top: 1px solid var(--line); }
+  .site-footer .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--faint);
+  }
+  .site-footer button {
+    min-height: 44px;
+    background: none; border: 0; padding: 0;
+    color: var(--muted); font-size: 0.72rem; cursor: pointer;
+  }
+  .site-footer button:hover { color: var(--text); }
+
+  /* ---------- Dialog ---------- */
+  dialog {
+    max-width: 480px;
+    width: calc(100% - 2 * var(--gutter));
+    padding: 1.6rem;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
+  dialog h2 { margin: 0 0 0.8rem; font-family: "Space Grotesk", sans-serif; font-size: 1.2rem; font-weight: 600; }
+  dialog p { margin: 0 0 0.8rem; font-size: 0.82rem; color: var(--muted); }
+  dialog .close {
+    min-height: 44px;
+    margin-top: 0.6rem;
+    padding: 0 1.2rem;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  @media (max-width: 640px) {
+    main { padding: 32px 0 64px; }
+    .choices.two { grid-template-columns: 1fr; }
+    .actions .btn { width: 100%; }
+    .sent .row .btn { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .sent-mark path { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="skip-link" href="#form-start">Langsung ke formulir</a>
+  <div class="container">
+    <a href="index.html" class="logo">Ekushia</a>
+    <nav class="nav">
+      <a href="lapor.html" class="u-draw" aria-current="page">Ceritakan pengalaman</a>
+      <button type="button" data-open-about>Tentang</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- Formulir -->
+    <section class="report enter" id="report">
+      <a class="back u-draw" href="index.html">← Kembali ke cek lowongan</a>
+      <h1 class="display">Ceritakan pengalamanmu dengan sebuah lowongan</h1>
+      <p class="lead">Pernah melamar, dites, atau dihubungi recruiter? Ceritamu membantu Ekushia memberi saran yang lebih tepat ke anggota lain.</p>
+      <p class="privacy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        <span><b>Ceritamu tidak ditampilkan ke publik.</b> Hanya tim IDNRemote yang membacanya. Tidak perlu daftar atau login.</span>
+      </p>
+
+      <!-- Mock: data-endpoint diganti alamat POST /api/reports milik API Server. -->
+      <form class="form" id="report-form" data-endpoint="/api/reports" novalidate>
+
+        <fieldset id="form-start">
+          <legend><span class="num">01</span>Lowongannya</legend>
+
+          <div class="field">
+            <label for="platform">Nama platform atau perusahaan</label>
+            <p class="field__error" id="platform-error"></p>
+            <input class="input" id="platform" name="platform" type="text" autocomplete="organization" maxlength="80" placeholder="Contoh: Outlier atau Toptal" aria-describedby="platform-error">
+          </div>
+
+          <div class="field">
+            <label for="link">Link atau domain <span class="opt">(tidak wajib)</span></label>
+            <input class="input" id="link" name="link" type="text" inputmode="url" autocomplete="url" maxlength="300" placeholder="outlier.ai atau link lowongannya">
+          </div>
+
+          <div class="field">
+            <label for="received">Pesan atau teks lowongan yang kamu terima <span class="opt">(tidak wajib)</span></label>
+            <textarea class="input" id="received" name="received" maxlength="3000" placeholder="Contoh: Congratulations, you have been shortlisted! To proceed, please pay a registration fee of $25…" aria-describedby="received-help received-count"></textarea>
+            <span class="count" id="received-count">0 / 3.000</span>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="num">02</span>Apa yang terjadi</legend>
+
+          <div class="field">
+            <span class="label" id="outcome-label">Bagaimana akhirnya?</span>
+            <p class="field__error" id="outcome-error"></p>
+            <div class="choices two" role="radiogroup" aria-labelledby="outcome-label" aria-describedby="outcome-error" id="outcome">
+              <label class="choice"><input type="radio" name="outcome" value="paid">Saya menerima bayaran</label>
+              <label class="choice"><input type="radio" name="outcome" value="not_paid">Saya tidak menerima bayaran</label>
+              <label class="choice"><input type="radio" name="outcome" value="in_process">Prosesnya masih berjalan</label>
+              <label class="choice"><input type="radio" name="outcome" value="stopped">Saya berhenti di tengah jalan</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label" id="flags-label">Apa saja yang kamu alami? <span class="opt">(pilih yang sesuai)</span></span>
+            <div class="choices" role="group" aria-labelledby="flags-label">
+              <label class="choice"><input type="checkbox" name="flags" value="pay_first">Diminta bayar sebelum mulai kerja</label>
+              <label class="choice"><input type="checkbox" name="flags" value="sensitive_data">Diminta KTP, data kartu, atau kode OTP sebelum ada kontrak</label>
+              <label class="choice"><input type="checkbox" name="flags" value="run_code">Diminta menjalankan kode atau aplikasi asing di komputer sendiri</label>
+              <label class="choice"><input type="checkbox" name="flags" value="chat_only">Hanya mau dihubungi lewat Telegram atau WhatsApp</label>
+              <label class="choice"><input type="checkbox" name="flags" value="free_email">Recruiter memakai email gratis seperti Gmail</label>
+              <label class="choice"><input type="checkbox" name="flags" value="account_sale">Ditawari membeli akun yang sudah jadi</label>
+              <label class="choice"><input type="checkbox" name="flags" value="fake_login">Diarahkan ke halaman login yang mencurigakan</label>
+              <label class="choice"><input type="checkbox" name="flags" value="other" id="flag-other" aria-controls="other-field">Hal lain yang tidak ada di daftar</label>
+            </div>
+          </div>
+
+          <div class="field other-field" id="other-field">
+            <label for="other">Apa hal lain yang kamu alami?</label>
+            <p class="field__error" id="other-error"></p>
+            <input class="input" id="other" name="other_flag" type="text" maxlength="200" placeholder="Contoh: diminta mengajak teman mendaftar sebelum dibayar" aria-describedby="other-error">
+          </div>
+
+          <div class="field">
+            <label for="story">Ceritakan singkat apa yang terjadi</label>
+            <p class="field__error" id="story-error"></p>
+            <textarea class="input" id="story" name="story" maxlength="2000" placeholder="Contoh: Saya melamar lewat LinkedIn. Recruiter lalu meminta saya pindah ke Telegram dan membayar biaya pelatihan sebelum mulai…" aria-describedby="story-help story-error story-count"></textarea>
+            <span class="count" id="story-count">0 / 2.000</span>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span class="num">03</span>Kontak</legend>
+
+          <div class="field">
+            <label for="contact">WhatsApp atau email <span class="opt">(tidak wajib)</span></label>
+            <p class="help" id="contact-help">Hanya untuk tim, kalau kami perlu bertanya. Dihapus otomatis setelah 90 hari.</p>
+            <input class="input" id="contact" name="contact" type="text" autocomplete="email" maxlength="120" placeholder="Nomor WhatsApp atau alamat email" aria-describedby="contact-help">
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="website">Website</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+        </fieldset>
+
+        <div class="submit-area">
+          <div class="field">
+            <p class="field__error" id="consent-error"></p>
+            <label class="check"><input type="checkbox" id="consent" name="consent" aria-describedby="consent-error">Ini pengalaman saya sendiri dan sesuai kejadian. Saya paham cerita ini tidak ditampilkan ke publik dan dipakai untuk menyusun saran.</label>
+          </div>
+          <p class="form__status" role="status" id="status" data-form-status></p>
+          <div class="actions">
+            <button class="btn" type="submit" id="submit">Kirim cerita</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Terkirim (tampil hanya setelah API menjawab) -->
+    <section class="sent" id="sent" aria-live="polite" tabindex="-1">
+      <div class="sent-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </div>
+      <h1 class="display">Terima kasih, ceritamu sudah kami terima</h1>
+      <p>Ceritamu membantu anggota lain lebih waspada. Kami tidak menampilkannya ke publik.</p>
+      <div class="row">
+        <a class="btn" href="index.html">Cek lowongan lain</a>
+        <button type="button" class="btn ghost" id="again">Ceritakan pengalaman lain</button>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>© 2026 Ekushia, Komunitas IDNRemote</span>
+    <button type="button" class="u-draw" data-open-about>Tentang &amp; hak jawab</button>
+  </div>
+</footer>
+
+<dialog id="about">
+  <h2>Tentang Ekushia</h2>
+  <p>Ekushia membantu kamu memutuskan seberapa hati-hati kamu perlu sebelum melanjutkan sebuah lowongan atau pesan dari recruiter. Sarannya disusun dari tanda bahaya yang sering muncul dan pengalaman anggota komunitas IDNRemote.</p>
+  <p>Hasilnya adalah <b>saran untuk kamu</b>, bukan penilaian terhadap perusahaan mana pun. Teks yang kamu cek tidak kami simpan.</p>
+  <p><b>Hak jawab:</b> perusahaan bisa mengirim email ke tim kami untuk mengoreksi atau menyanggah. Kami membalas dalam 7 hari.</p>
+  <form method="dialog"><button class="close">Tutup</button></form>
+</dialog>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const form = $("report-form");
+  const status = $("status");
+  const fmt = (n) => n.toLocaleString("id-ID");
+
+  // Penghitung karakter
+  [["received", 3000], ["story", 2000]].forEach(([id, max]) => {
+    const el = $(id), out = $(id + "-count");
+    const update = () => { out.textContent = `${fmt(el.value.length)} / ${fmt(max)}`; };
+    el.addEventListener("input", update); update();
+  });
+
+  function setError(id, msg, target) {
+    $(id + "-error").textContent = msg;
+    const el = target || $(id);
+    if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+  }
+  const targetOf = (id) => (id === "outcome" ? $("outcome") : id === "consent" ? $("consent") : $(id));
+
+  // "Hal lain": tampilkan isian saat dicentang
+  $("flag-other").addEventListener("change", (e) => {
+    $("other-field").classList.toggle("show", e.target.checked);
+    if (e.target.checked) $("other").focus();
+    else setError("other", "");
+  });
+
+  // Dicek saat kirim, tidak saat mengetik (aturan form).
+  function validate() {
+    const errors = [];
+    const platform = $("platform").value.trim();
+    if (platform.length < 2) errors.push(["platform", "Tulis nama platform atau perusahaannya, minimal 2 huruf."]);
+    else setError("platform", "");
+
+    const outcome = form.querySelector("input[name=outcome]:checked");
+    if (!outcome) errors.push(["outcome", "Pilih salah satu: bagaimana akhirnya?", $("outcome")]);
+    else setError("outcome", "", $("outcome"));
+
+    const story = $("story").value.trim();
+    if (story.length < 30) errors.push(["story", `Ceritakan sedikit lebih panjang, minimal 30 karakter (sekarang ${story.length}).`]);
+    else setError("story", "");
+
+    if ($("flag-other").checked && !$("other").value.trim()) errors.push(["other", "Tulis hal lain yang kamu alami, atau hapus centang pada pilihan itu."]);
+
+    if (!$("consent").checked) errors.push(["consent", "Centang pernyataan ini dulu supaya ceritamu bisa kami terima.", $("consent")]);
+
+    return errors;
+  }
+
+  function showErrors(errors) {
+    ["platform", "outcome", "story", "other", "consent"].forEach((id) => {
+      const err = errors.find(([x]) => x === id);
+      setError(id, err ? err[1] : "", targetOf(id));
+    });
+  }
+
+  // Setelah kirim pertama gagal, pesan error hilang sendiri begitu isiannya sudah benar,
+  // tapi tidak ada error baru yang muncul saat mengetik.
+  let tried = false;
+  const recheck = () => {
+    if (!tried) return;
+    const errors = validate();
+    document.querySelectorAll(".field__error").forEach((e) => {
+      const id = e.id.replace("-error", "");
+      if (e.textContent && !errors.find(([x]) => x === id)) setError(id, "", targetOf(id));
+    });
+    const left = document.querySelectorAll(".field__error:not(:empty)").length;
+    status.textContent = left ? (left === 1 ? "Masih ada 1 isian yang perlu dilengkapi." : `Masih ada ${left} isian yang perlu dilengkapi.`) : "";
+  };
+  form.addEventListener("input", recheck);
+  form.addEventListener("change", recheck);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if ($("website").value) return; // honeypot
+    tried = true;
+    const errors = validate();
+    showErrors(errors);
+    if (errors.length) {
+      status.className = "form__status error";
+      status.textContent = errors.length === 1 ? "Ada 1 isian yang belum lengkap. Lihat tanda merah di atas." : `Ada ${errors.length} isian yang belum lengkap. Lihat tanda merah di atas.`;
+      const first = targetOf(errors[0][0]);
+      const el = first.matches("input, textarea") ? first : first.querySelector("input");
+      el.focus({ preventScroll: true });
+      el.closest(".field").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const btn = $("submit");
+    btn.setAttribute("aria-busy", "true");
+    status.className = "form__status";
+    const t = setTimeout(() => { status.textContent = "Mengirim…"; }, 300);
+    try {
+      await send(new FormData(form));
+      clearTimeout(t);
+      showSent();
+    } catch {
+      clearTimeout(t);
+      status.className = "form__status error";
+      status.textContent = "Ceritamu belum terkirim. Isianmu masih tersimpan di sini, coba kirim lagi.";
+    } finally {
+      btn.removeAttribute("aria-busy");
+    }
+  });
+
+  // Mock: meniru POST ke data-endpoint. Di aplikasi nyata ini fetch ke API Server.
+  function send(data) {
+    return new Promise((resolve) => setTimeout(resolve, 900));
+  }
+
+  function showSent() {
+    document.body.classList.add("is-sent");
+    window.scrollTo(0, 0);
+    $("sent").focus({ preventScroll: true });
+  }
+
+  $("again").addEventListener("click", () => {
+    form.reset();
+    form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+    $("other-field").classList.remove("show");
+    tried = false;
+    form.querySelectorAll(".field__error").forEach((el) => (el.textContent = ""));
+    ["received", "story"].forEach((id) => $(id).dispatchEvent(new Event("input")));
+    status.textContent = "";
+    document.body.classList.remove("is-sent");
+    window.scrollTo(0, 0);
+    $("platform").focus();
+  });
+
+  document.querySelectorAll("[data-open-about]").forEach((b) =>
+    b.addEventListener("click", () => $("about").showModal())
+  );
+
+  // Akses langsung untuk review: ?state=sent  atau  ?state=errors
+  const q = new URLSearchParams(location.search);
+  if (q.get("state") === "sent") showSent();
+  if (q.get("state") === "errors") form.requestSubmit();
+</script>
+</body>
+</html>

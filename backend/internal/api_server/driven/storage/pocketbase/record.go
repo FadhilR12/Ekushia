@@ -1,0 +1,42 @@
+package pocketbase
+
+import (
+	"github.com/ghazlabs/ekushia/backend/internal/api_server/core"
+	pbcore "github.com/pocketbase/pocketbase/core"
+)
+
+// The PocketBase collections, their fields are named like the core.Field
+// constants.
+const (
+	collectionPlatforms  = "platforms"
+	collectionKeywords   = "keywords"
+	collectionReports    = "reports"
+	collectionCheckStats = "check_stats"
+)
+
+// toKeyword converts a keywords record to a keyword.
+func toKeyword(r *pbcore.Record) core.Keyword {
+	return core.Keyword{
+		ID:             r.Id,
+		Phrase:         r.GetString(core.FieldPhrase),
+		Pattern:        core.Pattern(r.GetString(core.FieldPattern)),
+		Weight:         r.GetFloat(core.FieldWeight),
+		WeightOverride: r.GetFloat(core.FieldWeightOverride),
+		IsActive:       r.GetBool(core.FieldIsActive),
+	}
+}
+
+// toPlatform converts a platforms record to a platform.
+func toPlatform(r *pbcore.Record) core.Platform {
+	var aliases, domains, emailDomains []string
+	_ = r.UnmarshalJSONField(core.FieldAliases, &aliases)
+	_ = r.UnmarshalJSONField(core.FieldDomains, &domains)
+	_ = r.UnmarshalJSONField(core.FieldEmailDomains, &emailDomains)
+	return core.Platform{
+		ID:           r.Id,
+		Name:         r.GetString(core.FieldName),
+		Aliases:      aliases,
+		Domains:      domains,
+		EmailDomains: emailDomains,
+	}
+}

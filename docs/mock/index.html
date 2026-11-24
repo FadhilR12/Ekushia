@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekushia: cek lowongan kerja remote sebelum melamar</title>
+<meta name="description" content="Tempel link, teks lowongan, atau pesan recruiter. Ekushia memberi saran langkah berikutnya dari tanda bahaya dan pengalaman anggota komunitas IDNRemote.">
+<meta name="theme-color" content="#090b0a">
+<meta property="og:title" content="Ekushia: cek lowongan kerja remote sebelum melamar">
+<meta property="og:description" content="Tempel link atau pesan recruiter, dapatkan saran langkah berikutnya dari pengalaman anggota IDNRemote.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090b0a'/%3E%3Cpath d='M10 9h12M10 16h9M10 23h12M10 9v14' stroke='%23b6d8a8' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #090b0a;
+    --panel: #101311;
+    --panel-2: #141815;
+    --text: #f4f0e8;
+    --muted: rgba(244, 240, 232, 0.64);
+    --faint: rgba(244, 240, 232, 0.52);
+    --line: rgba(244, 240, 232, 0.12);
+    --line-strong: rgba(244, 240, 232, 0.22);
+    --accent: #8fbc8f;
+    --accent-strong: #b6d8a8;
+    --error: #f3b6a8;
+    --amber: #e8c67a;
+    --container: 1080px;
+    --gutter: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  .display { font-family: "Space Grotesk", system-ui, sans-serif; }
+
+  :focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+  .search textarea:focus-visible { outline: none; }
+  .search:has(textarea:focus-visible) { border-color: var(--accent-strong); }
+
+  .skip-link {
+    position: absolute;
+    /* Sejajar dengan garis kiri container, bukan menempel ke tepi layar */
+    left: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); top: -60px;
+    z-index: 20;
+    padding: 0.6rem 1rem;
+    background: var(--accent-strong);
+    color: #0b120c;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 8px; }
+
+  /* Garis bawah yang tergambar saat hover */
+  .u-draw {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size .25s ease, color .15s;
+  }
+  .u-draw:hover { background-size: 100% 1px; }
+
+  /* Hero masuk sekali saat halaman dibuka */
+  .enter > * { animation: enter .6s cubic-bezier(.2,.7,.2,1) both; }
+  .enter > *:nth-child(2) { animation-delay: .06s; }
+  .enter > *:nth-child(3) { animation-delay: .12s; }
+  .enter > *:nth-child(4) { animation-delay: .18s; }
+  .enter > *:nth-child(5) { animation-delay: .24s; }
+  .enter > *:nth-child(6) { animation-delay: .30s; }
+  @keyframes enter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  .container {
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+
+  /* ---------- Navbar ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(9, 11, 10, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .site-header .container {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: -0.01em;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .nav { display: flex; gap: 0.35rem; margin-right: -0.85rem; }
+  .nav a, .nav button {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.85rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color .15s, border-color .15s, transform .15s;
+  }
+  .nav a:active, .nav button:active { transform: scale(0.97); }
+  .nav a:hover, .nav button:hover { color: var(--text); border-color: var(--line); }
+
+  /* ---------- Main / views ---------- */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 0 72px;
+  }
+  .view { width: 100%; display: none; }
+  .view.active { display: block; animation: fade-in .35s ease both; }
+  @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Beranda ---------- */
+  .home { text-align: center; }
+  .home h1 {
+    margin: 0 auto;
+    max-width: 16ch;
+    font-size: clamp(2.2rem, 6.4vw, 3.9rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .home .tagline {
+    display: block;
+    margin: 1rem 0 2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 1.6rem;
+    text-align: left;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+  }
+  .search:hover { background: var(--panel-2); box-shadow: 0 4px 22px rgba(0, 0, 0, 0.45); }
+  .search:focus-within {
+    background: var(--panel-2);
+    border-color: rgba(182, 216, 168, 0.45);
+    box-shadow: 0 4px 26px rgba(0, 0, 0, 0.5);
+  }
+  .search-icon {
+    flex: none;
+    width: 18px; height: 18px;
+    color: var(--faint);
+  }
+  .search textarea {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    padding: 0.62rem 0;
+    min-height: 44px;
+    height: calc(1.5em + 1.24rem);
+    max-height: calc(6 * 1.5em + 1.24rem);
+    overflow-y: auto;
+  }
+  .search textarea::placeholder { color: var(--faint); }
+  .btn-cek {
+    flex: none;
+    align-self: center;
+    border: 0;
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 1.35rem;
+    background: var(--accent-strong);
+    color: #0b120c;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: transform .15s, background .2s, box-shadow .2s;
+  }
+  .btn-cek:hover { background: #c6e4ba; transform: translateY(-1px); box-shadow: 0 6px 18px rgba(182,216,168,0.18); }
+  .btn-cek:active { transform: translateY(0) scale(0.96); box-shadow: none; }
+
+  /* Pesan error di atas kotak cek, sama seperti di halaman lapor */
+  .status {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    max-width: 640px;
+    margin: -1rem auto 0.6rem;
+    padding-left: 1.1rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--error);
+    text-align: left;
+    animation: err-in .2s ease both;
+  }
+  .status::before {
+    content: "";
+    flex: none;
+    width: 15px; height: 15px;
+    margin-top: 0.12rem;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .status:empty { display: none; }
+  @keyframes err-in { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+  .search.is-invalid, .search.is-invalid:focus-within, .search.is-invalid:has(textarea:focus-visible) { border-color: rgba(243,182,168,0.75); background: rgba(243,182,168,0.04); }
+
+  .hint {
+    margin: 0.75rem auto 0;
+    font-size: 0.74rem;
+    color: var(--faint);
+  }
+  .hint kbd {
+    font-family: inherit;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0 0.3rem;
+  }
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 1.8rem auto 0;
+    max-width: 640px;
+  }
+  .examples-label { align-self: center; font-size: 0.75rem; color: var(--faint); }
+  .chip {
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color .15s, color .15s, transform .15s;
+  }
+  .chip:hover { border-color: var(--line-strong); color: var(--text); transform: translateY(-2px); }
+  .chip:active { transform: scale(0.97); }
+  .report-link {
+    display: inline-block;
+    padding: 0.75rem 0;
+    margin-top: 1.4rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .report-link span { color: var(--accent-strong); }
+  .report-link:hover span { background-size: 100% 1px; }
+
+  /* ---------- Panel umum ---------- */
+  .panel {
+    max-width: 560px;
+    margin: 0 auto;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 60%), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ---------- Memeriksa ---------- */
+  .checking { padding: 2.4rem 1.5rem 2.2rem; text-align: center; }
+  .checking .eyebrow { animation: blink 1.6s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: 0.45; } }
+  .input-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    margin-top: 1.4rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--line);
+    background: rgba(0,0,0,0.25);
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text);
+  }
+  .input-chip svg { flex: none; width: 13px; height: 13px; color: var(--faint); }
+  .input-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .ring-wrap {
+    position: relative;
+    width: 132px; height: 132px;
+    margin: 2.2rem auto 1.8rem;
+  }
+  .ring-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(143,188,143,0.14), transparent 70%);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.18); opacity: 0.55; } }
+  .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 3; }
+  .ring .track { stroke: rgba(244,240,232,0.07); }
+  .ring .progress {
+    stroke: var(--accent-strong);
+    stroke-linecap: round;
+    stroke-dasharray: 339.3;
+    stroke-dashoffset: 339.3;
+    filter: drop-shadow(0 0 6px rgba(182,216,168,0.55));
+    transition: stroke-dashoffset .7s cubic-bezier(.4,0,.2,1);
+  }
+  .ring-spin {
+    position: absolute;
+    inset: 0;
+    animation: spin 1.6s linear infinite;
+  }
+  .ring-spin .arc {
+    stroke: rgba(182,216,168,0.35);
+    stroke-linecap: round;
+    stroke-dasharray: 40 299.3;
+  }
+  @keyframes spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+  .ring-icon {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--accent-strong);
+  }
+  .ring-icon svg { width: 26px; height: 26px; }
+  .phase-text { margin: 0; font-size: 0.85rem; min-height: 1.4em; }
+  .phase-text.swap { animation: fade-in .3s ease both; }
+  .phase-count {
+    margin: 0.35rem 0 0;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .phase-count b { color: var(--text); font-weight: 600; }
+
+  /* ---------- Hasil ---------- */
+  .result { padding: 1.8rem 1.6rem 1.4rem; }
+  .tier {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+  .tier[data-tier="caution"] { color: var(--error); border-color: rgba(243,182,168,0.3); }
+  .tier[data-tier="mixed"] { color: var(--amber); border-color: rgba(232,198,122,0.3); }
+  .tier[data-tier="positive"] { color: var(--accent-strong); border-color: rgba(182,216,168,0.3); }
+  .advice {
+    margin: 1rem 0 0;
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    font-size: 1.3rem;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .result hr { border: 0; border-top: 1px solid var(--line); margin: 1.4rem 0 1.1rem; }
+  .reasons-title {
+    margin: 0 0 0.7rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .reasons { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.95rem; }
+  .reasons li {
+    position: relative;
+    padding-left: 1.1rem;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .reasons li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0.7em;
+    width: 5px; height: 1px;
+    background: var(--faint);
+  }
+  .reasons li b { display: block; color: var(--text); font-weight: 500; }
+  .reasons li span { display: block; margin-top: 0.15rem; font-size: 0.76rem; color: var(--faint); }
+  /* Hanya untuk "Tunda dulu": arahkan ke lowongan lain di IDNRemote */
+  .alt-jobs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    flex-wrap: wrap;
+    margin: 1.4rem 0 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: rgba(182,216,168,0.04);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .alt-jobs[hidden] { display: none; }
+  .alt-jobs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--accent-strong);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .alt-jobs a span { padding: 0.1rem 0; }
+  .basis {
+    margin: 1.4rem 0 0;
+    font-size: 0.72rem;
+    color: var(--faint);
+  }
+  .result-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 1.4rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid var(--line);
+  }
+  .text-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    background-color: transparent;
+    border: 0;
+    padding: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  /* Garis bawahnya sama dengan "Ceritakan pengalamanmu" di Beranda:
+     digambar dari kiri setinggi 1px, tepat di bawah teks. */
+  .text-btn.u-draw { padding: 0.75rem 0; min-height: 0; line-height: 1.55; background-origin: content-box; background-clip: content-box; }
+  .text-btn.accent { color: var(--accent-strong); }
+
+  /* ---------- Footer ---------- */
+  .site-footer { border-top: 1px solid var(--line); }
+  .site-footer .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding-top: 0.4rem;
+    padding-bottom: 0.4rem;
+    font-size: 0.72rem;
+    color: var(--faint);
+  }
+  .site-footer button {
+    background: none; border: 0; padding: 0;
+    min-height: 44px;
+    color: var(--muted); font-size: 0.72rem; cursor: pointer;
+  }
+  .site-footer button:hover { color: var(--text); }
+
+  /* ---------- Dialog ---------- */
+  dialog {
+    max-width: 480px;
+    width: calc(100% - 2 * var(--gutter));
+    padding: 1.6rem;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: 1rem;
+  }
+  dialog::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
+  dialog h2 { margin: 0 0 0.8rem; font-family: "Space Grotesk", sans-serif; font-size: 1.2rem; font-weight: 600; }
+  dialog p { margin: 0 0 0.8rem; font-size: 0.82rem; color: var(--muted); }
+  dialog .close {
+    margin-top: 0.6rem;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    border-radius: 999px;
+    min-height: 44px;
+    padding: 0 1.2rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s;
+  }
+  dialog .close:hover { border-color: var(--text); transform: translateY(-1px); }
+  dialog .close:active { transform: scale(0.97); }
+
+  @media (max-width: 560px) {
+    .search { padding-left: 0.9rem; }
+    .btn-cek { padding: 0 1rem; }
+    .result { padding: 1.4rem 1.15rem 1.2rem; }
+    .advice { font-size: 1.12rem; }
+    .hint { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="skip-link" href="#input">Langsung ke kotak cek</a>
+  <div class="container">
+    <a href="index.html" class="logo">Ekushia</a>
+    <nav class="nav">
+      <a href="lapor.html" class="u-draw">Ceritakan pengalaman</a>
+      <button type="button" data-open-about>Tentang</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+
+    <!-- 1. Beranda -->
+    <section class="view home" id="view-home">
+      <h1 class="display">Cek dulu sebelum melamar kerja remote</h1>
+      <label class="tagline" for="input">Tempel link atau pesan recruiter yang kamu terima. Kami beri saran langkah berikutnya.</label>
+
+      <p class="status" id="status" role="status"></p>
+      <form class="search" id="search-form" autocomplete="off">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <textarea id="input" name="input" rows="1" spellcheck="false" placeholder="Tempel link, teks lowongan, atau pesan recruiter…"></textarea>
+        <button class="btn-cek" id="btn-cek" type="submit">Cek</button>
+      </form>
+      <p class="hint"><kbd>Enter</kbd> untuk cek, <kbd>Shift</kbd>+<kbd>Enter</kbd> baris baru</p>
+
+      <div class="examples" aria-label="Contoh">
+        <button type="button" class="chip" data-example="https://outlier.ai/experts">outlier.ai/experts</button>
+        <button type="button" class="chip" data-example="Congratulations, you have been shortlisted! To proceed, please pay a registration fee of $25 and contact our HR manager on Telegram.">Pesan “pay a registration fee…”</button>
+        <button type="button" class="chip" data-example="We are hiring a Remote Frontend Engineer (Svelte). Full-time, async-first team across APAC.">Teks lowongan biasa</button>
+      </div>
+
+      <a class="report-link" href="lapor.html">Pernah mengalaminya sendiri? <span class="u-draw">Ceritakan pengalamanmu</span></a>
+    </section>
+
+    <!-- 2. Memeriksa -->
+    <section class="view" id="view-checking" aria-live="polite">
+      <div class="panel checking">
+        <div class="eyebrow">Sedang memeriksa</div>
+        <div>
+          <div class="input-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+            <span id="checking-input">https://outlier.ai/experts</span>
+          </div>
+        </div>
+
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="54"/>
+            <circle class="progress" id="ring-progress" cx="60" cy="60" r="54"/>
+          </svg>
+          <svg class="ring ring-spin" viewBox="0 0 120 120" aria-hidden="true"><circle class="arc" cx="60" cy="60" r="54"/></svg>
+          <div class="ring-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </div>
+        </div>
+
+        <p class="phase-text" id="phase-text">Membaca teks yang kamu tempel…</p>
+        <p class="phase-count">Langkah <b id="phase-n">1</b> dari 4</p>
+      </div>
+    </section>
+
+    <!-- 3. Hasil -->
+    <section class="view" id="view-result">
+      <article class="panel result">
+        <span class="tier" id="tier" data-tier="caution"><span id="tier-label">Tunda dulu</span></span>
+        <p class="advice" id="advice"></p>
+        <hr>
+        <p class="reasons-title">Yang perlu kamu lakukan</p>
+        <ul class="reasons" id="reasons"></ul>
+        <p class="alt-jobs" id="alt-jobs" hidden>
+          <span>Mau cari lowongan remote lain?</span>
+          <a href="https://idnremote.com" target="_blank" rel="noopener"><span class="u-draw">Lihat di idnremote.com</span></a>
+        </p>
+        <p class="basis" id="basis"></p>
+        <div class="result-actions">
+          <button type="button" class="text-btn u-draw" id="btn-again">Cek lowongan lain</button>
+          <a href="lapor.html" class="text-btn accent u-draw">Ceritakan pengalamanmu</a>
+        </div>
+      </article>
+    </section>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>© 2026 Ekushia, Komunitas IDNRemote</span>
+    <button type="button" class="u-draw" data-open-about>Tentang &amp; hak jawab</button>
+  </div>
+</footer>
+
+<dialog id="about">
+  <h2>Tentang Ekushia</h2>
+  <p>Ekushia membantu kamu memutuskan seberapa hati-hati kamu perlu sebelum melanjutkan sebuah lowongan atau pesan dari recruiter. Sarannya disusun dari tanda bahaya yang sering muncul dan pengalaman anggota komunitas IDNRemote.</p>
+  <p>Hasilnya adalah <b>saran untuk kamu</b>, bukan penilaian terhadap perusahaan mana pun. Teks yang kamu cek tidak kami simpan.</p>
+  <p><b>Hak jawab:</b> perusahaan bisa mengirim email ke tim kami untuk mengoreksi atau menyanggah. Kami membalas dalam 7 hari.</p>
+  <form method="dialog"><button class="close">Tutup</button></form>
+</dialog>
+
+<script>
+  // Mock only: data contoh dari Worked examples di PRD.
+  // Mock only. Setiap item = langkah yang disarankan (do) + alasan singkat yang bisa dicek (why).
+  const RESULTS = {
+    caution: {
+      label: "Tunda dulu",
+      advice: "Pesan ini memuat beberapa tanda bahaya yang sering dilaporkan anggota. Jangan lanjut sebelum kamu memastikannya lewat kontak resmi perusahaan.",
+      // steps diisi dari tanda bahaya yang ditemukan (lihat PATTERNS), lalu ditutup langkah verifikasi ini.
+      verify: { do: "Cari lowongan yang sama di situs resmi atau LinkedIn perusahaan.",
+                why: "Kalau tidak ditemukan, anggap lowongan ini belum terverifikasi." },
+    },
+    positive: {
+      label: "Boleh lanjut",
+      advice: "Sebagian besar dari 12 anggota yang pernah mencoba Outlier menceritakan pengalaman yang baik. Kamu bisa lanjut, tetap dengan hati-hati.",
+      steps: [
+        { do: "Daftar hanya lewat situs resmi outlier.ai.",
+          why: "Hindari link pendaftaran yang dikirim lewat chat atau email pribadi." },
+        { do: "Jangan bayar apa pun di awal.",
+          why: "Platform kerja resmi tidak meminta biaya pendaftaran, deposit, atau pembelian akun." },
+        { do: "Baca aturan tarif dan jadwal pembayarannya.",
+          why: "Supaya kamu tahu berapa dan kapan kamu akan menerima bayaran." },
+      ],
+      basis: "Dasar saran ini: 12 laporan anggota IDNRemote tentang Outlier. Tidak ada tanda bahaya di teksmu.",
+    },
+    mixed: {
+      label: "Periksa dulu",
+      advice: "Kami belum punya cukup informasi tentang lowongan ini. Pastikan dulu sebelum kamu memberikan data pribadi, waktu, atau uang.",
+      steps: [
+        { do: "Cari lowongan ini di situs resmi perusahaan.",
+          why: "Kami tidak menemukan tanda bahaya, tapi itu belum menjamin lowongannya benar." },
+        { do: "Jangan kirim KTP, nomor kartu, atau kode OTP.",
+          why: "Data seperti ini baru perlu diberikan setelah kamu menandatangani kontrak." },
+        { do: "Minta penawaran kerja tertulis.",
+          why: "Pastikan tugas, gaji, dan cara pembayaran jelas sebelum mulai bekerja." },
+      ],
+      basis: "Dasar saran ini: tidak ada tanda bahaya di teksmu, dan belum ada laporan anggota tentang perusahaan ini.",
+    },
+  };
+
+  const PHASES = [
+    "Membaca teks yang kamu tempel…",
+    "Membuka link yang kamu kirim…",
+    "Mencari tanda bahaya…",
+    "Mencocokkan dengan pengalaman anggota…",
+  ];
+  const CIRC = 339.3;
+  const EXAMPLE_CAUTION = document.querySelector("[data-example*=registration]").dataset.example;
+
+  const $ = (id) => document.getElementById(id);
+  const input = $("input");
+  // Placeholder pendek di layar sempit agar tetap satu baris.
+  const narrow = matchMedia("(max-width: 560px)");
+  const setPlaceholder = () => input.placeholder = narrow.matches ? "Tempel link atau teks…" : "Tempel link, teks lowongan, atau pesan recruiter…";
+  setPlaceholder(); narrow.addEventListener("change", setPlaceholder);
+  let timers = [];
+
+  function show(name) {
+    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+    $("view-" + name).classList.add("active");
+  }
+
+  // Tinggi satu baris diukur dari textarea kosong, bukan angka tetap,
+  // supaya kotak tetap berbentuk pill selama isinya masih satu baris.
+  let oneLineHeight = 0;
+
+  function autoGrow() {
+    input.style.height = "auto";
+    if (!oneLineHeight) {
+      const v = input.value; input.value = "";
+      oneLineHeight = input.scrollHeight;  // 0 selama Beranda masih tersembunyi
+      input.value = v;
+    }
+    input.style.height = Math.min(input.scrollHeight, parseFloat(getComputedStyle(input).maxHeight)) + "px";
+    const multi = input.scrollHeight > oneLineHeight + 4;
+    input.closest(".search").style.borderRadius = multi ? "1.25rem" : "1.6rem";
+    if (input.value.trim()) { $("status").textContent = ""; $("search-form").classList.remove("is-invalid"); }
+  }
+
+  // Lowongan remote kebanyakan berbahasa Inggris, jadi setiap pola punya frasa Indonesia dan Inggris.
+  // Penjelasan tetap dalam Bahasa Indonesia, dengan frasa aslinya dikutip.
+  const PATTERNS = [
+    { phrases: ["biaya pendaftaran", "biaya admin", "biaya training", "bayar dulu", "transfer dulu", "deposit",
+                "registration fee", "application fee", "training fee", "processing fee", "pay upfront", "starter kit"],
+      do: "Jangan transfer uang apa pun.",
+      why: (f) => `Pesan ini meminta uang (“${f}”). Perusahaan resmi tidak meminta uang dari pelamar.` },
+    { phrases: ["telegram", "hanya via whatsapp", "whatsapp only", "chat only", "contact us on whatsapp"],
+      do: "Pindahkan obrolan ke email resmi perusahaan.",
+      why: (f) => `Pesan ini mengarahkanmu ke chat (“${f}”). Minta email dari domain resmi, lalu cocokkan dengan situs mereka.` },
+    { phrases: ["kode otp", "nomor kartu", "kartu kredit", "foto ktp", "otp code", "credit card", "card number", "bank details", "copy of your id"],
+      do: "Jangan kirim data pribadi atau data kartu.",
+      why: (f) => `Pesan ini meminta data sensitif (“${f}”). Data seperti ini baru perlu diberikan setelah ada kontrak.` },
+    { phrases: ["clone repo", "jalankan script", "npm install", "clone the repo", "run the script", "install our meeting app"],
+      do: "Jangan jalankan kode atau aplikasi dari mereka di komputermu.",
+      why: (f) => `Pesan ini memintamu menjalankan sesuatu (“${f}”). Kerjakan tes di mesin terpisah atau minta tes lewat platform resmi.` },
+    { phrases: ["@gmail.com", "@yahoo.com", "@outlook.com"],
+      do: "Minta kontak dari domain resmi perusahaan.",
+      why: (f) => `Recruiter memakai email gratis (“${f}”), bukan domain perusahaan.` },
+  ];
+
+  function findFlags(text) {
+    const t = text.toLowerCase().replace(/\s+/g, " ");
+    return PATTERNS.map((p) => ({ p, f: p.phrases.find((x) => t.includes(x)) })).filter((x) => x.f);
+  }
+
+  function classify(text) {
+    if (findFlags(text).length) return "caution";
+    if (/outlier/i.test(text)) return "positive";
+    return "mixed";
+  }
+
+  function renderResult(tier, text = "") {
+    const r = { ...RESULTS[tier] };
+    $("alt-jobs").hidden = tier !== "caution";
+    if (tier === "caution") {
+      let flags = findFlags(text);
+      if (!flags.length) flags = findFlags(EXAMPLE_CAUTION);
+      r.steps = [...flags.slice(0, 2).map(({ p, f }) => ({ do: p.do, why: p.why(f) })), r.verify];
+      r.basis = `Dasar saran ini: ${flags.length} tanda bahaya di pesanmu, yang juga sering muncul di laporan anggota IDNRemote.`;
+    }
+    $("tier").dataset.tier = tier;
+    $("tier-label").textContent = r.label;
+    $("advice").textContent = r.advice;
+    $("reasons").innerHTML = r.steps.map((x) => `<li><b>${x.do}</b><span>${x.why}</span></li>`).join("");
+    $("basis").textContent = r.basis;
+    show("result");
+  }
+
+  function setPhase(i) {
+    const el = $("phase-text");
+    el.textContent = PHASES[i];
+    el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap");
+    $("phase-n").textContent = i + 1;
+    $("ring-progress").style.strokeDashoffset = CIRC * (1 - (i + 1) / PHASES.length);
+  }
+
+  function startCheck(text, { hold = false } = {}) {
+    timers.forEach(clearTimeout); timers = [];
+    const oneLine = text.replace(/\s+/g, " ").trim();
+    $("checking-input").textContent = oneLine.length > 44 ? oneLine.slice(0, 44) + "…" : oneLine;
+    $("ring-progress").style.strokeDashoffset = CIRC;
+    show("checking");
+    PHASES.forEach((_, i) => timers.push(setTimeout(() => setPhase(i), 80 + i * 800)));
+    if (!hold) timers.push(setTimeout(() => renderResult(classify(text), text), 80 + PHASES.length * 800 + 300));
+  }
+
+  $("search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!input.value.trim()) {
+      $("status").textContent = "Tempel dulu link atau teks lowongannya.";
+      $("search-form").classList.add("is-invalid");
+      input.focus();
+      return;
+    }
+    startCheck(input.value);
+  });
+  input.addEventListener("input", autoGrow);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      $("search-form").requestSubmit();
+    }
+  });
+  document.querySelectorAll("[data-example]").forEach((c) =>
+    c.addEventListener("click", () => { input.value = c.dataset.example; autoGrow(); input.focus(); })
+  );
+  $("btn-again").addEventListener("click", () => {
+    input.value = ""; autoGrow(); show("home"); input.focus();
+  });
+  document.querySelectorAll("[data-open-about]").forEach((b) =>
+    b.addEventListener("click", () => $("about").showModal())
+  );
+
+  // Akses langsung: ?state=checking  atau  ?state=result&tier=caution|mixed|positive
+  const q = new URLSearchParams(location.search);
+  if (q.get("state") === "checking") {
+    startCheck("https://outlier.ai/experts", { hold: true });
+  } else if (q.get("state") === "result") {
+    renderResult(RESULTS[q.get("tier")] ? q.get("tier") : "caution");
+  } else {
+    show("home");
+    // Entrance hanya sekali, saat halaman pertama dibuka.
+    const home = $("view-home");
+    home.classList.add("enter");
+    setTimeout(() => home.classList.remove("enter"), 1000);
+    if (q.get("q")) { input.value = q.get("q"); autoGrow(); }
+  }
+</script>
+</body>
+</html>

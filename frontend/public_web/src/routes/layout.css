@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+
+/* Tokens of the approved mockup (docs/mock/index.html). Dark only. */
+@theme {
+	--color-bg: #090b0a;
+	--color-panel: #101311;
+	--color-panel-2: #141815;
+	--color-ink: #f4f0e8;
+	--color-muted: rgb(244 240 232 / 0.64);
+	--color-faint: rgb(244 240 232 / 0.52);
+	--color-line: rgb(244 240 232 / 0.12);
+	--color-line-strong: rgb(244 240 232 / 0.22);
+	--color-accent: #8fbc8f;
+	--color-accent-strong: #b6d8a8;
+	--color-accent-hover: #c6e4ba;
+	--color-on-accent: #0b120c;
+	--color-error: #f3b6a8;
+	--color-amber: #e8c67a;
+
+	--font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+	--font-display: 'Space Grotesk', system-ui, sans-serif;
+
+	--animate-enter: enter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	--animate-fade-in: fade-in 0.35s ease both;
+	--animate-err-in: err-in 0.2s ease both;
+	--animate-spin-ring: spin-ring 1.6s linear infinite;
+	--animate-glow: glow 2s ease-in-out infinite;
+	--animate-breathe: breathe 1.6s ease-in-out infinite;
+
+	@keyframes enter {
+		from {
+			opacity: 0;
+			transform: translateY(14px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@keyframes err-in {
+		from {
+			opacity: 0;
+			transform: translateY(-3px);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+	@keyframes spin-ring {
+		from {
+			transform: rotate(-90deg);
+		}
+		to {
+			transform: rotate(270deg);
+		}
+	}
+	@keyframes glow {
+		50% {
+			transform: scale(1.18);
+			opacity: 0.55;
+		}
+	}
+	@keyframes breathe {
+		50% {
+			opacity: 0.45;
+		}
+	}
+}
+
+@layer base {
+	body {
+		font-size: 15px;
+		line-height: 1.55;
+		-webkit-font-smoothing: antialiased;
+	}
+	:focus-visible {
+		outline: 2px solid var(--color-accent-strong);
+		outline-offset: 3px;
+	}
+}
+
+/* The few things utilities can't say well. */
+@layer components {
+	/* an underline drawn from the left on hover */
+	.u-draw {
+		background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+		transition:
+			background-size 0.25s ease,
+			color 0.15s;
+	}
+	.u-draw:hover,
+	.group:hover .u-draw {
+		background-size: 100% 1px;
+	}
+
+	/* the hero children enter one after another, once */
+	.enter > * {
+		animation: var(--animate-enter);
+	}
+	.enter > *:nth-child(2) {
+		animation-delay: 0.06s;
+	}
+	.enter > *:nth-child(3) {
+		animation-delay: 0.12s;
+	}
+	.enter > *:nth-child(4) {
+		animation-delay: 0.18s;
+	}
+	.enter > *:nth-child(5) {
+		animation-delay: 0.24s;
+	}
+	.enter > *:nth-child(6) {
+		animation-delay: 0.3s;
+	}
+
+	/* the alert icon in front of an error message */
+	.err-icon::before {
+		content: '';
+		flex: none;
+		width: 15px;
+		height: 15px;
+		margin-top: 0.12rem;
+		background: currentColor;
+		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E")
+			center / contain no-repeat;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

@@ -32,13 +32,13 @@ Ekushia is a vacancy checker for Indonesian remote-work talent. A job seeker pas
 | Area | MVP decision |
 | --- | --- |
 | What the user does | Pastes a link, a vacancy text, or a recruiter message, then presses "Cek". |
-| What the user gets | One of three recommendation tiers plus two or three short reasons. |
+| What the user gets | One of three recommendation tiers, a plain advice sentence and up to three action steps, each with a checkable reason. |
 | Score sources | Red-flag phrases whose weights are learned from members' reports, and the outcome mix of reports about a recognized platform. |
 | Reports | Members submit experiences without an account. **Reports are never shown to the public**; the team uses them behind the scenes. |
 | Admin | No admin app in the MVP. The team uses the built-in PocketBase dashboard. |
 | Verdicts | None. No "scam", "penipu", "legit" or "aman". |
-| Stack | Go + PocketBase API Server with a hexagonal layout (as in github-user-analyzer and IDNRemote), and one SvelteKit app, `public_web`. |
-| Look | ContribReady: dark, Geist Mono, a green accent, pill controls. |
+| Stack | Go + PocketBase API Server with a hexagonal layout (as in IDNRemote), and one SvelteKit app, `public_web`, styled with Tailwind v4. |
+| Look | The approved mockups in `docs/mock/`: dark, Geist Mono, a green accent, pill controls. |
 | Language | UI in Bahasa Indonesia. Code, PRD and schema comments in English. |
 
 ## Problem and Evidence
@@ -82,12 +82,14 @@ All screens are in Bahasa Indonesia and work from 360px wide.
    - Placeholder: "Tempel link, teks lowongan, atau pesan recruiter…"
    - Button: "Cek".
    - Below it, a quiet link: "Punya pengalaman? Laporkan".
-2. **Memeriksa.** After "Cek", one plain state box reads "Memeriksa…". There are no phases and no animation.
+2. **Memeriksa.** After "Cek", a panel titled "Sedang memeriksa" shows the pasted text, an animated progress ring and four steps ("Membaca teks yang kamu tempel…", "Membuka link yang kamu kirim…", "Mencari tanda bahaya…", "Mencocokkan dengan pengalaman anggota…", "Langkah n dari 4"). It stays until every step was shown. Under reduced motion it rests.
 3. **Hasil.** One short panel:
-   - the tier label and its advice;
-   - two or three reasons (see [Recommendation](#recommendation));
-   - the basis line: "Berdasarkan {n} frasa dan {m} laporan anggota. Ini rekomendasi, bukan penilaian terhadap perusahaan mana pun.";
-   - links "Cek lagi" and "Laporkan pengalaman".
+   - the tier label and an advice sentence;
+   - "Yang perlu kamu lakukan": up to three steps, each an action in bold with its reason under it (see [Recommendation](#recommendation));
+   - on "Tunda dulu" only, a box "Mau cari lowongan remote lain?" linking to idnremote.com in a new tab;
+   - the basis line, ending "Ini saran untuk kamu, bukan penilaian terhadap perusahaan.";
+   - text links "Cek lowongan lain" and "Ceritakan pengalamanmu" (no arrows).
+   - An empty box shows "Tempel dulu link atau teks lowongannya." above the box, which turns red.
 4. **Lapor (`/lapor`).** The report form (see [Reports](#reports)). On success: "Terima kasih. Laporanmu membantu anggota lain lebih waspada."
 
 The footer on every screen links to a short dialog, "Tentang & hak jawab". It explains what Ekushia is and is not, and gives the right of reply: a company may email the team to correct or dispute, and the team answers within 7 days.
@@ -117,9 +119,9 @@ score = Σ weight(k) for every active keyword k found in the text (each counted 
 
 | Tier | Rule | Label | Advice |
 | --- | --- | --- | --- |
-| caution | score ≥ 3 | Banyak sinyal waspada | Sebaiknya tunda dan verifikasi lewat kanal resmi sebelum melanjutkan. |
-| positive | score < 1 **and** a recognized platform with ≥ 3 counted reports, ≥ 60% of them paid | Sinyal cenderung positif | Lanjutkan dengan kehati-hatian biasa. Tetap jangan membayar apa pun di depan. |
-| mixed | everything else | Sinyal belum meyakinkan | Periksa lebih teliti sebelum memberikan data pribadi, waktu, atau uang. |
+| caution | score ≥ 3 | Tunda dulu | Pesan ini memuat beberapa tanda bahaya yang sering dilaporkan anggota. Jangan lanjut sebelum kamu memastikannya lewat kontak resmi perusahaan. |
+| positive | score < 1 **and** a recognized platform with ≥ 3 counted reports, ≥ 60% of them paid | Boleh lanjut | Sebagian besar dari {m} anggota yang pernah mencoba {platform} menceritakan pengalaman yang baik. Kamu bisa lanjut, tetap dengan hati-hati. |
+| mixed | everything else | Periksa dulu | With a red flag: "Kami menemukan tanda bahaya, tapi belum cukup untuk menyarankan berhenti. Pastikan dulu sebelum kamu memberikan data pribadi, waktu, atau uang." With none: "Kami tidak menemukan tanda bahaya di teks ini. Kamu bisa lanjut sambil memastikan beberapa hal di bawah." |
 
 **Worked examples** (weights from [Keywords and Weights](#keywords-and-weights)):
 
@@ -133,15 +135,19 @@ score = Σ weight(k) for every active keyword k found in the text (each counted 
 - *An unknown company's vacancy text with no keyword:*
   - Score 0, but there is no community evidence → **mixed**.
 
-### Reasons shown (at most 3, in this order)
+### Steps shown (at most 3)
 
-1. **The highest-weight keywords found,** as neutral facts. Example: "Teks memuat frasa 'biaya pendaftaran', yang muncul di 3 laporan anggota yang tidak dibayar."
-2. **The community summary for a recognized platform.** Example: "12 laporan anggota tentang Outlier: 8 dibayar, 3 tidak dibayar, 1 masih proses." When there are fewer than 3 reports: "Baru {m} laporan anggota tentang {platform}, belum cukup untuk dihitung."
-3. **When nothing was found:** "Tidak ditemukan frasa red flag dari daftar kami. Ini bukan jaminan; tetap cek kanal resmi perusahaan."
+Each step is an action and a reason the reader could check. The copy lives in `backend/internal/api_server/core/copy.go`.
+
+1. **One step per red-flag pattern found,** the pattern of the highest-weight phrase first. The reason quotes the phrase as found, often in English, and explains in Indonesian. Example: "Jangan transfer uang apa pun." / "Pesan ini meminta uang (“registration fee”). Perusahaan resmi tidak meminta uang dari pelamar." A phrase found only on the fetched page says "Halaman lowongan ini" instead of "Pesan ini".
+2. **Then the tier's own steps:** caution closes with "Cari lowongan yang sama di situs resmi atau LinkedIn perusahaan."; positive gives "Daftar hanya lewat situs resmi {domain}.", "Jangan bayar apa pun di awal.", "Baca aturan tarif dan jadwal pembayarannya."; mixed with no red flag gives lighter steps: "Pastikan lowongan ini juga ada di situs resmi atau LinkedIn perusahaan.", "Berikan data pribadi setelah ada kontrak.", "Minta penawaran kerja tertulis."
+3. **The basis line** states the number of red flags found and the reports about a recognized platform ("baru {m} laporan anggota tentang {platform}, belum cukup untuk dihitung" under 3).
 
 ### Wording rules
 
-- Never write "penipu", "scam", "legit", "aman" or "terpercaya" about a company or domain.
+- Never write "penipu", "scam", "legit", "aman" or "terpercaya" about a company or domain, and no "sinyal" wording.
+- No paid/not-paid counts on the result screen; recommend actions instead.
+- Never tell the reader to ask in the WhatsApp group: Ekushia exists so they don't have to.
 - Every reason is a fact the reader could check.
 - Status is never shown by color alone.
 
@@ -149,17 +155,29 @@ score = Σ weight(k) for every active keyword k found in the text (each counted 
 
 ### Seed list
 
-The team curates the starting phrases from the community data (`docs/data/legitimacy-messages.*`), mainly the members' red-flag checklist (messages 53 and 67) and the scam reports. Each phrase belongs to a pattern so similar phrases can be grouped.
+The team curates the starting phrases from two sources: the community data (`docs/data/legitimacy-messages.*`), mainly the members' red-flag checklist (messages 53 and 67) and the scam reports; and the indicator list in [`data/remote-job-scam-indicators.json`](data/remote-job-scam-indicators.json), curated as recorded in [`data/keyword-curation.md`](data/keyword-curation.md). Each phrase belongs to a pattern so similar phrases can be grouped. Remote vacancies are mostly in English, so every pattern has English phrases too (for example `registration fee`, `pay upfront`, `whatsapp only`, `credit card`, `clone the repo`); the Indonesian and English phrases of one pattern keep their own weights. The full seed list is `backend/internal/api_server/driver/command/seed.json`.
 
-| Pattern | Seed phrases (lowercase, matched as substrings) | Source in the data |
-| --- | --- | --- |
-| Pay before working | `biaya pendaftaran`, `biaya admin`, `biaya training`, `bayar dulu`, `transfer dulu`, `deposit`, `depo saldo`, `registration fee` | #53 "diminta depo saldo dulu atau transfer dana", #67 "jangan pernah mau keluar duit … tiket, visa, certification, insurance" |
-| Sensitive data before a contract | `kode otp`, `nomor kartu`, `kartu kredit`, `foto ktp`, `kartu keluarga` | #23 subscription scam with card data, #43 KTP/KK |
-| Run unknown code | `clone repo`, `jalankan script`, `npm install`, `install aplikasi meeting` | #13, #41 coding-test malware, #53 "install program meeting yang asing" |
-| Off-platform chat only | `via telegram`, `hanya via whatsapp`, `chat only`, `putuskan hari ini` | scam reports and the checklist |
-| Free email domain | `@gmail.com`, `@yahoo.com`, `@outlook.com` | #48–49 recruiter using Gmail |
-| Accounts sold | `akun siap pakai`, `jual akun`, `joki` | March 12, 2026 account sale |
-| Fake login | `login di sini`, `verifikasi akun anda` | #65 fake login form |
+Phrases are matched on word boundaries, so `deposit` does not match "deposited"; a phrase starting with a symbol (`@gmail.com`) is matched as a substring on that side. Each phrase found counts once, also when it overlaps another phrase of its pattern ("telegram" and "interview via telegram" add up).
+
+**Starting weight from severity:** critical 3.0 (alone enough for "Tunda dulu"), high 2.0, medium 1.0; an ambiguous phrase such as `deposit` or `npm install` starts one level lower. The weight job later replaces it with the weight learned from reports.
+
+| Pattern | Weight | Examples (the full list is in `seed.json`) | Source |
+| --- | --- | --- | --- |
+| `pay_first` Pay before working | 3.0 | `biaya pendaftaran`, `transfer dulu`, `registration fee`, `refundable deposit` | #53, #67; upfront_payment |
+| `run_code` Run unknown code | 3.0 | `clone the repo`, `install aplikasi meeting`, `download our interview app` | #13, #41, #53; malware_fake_tech_interview |
+| `fake_check` Check for equipment | 3.0 | `we will send you a check`, `purchase equipment from our approved vendor`, `kami kirim cek` | fake_check_equipment |
+| `task_scam` Paid tasks, top up to withdraw | 3.0 | `komisi per tugas`, `isi saldo`, `lucky order`, `negative balance` | task_scam |
+| `money_mule` Pass on money or parcels | 3.0 | `receive and forward payments`, `sewa rekening`, `buy gift cards` | money_mule_reshipping |
+| `sensitive_data` Sensitive data before a contract | 2.0 | `kode otp`, `foto ktp`, `credit card`, `selfie holding your id` | #23, #43; sensitive_data_early |
+| `chat_only` Chat-only contact or interview | 2.0 | `telegram`, `whatsapp only`, `interview via telegram`, `tidak perlu video call` | checklist; chat_only_interview |
+| `free_email` Free email domain | 2.0 | `@gmail.com`, `@yahoo.com`, `@proton.me` | #48–49; suspicious_email_domain |
+| `too_good` Too good to be true | 2.0 | `unlimited income`, `tanpa modal`, `bisa sambil rebahan` | too_good_to_be_true |
+| `urgency` Pressure to decide | 2.0 | `putuskan hari ini`, `offer expires today`, `slot terbatas` | checklist; urgency_pressure |
+| `unsolicited` Contacted without applying | 2.0 | `we found your resume online`, `kami dapat nomor anda dari` | unsolicited_contact |
+| `too_fast` No hiring process | 2.0 | `no interview needed`, `tanpa interview`, `you're hired` | too_fast_process |
+| `sold_account` Accounts sold | 2.0 | `akun siap pakai`, `jual akun`, `joki` | March 12, 2026 account sale |
+| `fake_login` Fake login | 2.0 | `login di sini`, `verify your account` | #65 |
+| `vague_job` Vague job | 1.0 | `simple online tasks`, `tugas ringan` | vague_job_description |
 
 ### Weight from frequency
 
@@ -176,9 +194,9 @@ weight(k) = 3 × (bad_hits + 1) / (bad_hits + other_hits + 2)      rounded to 1 
 ```
 
 How this behaves:
-- **A brand-new phrase starts at 1.5.** The Laplace smoothing keeps it from swinging on one report.
+- **A phrase with no reports is worth 1.5 by the formula.** Until the job has counted reports, the seed keeps the starting weight from severity (see Seed list). The Laplace smoothing keeps a weight from swinging on one report.
 - **A phrase seen in 13 bad and 2 other reports gets 2.5.** A phrase common in paid reports sinks towards 0.
-- **Manual override:** the team can set `weight_override` in the dashboard, and it wins over the computed weight. Later, setting weights is the admin's job.
+- **Manual override:** the team can set `weight_override` in the dashboard, and it wins over the computed weight. Zero means unset; to silence a phrase the team turns `is_active` off. Later, setting weights is the admin's job.
 
 ## Reports
 
@@ -214,7 +232,7 @@ Only the API Server touches PocketBase. `public_web` calls it from its server si
 
 | Route | Purpose |
 | --- | --- |
-| `POST /api/check` `{input}` | Returns `{tier, label, advice, reasons[], basis}`. The input is **not stored**. |
+| `POST /api/check` `{input}` | Returns `{tier, label, advice, steps[{do, why}], basis, showAltJobs}`. The input is **not stored** or logged. |
 | `POST /api/reports` | Validates and stores a report. The response carries no private data. |
 
 **Rate limits:** 30 checks and 5 reports per IP per hour, with a friendly Indonesian error.
@@ -232,7 +250,7 @@ Only the API Server touches PocketBase. `public_web` calls it from its server si
 
 ## Design
 
-The look follows ContribReady (`../ContribReady/docs/mock/DESIGN.md`, `frontend/src/app.css`): dark only, plain CSS with no CSS framework.
+The look follows the approved mockups in `docs/mock/`: dark only. `public_web` builds it with Tailwind v4; the tokens are in `frontend/public_web/src/routes/layout.css` (`@theme`).
 
 - **Colors:**
   - background `#090b0a`, panel `#101311`, text `#f4f0e8`;
@@ -240,9 +258,10 @@ The look follows ContribReady (`../ContribReady/docs/mock/DESIGN.md`, `frontend/
   - accent `#8fbc8f` / `#b6d8a8`, error `#f3b6a8`.
 - **Type:** Geist Mono for all text, Space Grotesk for the large title.
 - **Shapes:** pill inputs and buttons; panels with a 1rem radius.
-- **Loading and error states:** plain boxes, no spinner.
+- **Loading:** the animated "Sedang memeriksa" panel (see User Flow). **Errors:** a message with an alert icon above its field, the field outlined in the error tone.
+- **Motion:** buttons step on hover and press on click, underlines draw, the home screen enters once; all of it rests under reduced motion.
 
-Tier colors are muted and always come with their label: caution uses the error tone, mixed uses amber, positive uses the green accent. The final visual may change when the user sends another reference.
+Tier colors are muted and always come with their label: caution uses the error tone, mixed uses amber, positive uses the green accent.
 
 ## Non-goals for the MVP
 
@@ -276,9 +295,9 @@ These are measured 90 days after launch:
 | Phase | Content | Exit criteria |
 | --- | --- | --- |
 | 0 | This PRD v2, schema | Approved by the user |
-| 1 | Static HTML mockups in `docs/mock/` (Beranda, Memeriksa, Hasil in 3 tiers, Lapor + success) | Mockups approved |
-| 2 | Backend: collections, seed, check and report routes, weight job, unit tests | `make test` passes; the worked examples above reproduce |
-| 3 | `public_web` | Paste → result and report → weight change work locally |
+| 1 | Static HTML mockups in `docs/mock/` (Beranda, Memeriksa, Hasil in 3 tiers, Lapor + success) | Mockups approved (done) |
+| 2 | Backend: collections, seed, check route with the link fetcher, unit tests (done); report route, weight job (next) | `make test` passes; the worked examples above reproduce |
+| 3 | `public_web`: the check flow (done); the report form (next) | Paste → result and report → weight change work locally |
 | 4 | Deploy, legal review, launch in the WhatsApp groups | Public URL live |
 | 5 (later) | Admin app: review reports, set weights, manage platforms | Decided after 90-day metrics |
 
@@ -287,7 +306,7 @@ These are measured 90 days after launch:
 1. Subdomain: `ekushia.idnremote.com` or a separate domain?
 2. Is a legal review available before launch, and from whom?
 3. Who in the team reads the reports in the dashboard, and how often?
-4. Should the link fetcher be in the MVP, or should links be matched only by domain at first?
+4. ~~Should the link fetcher be in the MVP?~~ Yes: the API Server fetches the first link (public addresses only, 5 s, 1 MB) and scans its visible text.
 
 ## Appendix: Method Behind the Numbers
 

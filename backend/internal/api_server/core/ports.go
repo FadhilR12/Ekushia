@@ -1,0 +1,25 @@
+package core
+
+import "context"
+
+// Storage reads the seed lists and the reports, and keeps the daily counters.
+// The checked input itself is never stored.
+type Storage interface {
+	// ListActiveKeywords returns the red-flag phrases the team keeps active.
+	ListActiveKeywords(ctx context.Context) ([]Keyword, error)
+	// ListPlatforms returns every known platform.
+	ListPlatforms(ctx context.Context) ([]Platform, error)
+	// GetReportStats counts the counted reports about the platform, keeping
+	// only the latest report of each reporter.
+	GetReportStats(ctx context.Context, platformID string) (ReportStats, error)
+	// IncrementCheckStat adds one check to the counter of the day (YYYY-MM-DD,
+	// UTC) and tier.
+	IncrementCheckStat(ctx context.Context, day string, tier Tier) error
+}
+
+// PageFetcher reads the visible text of a vacancy page.
+type PageFetcher interface {
+	// Fetch returns the visible text of the page. It refuses private
+	// addresses and gives up after a short timeout or a size cap.
+	Fetch(ctx context.Context, url string) (string, error)
+}

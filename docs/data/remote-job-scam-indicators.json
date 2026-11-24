@@ -1,0 +1,401 @@
+{
+  "meta": {
+    "title": "Indikator Penipuan Lowongan Kerja (fokus Remote)",
+    "version": "1.0",
+    "generated": "2026-11-24",
+    "language": ["en", "id"],
+    "severity_levels": {
+      "critical": "Hampir pasti penipuan. Hentikan komunikasi.",
+      "high": "Sangat mencurigakan. Verifikasi dulu sebelum lanjut.",
+      "medium": "Perlu waspada. Bisa muncul juga di lowongan asli yang buruk.",
+      "low": "Sinyal lemah. Hanya berarti jika muncul bersama tanda lain."
+    },
+    "scoring_hint": "Jumlahkan bobot: critical=10, high=5, medium=2, low=1. Skor >= 10 berarti kemungkinan besar penipuan.",
+    "sources_summary": "Dirangkum dari postingan LinkedIn (Top Content: Navigating Remote Job Markets, postingan recruiter/HR) dan potongan hasil Google untuk thread Reddit (r/Scams, r/RemoteJobs, r/WFH, r/WorkOnline, r/jobhunting, r/RemotJob, r/remotejobsfinders, r/HiringScams, r/interviews, r/scambait), ditambah artikel berbahasa Indonesia (Jobstreet ID, BCA, Kominfo Kubu Raya, Talent Growth). Thread Reddit tidak dibaca penuh."
+  },
+
+  "categories": [
+    {
+      "id": "upfront_payment",
+      "name": "Minta bayar di muka",
+      "severity": "critical",
+      "description": "Perusahaan asli membayar karyawan, bukan sebaliknya. Pembayaran sering disamarkan sebagai biaya administrasi.",
+      "keywords_en": [
+        "training fee", "registration fee", "application fee", "processing fee",
+        "onboarding fee", "equipment deposit", "starter kit", "software license fee",
+        "background check fee", "credit check fee", "security clearance fee",
+        "certification fee", "verification fee", "refundable deposit",
+        "will be refunded with your first paycheck", "pay for your own laptop from our vendor",
+        "membership fee", "account activation fee"
+      ],
+      "keywords_id": [
+        "biaya pendaftaran", "biaya administrasi", "biaya pelatihan", "biaya training",
+        "uang jaminan", "deposit", "biaya seragam", "biaya medical check up",
+        "biaya verifikasi", "biaya aktivasi akun", "biaya sertifikat",
+        "nanti dikembalikan", "akan di-refund", "transfer dulu", "top up dulu"
+      ]
+    },
+    {
+      "id": "fake_check_equipment",
+      "name": "Cek palsu untuk beli peralatan",
+      "severity": "critical",
+      "description": "Modus yang paling sering dibahas di r/Scams. Korban menerima cek atau transfer, diminta membeli peralatan dari 'vendor resmi' mereka. Ceknya lalu ditolak bank, dan uang korban yang hilang.",
+      "keywords_en": [
+        "we will send you a check", "mobile deposit the check", "purchase equipment from our approved vendor",
+        "our vendor will set up your home office", "send the remaining balance back",
+        "cleared funds", "overpayment", "equipment reimbursement check",
+        "buy a MacBook from our supplier", "Zelle the vendor", "Cash App the vendor"
+      ],
+      "keywords_id": [
+        "kami kirim cek", "kami transfer dulu untuk beli laptop", "beli perangkat di vendor kami",
+        "kirim kembali sisa uangnya", "kelebihan transfer"
+      ]
+    },
+    {
+      "id": "task_scam",
+      "name": "Task scam / optimasi aplikasi / 'kerja like video'",
+      "severity": "critical",
+      "description": "Korban diberi tugas sepele (like video, rating produk, 'optimize' aplikasi). Awalnya dibayar kecil, lalu akun 'minus' dan harus deposit (sering kripto/USDT) agar bisa menarik komisi. Kerugian korban di Reddit mencapai ribuan hingga puluhan ribu dolar.",
+      "keywords_en": [
+        "app optimization", "data optimization", "product optimization", "optimize products",
+        "rate products", "product reviewer", "boost ratings", "task set", "combination task",
+        "lucky order", "negative balance", "top up to continue", "commission per task",
+        "USDT", "crypto deposit", "withdraw your commission", "VIP level",
+        "like YouTube videos", "follow TikTok accounts", "hotel reviews", "movie ratings",
+        "App Optimization Agent", "Remote Task Assistant", "Data Optimization Specialist"
+      ],
+      "keywords_id": [
+        "kerja paruh waktu", "part time online", "like video dapat uang", "follow akun dibayar",
+        "tugas sederhana", "misi", "tugas prabayar", "tugas berbayar", "komisi per tugas",
+        "saldo minus", "isi saldo", "deposit untuk lanjut misi", "penarikan komisi",
+        "mentor", "resepsionis", "grup Telegram tugas", "kerja santai gaji besar",
+        "simpel job", "kerja dari HP", "komisi 30%"
+      ]
+    },
+    {
+      "id": "money_mule_reshipping",
+      "name": "Rekening penampung / reshipping / 'payment processing'",
+      "severity": "critical",
+      "description": "Korban diminta menerima uang atau paket lalu meneruskannya. Ini menjadikan korban pelaku pencucian uang (money mule) dan bisa berujung pidana.",
+      "keywords_en": [
+        "payment processing agent", "financial assistant", "transfer agent",
+        "receive and forward payments", "reshipping coordinator", "package inspector",
+        "quality control from home (repackage and ship)", "personal assistant to CEO",
+        "buy gift cards", "send gift card codes", "use your bank account to receive funds",
+        "keep 10% as your commission"
+      ],
+      "keywords_id": [
+        "pinjam rekening", "terima transfer lalu teruskan", "sewa rekening",
+        "jadi agen pembayaran", "terima paket lalu kirim ulang", "beli voucher/gift card",
+        "komisi dari setiap transfer"
+      ]
+    },
+    {
+      "id": "too_good_to_be_true",
+      "name": "Gaji & janji tidak masuk akal",
+      "severity": "high",
+      "description": "Gaji jauh di atas pasar untuk pekerjaan entry-level, tanpa syarat pengalaman.",
+      "keywords_en": [
+        "earn $1,000 weekly working 2 hours a day", "$5K/week", "$50+/hour entry level",
+        "$100 an hour", "no experience needed", "no experience required", "instant hiring",
+        "hired immediately", "work only 1-2 hours a day", "flexible hours, unlimited income",
+        "open to everyone worldwide", "be your own boss", "passive income job",
+        "just forward emails and get paid", "rapid career advancement"
+      ],
+      "keywords_id": [
+        "gaji besar tanpa pengalaman", "langsung kerja", "langsung diterima",
+        "tanpa modal", "kerja santai gaji jutaan", "penghasilan tak terbatas",
+        "cukup modal HP", "kerja 1 jam sehari", "bisa sambil rebahan", "dibayar harian"
+      ]
+    },
+    {
+      "id": "urgency_pressure",
+      "name": "Desakan & manipulasi emosi",
+      "severity": "high",
+      "description": "Penipu memakai urgensi agar korban tidak sempat berpikir atau memverifikasi.",
+      "keywords_en": [
+        "respond within 1 hour", "you've been shortlisted", "opportunity of a lifetime",
+        "we chose you out of 2,000 applicants", "act now or miss out", "limited slots",
+        "offer expires today", "quickly register for verification", "start today",
+        "don't tell anyone about this offer", "confidential position"
+      ],
+      "keywords_id": [
+        "slot terbatas", "segera daftar", "hari ini terakhir", "kamu terpilih",
+        "selamat anda lolos", "konfirmasi dalam 1 jam", "jangan sampai ketinggalan",
+        "rahasiakan tawaran ini"
+      ]
+    },
+    {
+      "id": "chat_only_interview",
+      "name": "Interview hanya lewat chat / pindah aplikasi",
+      "severity": "high",
+      "description": "Perusahaan asli memakai video call (Zoom, Google Meet, Teams). Penipu menghindari wajah dan memindahkan percakapan ke aplikasi chat.",
+      "keywords_en": [
+        "interview via Telegram", "interview via WhatsApp", "interview via Signal",
+        "Google Hangouts interview", "Wire app interview", "Teams chat only (no video)",
+        "text-based interview", "download Telegram to continue", "add me on WhatsApp",
+        "our HR will contact you on Telegram", "camera not needed"
+      ],
+      "keywords_id": [
+        "interview lewat chat", "wawancara via WhatsApp", "hubungi admin di Telegram",
+        "masuk grup Telegram", "klik link wa.me", "tidak perlu video call"
+      ]
+    },
+    {
+      "id": "unsolicited_contact",
+      "name": "Dihubungi tanpa melamar",
+      "severity": "high",
+      "description": "Tawaran kerja datang tiba-tiba lewat SMS, WhatsApp, Telegram, atau DM tanpa kamu pernah melamar.",
+      "keywords_en": [
+        "we found your resume online", "your profile was recommended", "random text job offer",
+        "Hi, I'm a recruiter from [big company]", "are you interested in part-time remote work",
+        "got your number from a job site"
+      ],
+      "keywords_id": [
+        "kami dapat nomor anda dari", "CV anda direkomendasikan", "apakah anda tertarik kerja paruh waktu",
+        "saya HRD dari", "lowongan dari nomor tidak dikenal"
+      ]
+    },
+    {
+      "id": "too_fast_process",
+      "name": "Proses rekrutmen terlalu cepat",
+      "severity": "high",
+      "description": "Lamar, interview, dan offer di hari yang sama. Rekrutmen asli melewati screening, tes, interview user, dan approval HR.",
+      "keywords_en": [
+        "you're hired", "offer letter after one chat", "no interview needed",
+        "start tomorrow", "same-day offer", "offer within 24 hours"
+      ],
+      "keywords_id": [
+        "langsung diterima kerja", "tanpa interview", "besok langsung mulai",
+        "tidak perlu tes"
+      ]
+    },
+    {
+      "id": "sensitive_data_early",
+      "name": "Minta data sensitif terlalu awal",
+      "severity": "high",
+      "description": "Data identitas dan rekening diminta sebelum ada kontrak resmi. Bisa dipakai untuk pencurian identitas atau pinjol atas nama korban.",
+      "keywords_en": [
+        "send a photo of your ID", "SSN for background check", "bank login for direct deposit",
+        "send your passport", "selfie holding your ID", "routing number before offer",
+        "provide your OTP", "credit card for verification"
+      ],
+      "keywords_id": [
+        "kirim foto KTP", "selfie dengan KTP", "kirim nomor rekening dan PIN",
+        "kirim kode OTP", "foto KK", "NPWP sebelum kontrak", "data kartu kredit"
+      ]
+    },
+    {
+      "id": "malware_fake_tech_interview",
+      "name": "Tes coding palsu berisi malware (khusus developer)",
+      "severity": "critical",
+      "description": "Recruiter palsu di LinkedIn mengirim repo GitHub sebagai 'take-home test'. Menjalankan npm install atau setup script memasang backdoor/pencuri kredensial dan dompet kripto.",
+      "keywords_en": [
+        "take-home coding task from GitHub repo", "clone this repo and run it",
+        "run npm install and start the project", "fix a bug in our repo within 1 hour",
+        "download our interview app", "install this video-call software update",
+        "web3 / crypto startup", "blockchain developer high salary",
+        "private repo invite from unknown recruiter", "run the binary to complete the test"
+      ],
+      "keywords_id": [
+        "kerjakan tes coding dari repo ini", "jalankan project ini di laptopmu",
+        "install aplikasi interview kami", "update driver kamera untuk interview"
+      ]
+    },
+    {
+      "id": "suspicious_email_domain",
+      "name": "Email & domain mencurigakan",
+      "severity": "high",
+      "description": "Email recruiter memakai layanan gratis atau domain tiruan yang mirip nama perusahaan asli.",
+      "keywords_en": [
+        "@gmail.com recruiter", "@yahoo.com", "@outlook.com", "@hotmail.com", "@proton.me",
+        "company-careers.com", "company-hr.com", "companyjobs.net", "company-recruitment.org",
+        "misspelled company domain", "reply-to differs from sender"
+      ],
+      "keywords_id": [
+        "email HRD pakai gmail", "domain mirip perusahaan", "email tanpa tanda tangan resmi"
+      ]
+    },
+    {
+      "id": "impersonation",
+      "name": "Mencatut nama perusahaan terkenal",
+      "severity": "high",
+      "description": "Penipu mengaku dari perusahaan besar (e-commerce, marketplace, agensi, bank) agar terlihat kredibel. Sering juga mengaku dari Jobstreet, LinkedIn, atau agensi marketing.",
+      "keywords_en": [
+        "on behalf of Amazon", "Edelman company", "partnered with Indeed",
+        "official recruiter for [big brand]", "subsidiary of [big brand]"
+      ],
+      "keywords_id": [
+        "mengatasnamakan Shopee", "mengatasnamakan Tokopedia", "mengatasnamakan Jobstreet",
+        "mitra resmi", "anak perusahaan", "agensi resmi"
+      ]
+    },
+    {
+      "id": "no_digital_footprint",
+      "name": "Perusahaan tanpa jejak digital",
+      "severity": "high",
+      "description": "Perusahaan sah meninggalkan jejak: website, LinkedIn aktif, karyawan, ulasan, berita.",
+      "keywords_en": [
+        "no website", "website created recently", "no LinkedIn company page",
+        "no employees on LinkedIn", "no Glassdoor reviews", "job not on official careers page",
+        "only a Facebook page", "generic template website", "no physical address"
+      ],
+      "keywords_id": [
+        "tidak ada website", "website baru dibuat", "alamat kantor tidak jelas",
+        "lowongan tidak ada di situs resmi", "hanya ada akun Instagram"
+      ]
+    },
+    {
+      "id": "fake_recruiter_profile",
+      "name": "Profil recruiter palsu",
+      "severity": "medium",
+      "description": "Akun LinkedIn atau media sosial recruiter baru, sepi, atau memakai foto curian/AI.",
+      "keywords_en": [
+        "few connections", "no profile photo", "AI-generated headshot", "account created recently",
+        "no activity history", "job title mismatch with company", "recruiter not listed as employee"
+      ],
+      "keywords_id": [
+        "akun baru", "tanpa foto profil", "foto model/AI", "koneksi sedikit"
+      ]
+    },
+    {
+      "id": "vague_job_description",
+      "name": "Deskripsi kerja kabur",
+      "severity": "medium",
+      "description": "Lowongan asli spesifik soal tugas, tools, tanggung jawab, atasan, dan zona waktu. Lowongan palsu sengaja samar.",
+      "keywords_en": [
+        "various tasks", "simple online tasks", "data entry clerk (high pay)",
+        "customer service rep (no details)", "no company info", "no salary range",
+        "no clear responsibilities", "generic job title", "copy-paste listing"
+      ],
+      "keywords_id": [
+        "tugas ringan", "admin online", "input data dari rumah", "deskripsi tidak jelas",
+        "tidak disebut nama perusahaan"
+      ]
+    },
+    {
+      "id": "poor_communication",
+      "name": "Bahasa & komunikasi tidak profesional",
+      "severity": "low",
+      "description": "Grammar buruk, terlalu banyak emoji, kalimat tidak terasa ditulis manusia, atau gaya bicara tidak formal.",
+      "keywords_en": [
+        "poor grammar", "excessive emojis", "Dear Applicant/Dear Candidate (no name)",
+        "kindly", "do the needful", "reply ASAP", "robotic tone"
+      ],
+      "keywords_id": [
+        "banyak salah ketik", "bahasa tidak formal", "kakak/sis/gan", "sapaan tanpa nama"
+      ]
+    },
+    {
+      "id": "fake_remote_label",
+      "name": "Label 'Remote' yang menyesatkan",
+      "severity": "low",
+      "description": "Bukan penipuan uang, tapi membuang waktu: tertulis 'Remote' padahal wajib di kota tertentu atau hybrid.",
+      "keywords_en": [
+        "Remote – [city] only", "remote but must come to office", "remote (hybrid)",
+        "must reside within 50 miles", "remote after probation"
+      ],
+      "keywords_id": [
+        "remote tapi wajib ke kantor", "WFH khusus domisili", "remote setelah masa percobaan"
+      ]
+    },
+    {
+      "id": "ghost_job",
+      "name": "Ghost job / pengumpul CV",
+      "severity": "low",
+      "description": "Lowongan yang terus diposting ulang tanpa niat merekrut, kadang untuk mengumpulkan data pelamar.",
+      "keywords_en": [
+        "reposted 30+ days ago", "always hiring", "evergreen posting",
+        "hundreds of applicants, no response", "collecting resumes"
+      ],
+      "keywords_id": [
+        "lowongan diposting ulang terus", "selalu buka lowongan", "kirim CV ke email pribadi"
+      ]
+    }
+  ],
+
+  "scam_types": [
+    {
+      "name": "Advance-fee job scam",
+      "summary": "Korban membayar 'biaya' agar bisa diterima atau mulai bekerja.",
+      "related_categories": ["upfront_payment", "too_good_to_be_true"]
+    },
+    {
+      "name": "Fake check / equipment scam",
+      "summary": "Cek palsu untuk 'beli peralatan' lewat vendor penipu.",
+      "related_categories": ["fake_check_equipment", "chat_only_interview"]
+    },
+    {
+      "name": "Task scam (app/data optimization, like video, rating produk)",
+      "summary": "Tugas sepele dengan komisi kecil di awal, lalu korban diminta deposit makin besar.",
+      "related_categories": ["task_scam", "unsolicited_contact", "upfront_payment"]
+    },
+    {
+      "name": "Money mule / reshipping",
+      "summary": "Korban dijadikan perantara uang atau paket hasil kejahatan.",
+      "related_categories": ["money_mule_reshipping"]
+    },
+    {
+      "name": "Identity theft via fake hiring",
+      "summary": "Mengumpulkan KTP, rekening, dan OTP untuk pencurian identitas atau pinjol.",
+      "related_categories": ["sensitive_data_early", "ghost_job"]
+    },
+    {
+      "name": "Malware via fake technical interview",
+      "summary": "Repo GitHub atau aplikasi interview berisi malware pencuri kredensial dan kripto.",
+      "related_categories": ["malware_fake_tech_interview", "fake_recruiter_profile"]
+    },
+    {
+      "name": "Brand impersonation",
+      "summary": "Mencatut perusahaan terkenal dengan domain atau akun tiruan.",
+      "related_categories": ["impersonation", "suspicious_email_domain"]
+    }
+  ],
+
+  "safe_platforms_for_interview": [
+    "Zoom", "Google Meet", "Microsoft Teams (video)", "Webex"
+  ],
+
+  "suspicious_channels": [
+    "Telegram", "WhatsApp", "Signal", "Wire", "Google Hangouts / Chat", "Discord", "SMS dari nomor acak", "Instagram/TikTok DM"
+  ],
+
+  "verification_steps": [
+    "Google '[nama perusahaan] scam' dan '[nama perusahaan] reddit'.",
+    "Cocokkan lowongan dengan halaman karier resmi perusahaan.",
+    "Pastikan email recruiter memakai domain resmi perusahaan, lalu cek ejaan domainnya.",
+    "Hubungi perusahaan lewat kontak di website resmi, bukan kontak dari recruiter.",
+    "Cek profil LinkedIn recruiter: umur akun, koneksi, riwayat kerja, apakah tercantum sebagai karyawan.",
+    "Minta interview lewat video call. Penolakan adalah tanda bahaya besar.",
+    "Minta kontrak/offer letter tertulis sebelum memberi data sensitif.",
+    "Jangan pernah transfer uang, membeli gift card, atau deposit kripto untuk sebuah pekerjaan.",
+    "Jangan jalankan kode atau aplikasi dari recruiter di komputer utama; pakai VM/sandbox jika terpaksa.",
+    "Cek nomor rekening/telepon di cekrekening.id (Indonesia).",
+    "Laporkan ke platform (LinkedIn/Jobstreet), r/Scams, atau aduankonten.id / patrolisiber.id."
+  ],
+
+  "golden_rule": "Perusahaan asli yang membayarmu, bukan kamu yang membayar mereka.",
+
+  "sources": [
+    {
+      "platform": "LinkedIn",
+      "title": "How to Identify Remote Job Misrepresentation (Top Content)",
+      "url": "https://www.linkedin.com/top-content/recruitment-hr/navigating-remote-job-markets/how-to-identify-remote-job-misrepresentation/",
+      "read_in_full": true
+    },
+    { "platform": "LinkedIn", "title": "Postingan tentang malware di tes coding / repo GitHub palsu (beberapa penulis)", "read_in_full": false },
+    { "platform": "Reddit", "title": "r/Scams – Job is sending a check for equipment for work from home", "read_in_full": false },
+    { "platform": "Reddit", "title": "r/Scams – Remote job optimization app (task scam)", "read_in_full": false },
+    { "platform": "Reddit", "title": "r/Scams – I Have Been Scammed Out of Over $31000 by a Product optimization task", "read_in_full": false },
+    { "platform": "Reddit", "title": "r/HiringScams – CONFIRMED SCAM (job titles: Data Optimization Specialist, App Optimization Agent, dll.)", "read_in_full": false },
+    { "platform": "Reddit", "title": "r/RemoteJobs – Remote job scams are exploding in 2025", "read_in_full": false },
+    { "platform": "Reddit", "title": "r/RemotJob – Red flags in 'hiring' posts, a checklist I wish I'd had earlier", "read_in_full": false },
+    { "platform": "Reddit", "title": "r/WorkOnline – Word of warning about increase in scams for work from home", "read_in_full": false },
+    { "platform": "Reddit", "title": "r/WFH – Red flags in remote jobs?", "read_in_full": false },
+    { "platform": "Reddit", "title": "r/interviews – How to tell if your offer is a scam", "read_in_full": false },
+    { "platform": "Jobstreet ID", "title": "Penipuan Kerja Paruh Waktu: Ini Ciri dan Tips Menghindarinya", "url": "https://id.jobstreet.com/career-advice", "read_in_full": false },
+    { "platform": "BCA", "title": "Awas Modus Penipuan Lowongan Kerja Freelance / Paruh Waktu", "url": "https://www.bca.co.id", "read_in_full": false },
+    { "platform": "Kominfo Kubu Raya", "title": "Modus Penipuan Lewat Lowongan Kerja 'Tanpa Modal'", "url": "https://kominfo.kuburaya.go.id", "read_in_full": false },
+    { "platform": "Talent Growth", "title": "Kenali Ciri-ciri Penipuan Lowongan Kerja Remote Freelance", "url": "https://blog.talentgrowth.id", "read_in_full": false }
+  ]
+}

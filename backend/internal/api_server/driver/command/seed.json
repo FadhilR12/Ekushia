@@ -1,0 +1,451 @@
+{
+	"platforms": [
+		{
+			"name": "Outlier",
+			"aliases": [
+				"outlier ai",
+				"outlier.ai"
+			],
+			"domains": [
+				"outlier.ai"
+			],
+			"email_domains": [
+				"outlier.ai"
+			]
+		},
+		{
+			"name": "Toptal",
+			"aliases": [],
+			"domains": [
+				"toptal.com"
+			],
+			"email_domains": [
+				"toptal.com"
+			]
+		},
+		{
+			"name": "Airtm",
+			"aliases": [],
+			"domains": [
+				"airtm.com"
+			],
+			"email_domains": [
+				"airtm.com"
+			]
+		},
+		{
+			"name": "micro1",
+			"aliases": [],
+			"domains": [
+				"micro1.ai"
+			],
+			"email_domains": [
+				"micro1.ai"
+			]
+		},
+		{
+			"name": "G2i",
+			"aliases": [],
+			"domains": [
+				"g2i.co"
+			],
+			"email_domains": [
+				"g2i.co"
+			]
+		},
+		{
+			"name": "Mercor",
+			"aliases": [],
+			"domains": [
+				"mercor.com"
+			],
+			"email_domains": [
+				"mercor.com"
+			]
+		},
+		{
+			"name": "Mindrift",
+			"aliases": [],
+			"domains": [
+				"mindrift.ai"
+			],
+			"email_domains": [
+				"mindrift.ai"
+			]
+		},
+		{
+			"name": "AfterQuery",
+			"aliases": [],
+			"domains": [
+				"afterquery.com"
+			],
+			"email_domains": [
+				"afterquery.com"
+			]
+		},
+		{
+			"name": "withparallax",
+			"aliases": [
+				"parallax"
+			],
+			"domains": [
+				"withparallax.com"
+			],
+			"email_domains": [
+				"withparallax.com"
+			]
+		}
+	],
+	"keywords": [
+		{
+			"pattern": "pay_first",
+			"weight": 3.0,
+			"source": "komunitas IDNRemote #53, #67; remote-job-scam-indicators.json upfront_payment",
+			"phrases": [
+				"biaya pendaftaran",
+				"biaya admin",
+				"biaya administrasi",
+				"biaya training",
+				"biaya pelatihan",
+				"bayar dulu",
+				"transfer dulu",
+				"depo saldo",
+				"top up dulu",
+				"uang jaminan",
+				"biaya seragam",
+				"biaya medical check up",
+				"biaya verifikasi",
+				"biaya aktivasi akun",
+				"biaya sertifikat",
+				"registration fee",
+				"application fee",
+				"training fee",
+				"processing fee",
+				"onboarding fee",
+				"pay upfront",
+				"upfront payment",
+				"equipment deposit",
+				"software license fee",
+				"background check fee",
+				"credit check fee",
+				"security clearance fee",
+				"certification fee",
+				"verification fee",
+				"refundable deposit",
+				"refunded with your first paycheck",
+				"pay for your own laptop",
+				"membership fee",
+				"account activation fee"
+			]
+		},
+		{
+			"pattern": "pay_first",
+			"weight": 2.0,
+			"source": "komunitas IDNRemote #53; ambiguous single word, one level lower",
+			"phrases": [
+				"deposit",
+				"starter kit"
+			]
+		},
+		{
+			"pattern": "run_code",
+			"weight": 3.0,
+			"source": "komunitas IDNRemote #13, #41, #53; remote-job-scam-indicators.json malware_fake_tech_interview",
+			"phrases": [
+				"clone repo",
+				"jalankan script",
+				"install aplikasi meeting",
+				"clone the repo",
+				"run the script",
+				"run this script",
+				"install our meeting app",
+				"clone this repo and run it",
+				"download our interview app",
+				"install this video-call software update",
+				"run the binary to complete the test",
+				"kerjakan tes coding dari repo ini",
+				"jalankan project ini di laptopmu",
+				"install aplikasi interview kami",
+				"update driver kamera"
+			]
+		},
+		{
+			"pattern": "run_code",
+			"weight": 2.0,
+			"source": "komunitas IDNRemote #41; common in real developer vacancies, one level lower",
+			"phrases": [
+				"npm install"
+			]
+		},
+		{
+			"pattern": "fake_check",
+			"weight": 3.0,
+			"source": "remote-job-scam-indicators.json fake_check_equipment",
+			"phrases": [
+				"we will send you a check",
+				"mobile deposit the check",
+				"purchase equipment from our approved vendor",
+				"our vendor will set up your home office",
+				"send the remaining balance back",
+				"cleared funds",
+				"equipment reimbursement check",
+				"buy a macbook from our supplier",
+				"zelle the vendor",
+				"cash app the vendor",
+				"kami kirim cek",
+				"kami transfer dulu untuk beli laptop",
+				"beli perangkat di vendor kami",
+				"kirim kembali sisa uangnya",
+				"kelebihan transfer"
+			]
+		},
+		{
+			"pattern": "task_scam",
+			"weight": 3.0,
+			"source": "remote-job-scam-indicators.json task_scam",
+			"phrases": [
+				"optimize products",
+				"task set",
+				"combination task",
+				"lucky order",
+				"negative balance",
+				"top up to continue",
+				"commission per task",
+				"crypto deposit",
+				"withdraw your commission",
+				"vip level",
+				"like youtube videos",
+				"follow tiktok accounts",
+				"remote task assistant",
+				"like video dapat uang",
+				"follow akun dibayar",
+				"tugas prabayar",
+				"komisi per tugas",
+				"saldo minus",
+				"isi saldo",
+				"deposit untuk lanjut misi",
+				"penarikan komisi",
+				"grup telegram tugas",
+				"kerja santai gaji besar"
+			]
+		},
+		{
+			"pattern": "task_scam",
+			"weight": 2.0,
+			"source": "remote-job-scam-indicators.json task_scam; can appear in real technical vacancies, one level lower",
+			"phrases": [
+				"app optimization",
+				"data optimization",
+				"product optimization"
+			]
+		},
+		{
+			"pattern": "money_mule",
+			"weight": 3.0,
+			"source": "remote-job-scam-indicators.json money_mule_reshipping",
+			"phrases": [
+				"payment processing agent",
+				"receive and forward payments",
+				"reshipping coordinator",
+				"repackage and ship",
+				"buy gift cards",
+				"send gift card codes",
+				"use your bank account to receive funds",
+				"keep 10% as your commission",
+				"pinjam rekening",
+				"sewa rekening",
+				"terima transfer lalu teruskan",
+				"jadi agen pembayaran",
+				"terima paket lalu kirim ulang",
+				"beli voucher",
+				"beli gift card",
+				"komisi dari setiap transfer"
+			]
+		},
+		{
+			"pattern": "sensitive_data",
+			"weight": 2.0,
+			"source": "komunitas IDNRemote #23, #43; remote-job-scam-indicators.json sensitive_data_early",
+			"phrases": [
+				"kode otp",
+				"nomor kartu",
+				"kartu kredit",
+				"foto ktp",
+				"kartu keluarga",
+				"selfie dengan ktp",
+				"nomor rekening dan pin",
+				"foto kk",
+				"otp code",
+				"credit card",
+				"card number",
+				"bank login",
+				"copy of your id",
+				"photo of your id",
+				"ssn for background check",
+				"send your passport",
+				"selfie holding your id",
+				"provide your otp"
+			]
+		},
+		{
+			"pattern": "chat_only",
+			"weight": 2.0,
+			"source": "komunitas IDNRemote checklist #53; remote-job-scam-indicators.json chat_only_interview",
+			"phrases": [
+				"telegram",
+				"hanya via whatsapp",
+				"chat only",
+				"whatsapp only",
+				"contact us on whatsapp",
+				"interview via telegram",
+				"interview via whatsapp",
+				"interview via signal",
+				"google hangouts interview",
+				"wire app interview",
+				"text-based interview",
+				"download telegram to continue",
+				"add me on whatsapp",
+				"camera not needed",
+				"interview lewat chat",
+				"wawancara via whatsapp",
+				"hubungi admin di telegram",
+				"masuk grup telegram",
+				"wa.me",
+				"tidak perlu video call"
+			]
+		},
+		{
+			"pattern": "free_email",
+			"weight": 2.0,
+			"source": "komunitas IDNRemote #48-49; remote-job-scam-indicators.json suspicious_email_domain",
+			"phrases": [
+				"@gmail.com",
+				"@yahoo.com",
+				"@outlook.com",
+				"@hotmail.com",
+				"@proton.me"
+			]
+		},
+		{
+			"pattern": "too_good",
+			"weight": 2.0,
+			"source": "remote-job-scam-indicators.json too_good_to_be_true",
+			"phrases": [
+				"unlimited income",
+				"passive income",
+				"be your own boss",
+				"1-2 hours a day",
+				"just forward emails and get paid",
+				"instant hiring",
+				"gaji besar tanpa pengalaman",
+				"tanpa modal",
+				"kerja santai gaji jutaan",
+				"penghasilan tak terbatas",
+				"cukup modal hp",
+				"kerja 1 jam sehari",
+				"bisa sambil rebahan"
+			]
+		},
+		{
+			"pattern": "urgency",
+			"weight": 2.0,
+			"source": "komunitas IDNRemote checklist; remote-job-scam-indicators.json urgency_pressure",
+			"phrases": [
+				"putuskan hari ini",
+				"decide today",
+				"respond within 1 hour",
+				"opportunity of a lifetime",
+				"we chose you out of",
+				"act now or miss out",
+				"offer expires today",
+				"quickly register for verification",
+				"don't tell anyone about this offer",
+				"slot terbatas",
+				"hari ini terakhir",
+				"konfirmasi dalam 1 jam",
+				"rahasiakan tawaran ini"
+			]
+		},
+		{
+			"pattern": "unsolicited",
+			"weight": 2.0,
+			"source": "remote-job-scam-indicators.json unsolicited_contact",
+			"phrases": [
+				"we found your resume online",
+				"your profile was recommended",
+				"are you interested in part-time remote work",
+				"got your number from a job site",
+				"kami dapat nomor anda dari",
+				"cv anda direkomendasikan",
+				"apakah anda tertarik kerja paruh waktu"
+			]
+		},
+		{
+			"pattern": "too_fast",
+			"weight": 2.0,
+			"source": "remote-job-scam-indicators.json too_fast_process",
+			"phrases": [
+				"you're hired",
+				"no interview needed",
+				"same-day offer",
+				"offer within 24 hours",
+				"langsung diterima kerja",
+				"tanpa interview",
+				"besok langsung mulai",
+				"tidak perlu tes"
+			]
+		},
+		{
+			"pattern": "sold_account",
+			"weight": 2.0,
+			"source": "komunitas IDNRemote, account sale March 12, 2026",
+			"phrases": [
+				"akun siap pakai",
+				"jual akun",
+				"joki",
+				"account for sale",
+				"verified account for sale",
+				"rent an account"
+			]
+		},
+		{
+			"pattern": "fake_login",
+			"weight": 2.0,
+			"source": "komunitas IDNRemote #65",
+			"phrases": [
+				"login di sini",
+				"verifikasi akun anda",
+				"verify your account",
+				"log in here to continue"
+			]
+		},
+		{
+			"pattern": "vague_job",
+			"weight": 1.0,
+			"source": "remote-job-scam-indicators.json vague_job_description",
+			"phrases": [
+				"simple online tasks",
+				"tugas ringan",
+				"input data dari rumah",
+				"admin online"
+			]
+		}
+	],
+	"sample_reports": [
+		{
+			"platform": "Outlier",
+			"outcome": "paid",
+			"count": 8
+		},
+		{
+			"platform": "Outlier",
+			"outcome": "not_paid",
+			"count": 3
+		},
+		{
+			"platform": "Outlier",
+			"outcome": "in_process",
+			"count": 1
+		}
+	]
+}

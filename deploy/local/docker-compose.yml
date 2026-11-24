@@ -1,0 +1,32 @@
+# The whole stack on one machine: http://localhost:7986 (public web) and
+# http://localhost:7988/_/ (PocketBase dashboard, superuser below).
+services:
+  api_server:
+    build:
+      context: ../..
+      dockerfile: ./deploy/build/api_server/Dockerfile
+    environment:
+      - SUPERUSER_EMAIL=admin@ekushia.example
+      - SUPERUSER_PASS=admin1234567
+      - SEED_DATA=true
+      - PORT=7988
+    ports:
+      - 7988:7988
+    volumes:
+      - api_server_data:/app/pb_data
+
+  public_web:
+    build:
+      context: ../..
+      dockerfile: ./deploy/build/public_web/Dockerfile
+    environment:
+      - PORT=7986
+      - ORIGIN=http://localhost:7986
+      - API_SERVER_URL=http://api_server:7988
+    ports:
+      - 7986:7986
+    depends_on:
+      - api_server
+
+volumes:
+  api_server_data:
