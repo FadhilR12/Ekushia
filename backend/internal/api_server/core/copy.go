@@ -122,11 +122,6 @@ var (
 		Do:  "Cari lowongan yang sama di situs resmi atau LinkedIn perusahaan.",
 		Why: "Kalau tidak ditemukan, anggap lowongan ini belum terverifikasi.",
 	}
-	// the steps of a text with no red flag: lighter, it may well be fine
-	stepFindOfficial = Step{
-		Do:  "Pastikan lowongan ini juga ada di situs resmi atau LinkedIn perusahaan.",
-		Why: "Ekushia belum punya laporan anggota tentang perusahaan ini.",
-	}
 	stepNoSensitiveData = Step{
 		Do:  "Berikan data pribadi setelah ada kontrak.",
 		Why: "Termasuk KTP, nomor rekening, dan kode OTP.",
@@ -161,18 +156,30 @@ func buildResult(tier Tier, found []match, platform *Platform, stats *ReportStat
 		r.Advice = "Pesan ini memuat beberapa tanda bahaya yang sering dilaporkan anggota. Jangan lanjut sebelum kamu memastikannya lewat kontak resmi perusahaan."
 		r.Steps = fill(take(flagSteps, maxSteps-1), stepVerify)
 	case TierPositive:
-		r.Advice = fmt.Sprintf("Sebagian besar dari %d anggota yang pernah mencoba %s menceritakan pengalaman yang baik. Kamu bisa lanjut, tetap dengan hati-hati.", stats.Total(), platform.Name)
-		r.Steps = fill(flagSteps, Step{
-			Do:  fmt.Sprintf("Daftar hanya lewat situs resmi %s.", officialSite(*platform)),
-			Why: "Hindari link pendaftaran yang dikirim lewat chat atau email pribadi.",
-		}, stepNoUpfrontPay, stepReadPayRules)
+		if clearlyPaid(stats) {
+			// the community decided
+			r.Advice = fmt.Sprintf("Sebagian besar dari %d anggota yang pernah mencoba %s menceritakan pengalaman yang baik. Kamu bisa lanjut, tetap dengan hati-hati.", stats.Total(), platform.Name)
+			r.Steps = fill(flagSteps, Step{
+				Do:  fmt.Sprintf("Daftar hanya lewat situs resmi %s.", officialSite(*platform)),
+				Why: "Hindari link pendaftaran yang dikirim lewat chat atau email pribadi.",
+			}, stepNoUpfrontPay, stepReadPayRules)
+		} else {
+			// the text decided: no red flag found
+			r.Advice = "Kami tidak menemukan tanda bahaya di teks ini. Kamu bisa lanjut, tetap dengan hati-hati."
+			r.Steps = fill(flagSteps, stepFindOfficial(platform, stats), stepNoUpfrontPay, stepNoSensitiveData)
+		}
 	default:
-		if len(found) > 0 {
+		switch {
+		case len(found) > 0:
 			r.Advice = "Kami menemukan tanda bahaya, tapi belum cukup untuk menyarankan berhenti. Pastikan dulu sebelum kamu memberikan data pribadi, waktu, atau uang."
 			r.Steps = fill(flagSteps, stepVerify, stepWrittenOffer)
-		} else {
-			r.Advice = "Kami tidak menemukan tanda bahaya di teks ini. Kamu bisa lanjut sambil memastikan beberapa hal di bawah."
-			r.Steps = fill(nil, stepFindOfficial, stepNoSensitiveData, stepWrittenOffer)
+		case platform != nil:
+			// no red flag, but the members' reports about the platform differ
+			r.Advice = fmt.Sprintf("Pengalaman anggota tentang %s belum menunjukkan hasil yang jelas. Pastikan dulu sebelum kamu memberikan data pribadi, waktu, atau uang.", platform.Name)
+			r.Steps = fill(nil, stepFindOfficial(platform, stats), stepNoSensitiveData, stepWrittenOffer)
+		default:
+			r.Advice = "Kami belum punya cukup informasi tentang lowongan ini. Pastikan dulu sebelum kamu memberikan data pribadi, waktu, atau uang."
+			r.Steps = fill(nil, stepFindOfficial(platform, stats), stepNoSensitiveData, stepWrittenOffer)
 		}
 	}
 	r.Basis = basis(found, platform, stats)
@@ -217,6 +224,22 @@ func fill(steps []Step, extra ...Step) []Step {
 		out = append(out, s)
 	}
 	return out
+}
+
+// stepFindOfficial asks the reader to find the vacancy on the company's own
+// channels, saying why with what Ekushia knows about the platform.
+func stepFindOfficial(platform *Platform, stats *ReportStats) Step {
+	why := "Ekushia belum punya laporan anggota tentang perusahaan ini."
+	switch {
+	case platform == nil:
+	case hasCommunityVerdict(stats):
+		why = fmt.Sprintf("Laporan anggota tentang %s berbeda-beda.", platform.Name)
+	case stats != nil && stats.Total() > 0:
+		why = fmt.Sprintf("Laporan anggota tentang %s belum cukup banyak untuk dihitung.", platform.Name)
+	default:
+		why = fmt.Sprintf("Ekushia belum punya laporan anggota tentang %s.", platform.Name)
+	}
+	return Step{Do: "Pastikan lowongan ini juga ada di situs resmi atau LinkedIn perusahaan.", Why: why}
 }
 
 func officialSite(p Platform) string {

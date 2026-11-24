@@ -39,7 +39,7 @@ The API Server trusts `X-Forwarded-For` for its rate limit (30 checks per IP per
 
 ## Seed data
 
-`api_server seed` adds the known platforms, about 200 red-flag phrases in 15 patterns (starting weight from severity, see [`docs/data/keyword-curation.md`](docs/data/keyword-curation.md)) and 12 **sample** Outlier reports so every result tier can be tried locally. Re-running it updates the seeded phrases that no report or team override has touched yet. Delete the samples before launch:
+`api_server seed` adds the known platforms, about 200 red-flag phrases in 15 patterns (starting weight from severity, see [`docs/data/keyword-curation.md`](docs/data/keyword-curation.md)) and 12 **sample** Outlier reports (8 paid, 3 not paid, 1 in process). With the positive rule (≥ 10 recent reports, ≥ 70% paid, ≤ 15% not paid) they give "Periksa dulu", like a platform the community argues about. Re-running it updates the seeded phrases that no report or team override has touched yet. Delete the samples before launch:
 
 ```sh
 ./api_server seed --remove-samples

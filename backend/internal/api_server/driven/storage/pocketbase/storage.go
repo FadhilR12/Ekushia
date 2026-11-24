@@ -3,12 +3,14 @@ package pocketbase
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/ghazlabs/ekushia/backend/internal/api_server/core"
 	"github.com/ghazlabs/ekushia/backend/internal/shared/utils"
 	"github.com/pocketbase/dbx"
 	pbcore "github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/tools/security"
+	"github.com/pocketbase/pocketbase/tools/types"
 )
 
 // Storage implements core.Storage on the PocketBase collections.
@@ -56,13 +58,13 @@ func (s *Storage) ListPlatforms(ctx context.Context) ([]core.Platform, error) {
 	return platforms, nil
 }
 
-func (s *Storage) GetReportStats(ctx context.Context, platformID string) (core.ReportStats, error) {
+func (s *Storage) GetReportStats(ctx context.Context, platformID string, since time.Time) (core.ReportStats, error) {
 	// newest first, so the latest report of each reporter is kept
 	records, err := s.App.FindRecordsByFilter(
 		collectionReports,
-		core.FieldPlatform+" = {:platform} && "+core.FieldIsCounted+" = true",
+		core.FieldPlatform+" = {:platform} && "+core.FieldIsCounted+" = true && created >= {:since}",
 		"-created", 0, 0,
-		dbx.Params{"platform": platformID},
+		dbx.Params{"platform": platformID, "since": since.UTC().Format(types.DefaultDateLayout)},
 	)
 	if err != nil {
 		return core.ReportStats{}, fmt.Errorf("failed to find the reports: %w", err)

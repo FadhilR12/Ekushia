@@ -69,7 +69,7 @@ Source: the export of the IDNRemote WhatsApp group "Belajar Kerja Remote Bareng 
 ## Principles
 
 1. **Recommendations, not verdicts.** The tier tells the reader how careful to be. It never labels a company, and every result says what it is based on.
-2. **No signal is not a green light.** Finding no red-flag phrase does not make a vacancy look good. A positive tier needs community evidence.
+2. **The community decides when it can.** A platform with enough recent reports gets its tier from them, whatever the text says. Without that, a text with no red flag is "Boleh lanjut", always with steps to verify, because the phrase list is what Ekushia knows.
 3. **Learn from the community.** Phrase weights come from how often a phrase appears in members' bad experiences.
 4. **Reports stay private.** Story text, contacts and pasted texts are never shown to the public or returned by a public API.
 5. **Small first.** The MVP has a checker, a result and a report form, nothing else.
@@ -111,7 +111,7 @@ The score measures **how much caution is warranted**: higher means more caution.
 
 ```
 score = Σ weight(k) for every active keyword k found in the text (each counted once)
-      + community term, when a platform is recognized and has ≥ 3 counted reports:
+      + community term, when a platform is recognized and has ≥ 3 counted reports from the last 12 months:
             + 2 × share_not_paid − 2 × share_paid
 ```
 
@@ -120,8 +120,9 @@ score = Σ weight(k) for every active keyword k found in the text (each counted 
 | Tier | Rule | Label | Advice |
 | --- | --- | --- | --- |
 | caution | score ≥ 3 | Tunda dulu | Pesan ini memuat beberapa tanda bahaya yang sering dilaporkan anggota. Jangan lanjut sebelum kamu memastikannya lewat kontak resmi perusahaan. |
-| positive | score < 1 **and** a recognized platform with ≥ 3 counted reports, ≥ 60% of them paid | Boleh lanjut | Sebagian besar dari {m} anggota yang pernah mencoba {platform} menceritakan pengalaman yang baik. Kamu bisa lanjut, tetap dengan hati-hati. |
-| mixed | everything else | Periksa dulu | With a red flag: "Kami menemukan tanda bahaya, tapi belum cukup untuk menyarankan berhenti. Pastikan dulu sebelum kamu memberikan data pribadi, waktu, atau uang." With none: "Kami tidak menemukan tanda bahaya di teks ini. Kamu bisa lanjut sambil memastikan beberapa hal di bawah." |
+| positive (community) | a recognized platform with ≥ 10 counted reports from the last 12 months: score < 1, ≥ 70% of them paid and ≤ 15% not paid | Boleh lanjut | Sebagian besar dari {m} anggota yang pernah mencoba {platform} menceritakan pengalaman yang baik. Kamu bisa lanjut, tetap dengan hati-hati. |
+| positive (text) | no such platform: keyword score < 0.9 (30% of the caution threshold, so no red flag, as every phrase weighs ≥ 1.0) and the reports, if any (3–9), don't lean to not paid | Boleh lanjut | Kami tidak menemukan tanda bahaya di teks ini. Kamu bisa lanjut, tetap dengan hati-hati. |
+| mixed | everything else | Periksa dulu | With a red flag: "Kami menemukan tanda bahaya, tapi belum cukup untuk menyarankan berhenti. Pastikan dulu sebelum kamu memberikan data pribadi, waktu, atau uang." With none, the platform's reports differ: "Pengalaman anggota tentang {platform} belum menunjukkan hasil yang jelas. Pastikan dulu sebelum kamu memberikan data pribadi, waktu, atau uang." |
 
 **Worked examples** (weights from [Keywords and Weights](#keywords-and-weights)):
 
@@ -131,16 +132,20 @@ score = Σ weight(k) for every active keyword k found in the text (each counted 
 - *"outlier.ai/experts"* with 12 counted Outlier reports, 8 paid and 3 not paid:
   - No keywords found.
   - Community term: 2 × 0.25 − 2 × 0.67 = −0.83.
-  - Score −0.83, and the platform has ≥ 3 reports with 67% paid → **positive**.
+  - Score −0.83, but only 67% paid and 25% not paid: the members disagree → **mixed**. A platform the community argues about is never shown as positive.
+- *The same link with 12 reports, 10 paid, 1 not paid and 1 in process:*
+  - Score 2 × 0.08 − 2 × 0.83 = −1.5; 83% paid, 8% not paid, 12 reports → **positive**.
 - *An unknown company's vacancy text with no keyword:*
-  - Score 0, but there is no community evidence → **mixed**.
+  - Keyword score 0 < 0.9, and no platform with enough reports → **positive** (text), with steps to verify.
+- *The same text with one light red flag ("tugas ringan", 1.0):*
+  - Keyword score 1.0 ≥ 0.9 → **mixed**.
 
 ### Steps shown (at most 3)
 
 Each step is an action and a reason the reader could check. The copy lives in `backend/internal/api_server/core/copy.go`.
 
 1. **One step per red-flag pattern found,** the pattern of the highest-weight phrase first. The reason quotes the phrase as found, often in English, and explains in Indonesian. Example: "Jangan transfer uang apa pun." / "Pesan ini meminta uang (“registration fee”). Perusahaan resmi tidak meminta uang dari pelamar." A phrase found only on the fetched page says "Halaman lowongan ini" instead of "Pesan ini".
-2. **Then the tier's own steps:** caution closes with "Cari lowongan yang sama di situs resmi atau LinkedIn perusahaan."; positive gives "Daftar hanya lewat situs resmi {domain}.", "Jangan bayar apa pun di awal.", "Baca aturan tarif dan jadwal pembayarannya."; mixed with no red flag gives lighter steps: "Pastikan lowongan ini juga ada di situs resmi atau LinkedIn perusahaan.", "Berikan data pribadi setelah ada kontrak.", "Minta penawaran kerja tertulis."
+2. **Then the tier's own steps:** caution closes with "Cari lowongan yang sama di situs resmi atau LinkedIn perusahaan."; positive from the community gives "Daftar hanya lewat situs resmi {domain}.", "Jangan bayar apa pun di awal.", "Baca aturan tarif dan jadwal pembayarannya."; positive from the text gives "Pastikan lowongan ini juga ada di situs resmi atau LinkedIn perusahaan.", "Jangan bayar apa pun di awal.", "Berikan data pribadi setelah ada kontrak."; mixed with no red flag gives "Pastikan lowongan ini juga ada di situs resmi atau LinkedIn perusahaan.", "Berikan data pribadi setelah ada kontrak.", "Minta penawaran kerja tertulis."
 3. **The basis line** states the number of red flags found and the reports about a recognized platform ("baru {m} laporan anggota tentang {platform}, belum cukup untuk dihitung" under 3).
 
 ### Wording rules

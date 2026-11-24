@@ -1,6 +1,9 @@
 package core
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // Storage reads the seed lists and the reports, and keeps the daily counters.
 // The checked input itself is never stored.
@@ -9,9 +12,9 @@ type Storage interface {
 	ListActiveKeywords(ctx context.Context) ([]Keyword, error)
 	// ListPlatforms returns every known platform.
 	ListPlatforms(ctx context.Context) ([]Platform, error)
-	// GetReportStats counts the counted reports about the platform, keeping
-	// only the latest report of each reporter.
-	GetReportStats(ctx context.Context, platformID string) (ReportStats, error)
+	// GetReportStats counts the counted reports about the platform created
+	// at or after since, keeping only the latest report of each reporter.
+	GetReportStats(ctx context.Context, platformID string, since time.Time) (ReportStats, error)
 	// IncrementCheckStat adds one check to the counter of the day (YYYY-MM-DD,
 	// UTC) and tier.
 	IncrementCheckStat(ctx context.Context, day string, tier Tier) error

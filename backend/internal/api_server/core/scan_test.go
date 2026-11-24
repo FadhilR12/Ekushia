@@ -57,20 +57,7 @@ func TestScoreAndTier(t *testing.T) {
 	// PRD worked example 1: 2.4 + 1.8 = 4.2 → caution
 	found := []match{kw("biaya pendaftaran", PatternPayFirst, 2.4), kw("via telegram", PatternChatOnly, 1.8)}
 	assert.InDelta(t, 4.2, score(found, nil), 0.001)
-	assert.Equal(t, TierCaution, decideTier(score(found, nil), nil))
-
-	// PRD worked example 2: 12 Outlier reports, 8 paid, 3 not paid → positive
-	stats := &ReportStats{Paid: 8, NotPaid: 3, InProcess: 1}
-	assert.InDelta(t, -0.83, score(nil, stats), 0.01)
-	assert.Equal(t, TierPositive, decideTier(score(nil, stats), stats))
-
-	// PRD worked example 3: unknown company, no keyword → mixed
-	assert.Equal(t, TierMixed, decideTier(score(nil, nil), nil))
-
-	// too few reports: no community term, never positive
-	few := &ReportStats{Paid: 2}
-	assert.Equal(t, 0.0, score(nil, few))
-	assert.Equal(t, TierMixed, decideTier(0, few))
+	assert.Equal(t, TierCaution, decideTier(found, nil))
 
 	// every phrase found counts, also two of one pattern
 	both := []match{kw("telegram", PatternChatOnly, 2), kw("interview via telegram", PatternChatOnly, 2)}
@@ -78,7 +65,32 @@ func TestScoreAndTier(t *testing.T) {
 
 	// the team's override wins
 	override := match{Keyword: Keyword{Pattern: PatternPayFirst, Weight: 1.5, WeightOverride: 3, IsActive: true}}
-	assert.Equal(t, TierCaution, decideTier(score([]match{override}, nil), nil))
+	assert.Equal(t, TierCaution, decideTier([]match{override}, nil))
+
+	// text only, no community verdict: no red flag → positive
+	assert.Equal(t, TierPositive, decideTier(nil, nil))
+	// one red flag, even a light one, is over 30% of the caution threshold → mixed
+	assert.Equal(t, TierMixed, decideTier([]match{kw("tugas ringan", PatternVagueJob, 1)}, nil))
+	assert.Equal(t, TierMixed, decideTier([]match{kw("telegram", PatternChatOnly, 2)}, nil))
+
+	// a few reports (under 10) leaning to not paid keep a clean text mixed
+	leanBad := &ReportStats{Paid: 1, NotPaid: 3}
+	assert.Equal(t, TierMixed, decideTier(nil, leanBad))
+	// a few reports leaning to paid let a clean text through
+	leanGood := &ReportStats{Paid: 3, NotPaid: 1}
+	assert.Equal(t, TierPositive, decideTier(nil, leanGood))
+
+	// enough reports: the community decides over a clean text
+	// PRD worked example 2: 12 reports, 8 paid, 3 not paid → contested, mixed
+	contested := &ReportStats{Paid: 8, NotPaid: 3, InProcess: 1}
+	assert.InDelta(t, -0.83, score(nil, contested), 0.01)
+	assert.Equal(t, TierMixed, decideTier(nil, contested))
+	// 20 reports, 70% paid but 20% not paid → mixed
+	split := &ReportStats{Paid: 14, NotPaid: 4, InProcess: 2}
+	assert.Equal(t, TierMixed, decideTier(nil, split))
+	// clearly paid: ≥ 10 reports, ≥ 70% paid, ≤ 15% not paid → positive
+	clear := &ReportStats{Paid: 10, NotPaid: 1, InProcess: 1}
+	assert.Equal(t, TierPositive, decideTier(nil, clear))
 }
 
 func TestFindKeywordsInputAndPage(t *testing.T) {

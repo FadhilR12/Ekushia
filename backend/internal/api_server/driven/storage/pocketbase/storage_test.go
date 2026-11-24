@@ -3,10 +3,12 @@ package pocketbase_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/ghazlabs/ekushia/backend/internal/api_server/core"
 	pbstorage "github.com/ghazlabs/ekushia/backend/internal/api_server/driven/storage/pocketbase"
 	_ "github.com/ghazlabs/ekushia/backend/internal/api_server/driver/migrations"
+	"github.com/pocketbase/dbx"
 	pbcore "github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/tests"
 	"github.com/stretchr/testify/assert"
@@ -74,7 +76,21 @@ func TestGetReportStatsCountsOneReportPerReporter(t *testing.T) {
 	report("c", "in_process", false) // not counted
 	report("a", "stopped", true)      // a's latest report wins
 
-	got, err := s.GetReportStats(context.Background(), p.Id)
+	since := time.Now().Add(-core.ReportWindow)
+	got, err := s.GetReportStats(context.Background(), p.Id, since)
+	require.NoError(t, err)
+	assert.Equal(t, core.ReportStats{NotPaid: 1, Stopped: 1}, got)
+
+	// a report older than the window is left out
+	old := save(t, app, "reports", map[string]any{
+		"platform_name": "Outlier", "platform": p.Id, "outcome": "paid",
+		"story": "Cerita lama yang cukup panjang untuk lolos validasi tiga puluh karakter.",
+		"consent": true, "reporter_hash": "d", "is_counted": true,
+	})
+	_, err = app.DB().NewQuery("UPDATE reports SET created = {:c} WHERE id = {:id}").
+		Bind(dbx.Params{"c": "2024-01-01 00:00:00.000Z", "id": old.Id}).Execute()
+	require.NoError(t, err)
+	got, err = s.GetReportStats(context.Background(), p.Id, since)
 	require.NoError(t, err)
 	assert.Equal(t, core.ReportStats{NotPaid: 1, Stopped: 1}, got)
 }

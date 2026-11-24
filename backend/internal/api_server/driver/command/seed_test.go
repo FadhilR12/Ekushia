@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/ghazlabs/ekushia/backend/internal/api_server/core"
 	"github.com/stretchr/testify/assert"
@@ -56,7 +57,7 @@ func (s seedStorage) ListActiveKeywords(context.Context) ([]core.Keyword, error)
 	return s.keywords, nil
 }
 func (s seedStorage) ListPlatforms(context.Context) ([]core.Platform, error) { return nil, nil }
-func (s seedStorage) GetReportStats(context.Context, string) (core.ReportStats, error) {
+func (s seedStorage) GetReportStats(context.Context, string, time.Time) (core.ReportStats, error) {
 	return core.ReportStats{}, nil
 }
 func (s seedStorage) IncrementCheckStat(context.Context, string, core.Tier) error { return nil }

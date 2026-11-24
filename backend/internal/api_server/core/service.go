@@ -85,14 +85,14 @@ func (s *service) Check(ctx context.Context, req CheckRequest) (*CheckResult, er
 
 	var stats *ReportStats
 	if platform != nil {
-		st, err := s.Storage.GetReportStats(ctx, platform.ID)
+		st, err := s.Storage.GetReportStats(ctx, platform.ID, s.Now().Add(-ReportWindow))
 		if err != nil {
 			return nil, fmt.Errorf("failed to count the reports of %v: %w", platform.Name, err)
 		}
 		stats = &st
 	}
 
-	tier := decideTier(score(found, stats), stats)
+	tier := decideTier(found, stats)
 	result := buildResult(tier, found, platform, stats)
 
 	day := s.Now().UTC().Format(time.DateOnly)

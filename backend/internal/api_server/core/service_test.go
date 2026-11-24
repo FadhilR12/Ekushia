@@ -69,7 +69,7 @@ func TestCheckCautionEnglish(t *testing.T) {
 func TestCheckPositiveFromLink(t *testing.T) {
 	svc, d := newService(t)
 	d.fetcher.On("Fetch", mock.Anything, "https://outlier.ai/experts").Return("Earn money training AI. Flexible hours.", nil).Once()
-	d.storage.On("GetReportStats", mock.Anything, "outlier").Return(core.ReportStats{Paid: 8, NotPaid: 3, InProcess: 1}, nil).Once()
+	d.storage.On("GetReportStats", mock.Anything, "outlier", now.Add(-core.ReportWindow)).Return(core.ReportStats{Paid: 10, NotPaid: 1, InProcess: 1}, nil).Once()
 	d.storage.On("IncrementCheckStat", mock.Anything, "2026-11-24", core.TierPositive).Return(nil).Once()
 
 	res, err := svc.Check(context.Background(), core.CheckRequest{Input: "outlier.ai/experts"})
@@ -97,17 +97,30 @@ func TestCheckFlagOnFetchedPageOnly(t *testing.T) {
 	assert.Contains(t, res.Steps[0].Why, "Halaman lowongan ini")
 }
 
-func TestCheckMixedWhenFetchFails(t *testing.T) {
+func TestCheckCleanTextWhenFetchFails(t *testing.T) {
 	svc, d := newService(t)
 	d.fetcher.On("Fetch", mock.Anything, mock.Anything).Return("", errors.New("timeout")).Once()
-	d.storage.On("IncrementCheckStat", mock.Anything, mock.Anything, core.TierMixed).Return(errors.New("db down")).Once()
+	d.storage.On("IncrementCheckStat", mock.Anything, mock.Anything, core.TierPositive).Return(errors.New("db down")).Once()
 
 	res, err := svc.Check(context.Background(), core.CheckRequest{Input: "https://unknown-company.example/careers"})
 	require.NoError(t, err, "a failed fetch or counter never fails the check")
-	assert.Equal(t, core.TierMixed, res.Tier)
-	assert.Equal(t, "Periksa dulu", res.Label)
+	assert.Equal(t, core.TierPositive, res.Tier, "no red flag and no community verdict: the text decides")
+	assert.Equal(t, "Boleh lanjut", res.Label)
+	assert.Contains(t, res.Advice, "tidak menemukan tanda bahaya")
 	assert.Len(t, res.Steps, 3)
 	assert.Contains(t, res.Basis, "belum ada laporan anggota tentang perusahaan ini")
+}
+
+func TestCheckContestedPlatformStaysMixed(t *testing.T) {
+	svc, d := newService(t)
+	d.fetcher.On("Fetch", mock.Anything, mock.Anything).Return("Earn money training AI.", nil).Once()
+	d.storage.On("GetReportStats", mock.Anything, "outlier", mock.Anything).Return(core.ReportStats{Paid: 8, NotPaid: 3, InProcess: 1}, nil).Once()
+	d.storage.On("IncrementCheckStat", mock.Anything, mock.Anything, core.TierMixed).Return(nil).Once()
+
+	res, err := svc.Check(context.Background(), core.CheckRequest{Input: "outlier.ai/experts"})
+	require.NoError(t, err)
+	assert.Equal(t, core.TierMixed, res.Tier, "the community decides over a clean text")
+	assert.Contains(t, res.Advice, "Pengalaman anggota tentang Outlier belum menunjukkan hasil yang jelas")
 }
 
 func TestCheckRejectsEmptyAndLongInput(t *testing.T) {
@@ -126,7 +139,7 @@ func TestCheckRejectsEmptyAndLongInput(t *testing.T) {
 func TestCopyHasNoVerdictWords(t *testing.T) {
 	svc, d := newService(t)
 	d.fetcher.On("Fetch", mock.Anything, mock.Anything).Return("", nil).Maybe()
-	d.storage.On("GetReportStats", mock.Anything, mock.Anything).Return(core.ReportStats{Paid: 8, NotPaid: 3, InProcess: 1}, nil).Maybe()
+	d.storage.On("GetReportStats", mock.Anything, mock.Anything, mock.Anything).Return(core.ReportStats{Paid: 10, NotPaid: 1, InProcess: 1}, nil).Maybe()
 	d.storage.On("IncrementCheckStat", mock.Anything, mock.Anything, mock.Anything).Return(nil).Maybe()
 
 	inputs := []string{
@@ -165,8 +178,8 @@ func (m *mockStorage) ListPlatforms(ctx context.Context) ([]core.Platform, error
 	return args.Get(0).([]core.Platform), args.Error(1)
 }
 
-func (m *mockStorage) GetReportStats(ctx context.Context, platformID string) (core.ReportStats, error) {
-	args := m.Called(ctx, platformID)
+func (m *mockStorage) GetReportStats(ctx context.Context, platformID string, since time.Time) (core.ReportStats, error) {
+	args := m.Called(ctx, platformID, since)
 	return args.Get(0).(core.ReportStats), args.Error(1)
 }
 
