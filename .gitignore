@@ -1,0 +1,25 @@
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Go
+/backend/bin/
+/backend/pb_data/
+*.test
+coverage.out
+
+# Node / SvelteKit
+node_modules/
+.svelte-kit/
+build/
+.env
+.env.*
+!.env.example
+
+# Local output
+/out/
+*.log
+
+# Office lock files
+~$*.pptx

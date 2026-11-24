@@ -1,0 +1,202 @@
+// Ekushia PocketBase collections. Rules restate docs/PRD.md; the PRD wins.
+// All datetimes are UTC. PocketBase adds `id`, `created` and `updated` to every
+// collection; they are written below as created_at / updated_at.
+
+Enum platform_category {
+	ai_training            // e.g. Outlier, Mindrift, micro1
+	freelance_marketplace  // e.g. Upwork
+	talent_network         // e.g. Toptal, G2i, Mercor
+	job_board
+	payment_service        // e.g. Airtm, withparallax
+	eor                    // employer of record
+	other
+}
+
+Enum platform_status {
+	draft      // admins only
+	published  // listed in the directory
+	archived   // hidden from the directory, page still reachable with a notice
+}
+
+Enum report_outcome {
+	paid                  // received at least one payment
+	not_paid              // did the work, was not paid
+	in_process            // still in sign-up, assessment or waiting
+	rejected_by_platform  // not accepted by the platform
+	withdrew              // the reporter stopped (e.g. after seeing red flags)
+}
+
+Enum report_stage {
+	signed_up
+	assessment
+	got_work
+	got_paid
+}
+
+Enum pay_unit {
+	hour
+	task
+	month
+	project
+}
+
+Enum payment_method {
+	bank_transfer
+	paypal
+	wise
+	payoneer
+	airtm
+	crypto
+	platform_wallet
+	other
+}
+
+Enum moderation_status {
+	pending   // every new report; never public
+	approved  // public and counted in aggregates
+	rejected  // never public; rejection_reason required
+}
+
+Enum red_flag_kind {
+	red
+	green
+}
+
+Enum moderation_action {
+	approve
+	reject
+	edit_for_privacy
+	link_platform
+	create_platform_from_proposal
+	platform_status_change
+	right_of_reply_note
+}
+
+Table platforms {
+	id TEXT [primary key]
+	// Lowercase a-z0-9-, unique. Used in /p/{slug}. Editable only while
+	// first_published_at is null.
+	slug TEXT [not null, unique]
+	name TEXT [not null]
+	// JSON array of alternative names used by search, e.g. ["outlier.ai"].
+	aliases TEXT [not null, default: '[]']
+	category platform_category [not null]
+	website_url TEXT [not null]
+	// JSON array of domains the platform officially sends email from or hosts
+	// login on, e.g. ["outlier.ai"]. Shown so readers can compare senders.
+	official_domains TEXT [not null, default: '[]']
+	parent_company TEXT // e.g. "Scale AI"
+	// Short factual description, written by admins.
+	description TEXT [not null]
+	// How to join, assessment, how work is assigned, how pay is calculated.
+	how_it_works TEXT [not null]
+	// JSON array of {label, url, source}; source is one of registry, glassdoor,
+	// reddit, trustpilot, official_help, other. Labels describe the source,
+	// never a judgment.
+	external_refs TEXT [not null, default: '[]']
+	// Optional note shown on the page, e.g. a right-of-reply outcome.
+	admin_note TEXT
+	status platform_status [not null, default: 'draft']
+	// Set the first time status becomes published; locks slug.
+	first_published_at TEXT
+	created_at TEXT [not null]
+	updated_at TEXT [not null]
+
+	indexes {
+		slug [unique]
+		status
+	}
+}
+
+Table reports {
+	id TEXT [primary key]
+	// Exactly one of platform or proposed_platform_name is set on create.
+	// A report cannot be approved while platform is null.
+	platform TEXT [ref: > platforms.id]
+	proposed_platform_name TEXT  // 2-80 chars
+	proposed_platform_url TEXT
+
+	outcome report_outcome [not null]
+	stage_reached report_stage [not null]
+	work_type TEXT               // max 80 chars
+	// First day of the month the reporter had the experience. Not in the
+	// future, not before 2015-01-01. The public site shows month and year only.
+	experienced_at TEXT [not null]
+
+	// pay_amount, pay_currency and pay_unit are all set or all null.
+	pay_amount REAL              // > 0
+	pay_currency TEXT            // USD, IDR, EUR, GBP, SGD, AUD, JPY, MYR
+	pay_unit pay_unit
+	payment_method payment_method
+	days_to_first_payment INTEGER  // 0-365
+
+	// Multi relation to red_flags (published at submit time).
+	red_flags TEXT [not null, default: '[]']
+	story TEXT [not null]        // 80-3000 chars, plain text
+	display_name TEXT            // max 40 chars; empty shows "Anggota komunitas"
+	// Must be true on create; never changes.
+	consent INTEGER [not null]
+
+	// Public create cannot set any field below; the create hook forces
+	// moderation_status = pending and rejects the others.
+	moderation_status moderation_status [not null, default: 'pending']
+	rejection_reason TEXT        // required when rejected
+	moderator_edited INTEGER [not null, default: 0]
+	reviewed_by TEXT [ref: > admins.id]
+	reviewed_at TEXT
+
+	created_at TEXT [not null]
+	updated_at TEXT [not null]
+
+	indexes {
+		(platform, moderation_status)
+		(moderation_status, created_at)  // moderation queue, oldest first
+	}
+}
+
+// Private data, 1:1 with reports. Never readable by the public. Created by
+// the same server action as its report; the create hook requires the report
+// to be pending, younger than 10 minutes, and without a report_private yet.
+Table report_private {
+	id TEXT [primary key]
+	report TEXT [not null, unique, ref: - reports.id]
+	// Up to 3 protected files (PNG, JPG, PDF), 5 MB each, EXIF stripped.
+	evidence TEXT [not null, default: '[]']
+	// WhatsApp number or email. Cleared 90 days after the report is reviewed.
+	contact TEXT
+	created_at TEXT [not null]
+	updated_at TEXT [not null]
+}
+
+Table red_flags {
+	id TEXT [primary key]
+	kind red_flag_kind [not null]
+	title TEXT [not null]          // Bahasa Indonesia, short
+	explanation TEXT [not null]
+	example TEXT                   // anonymized real example
+	sort_order INTEGER [not null, default: 0]
+	is_published INTEGER [not null, default: 1]
+	// Deletable only when no report references it; otherwise unpublish.
+	created_at TEXT [not null]
+	updated_at TEXT [not null]
+}
+
+// Written by server hooks only; admins can read, nobody can edit or delete.
+Table moderation_log {
+	id TEXT [primary key]
+	admin TEXT [not null, ref: > admins.id]
+	action moderation_action [not null]
+	report TEXT [ref: > reports.id]
+	platform TEXT [ref: > platforms.id]
+	reason TEXT
+	created_at TEXT [not null]
+}
+
+// PocketBase auth collection, provisioned by the superuser as in IDNRemote.
+Table admins {
+	id TEXT [primary key]
+	email TEXT [not null, unique]
+	name TEXT [not null]
+	created_at TEXT [not null]
+	updated_at TEXT [not null]
+}
