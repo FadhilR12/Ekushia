@@ -2,9 +2,9 @@
 
 | Status | Date | Source of truth |
 | --- | --- | --- |
-| Draft for team review | November 20, 2026 | This document |
+| Draft v2 for team review (restart) | November 24, 2026 | This document |
 
-Ekushia is a community-moderated directory of remote-work platforms for Indonesian talent. Members submit first-hand experiences with a platform, administrators moderate them, and each platform page summarizes the approved experiences next to objective signals. Ekushia shows evidence and never gives a verdict.
+Ekushia is a vacancy checker for Indonesian remote-work talent. A job seeker pastes whatever they received: a link, a vacancy text, or a recruiter's message or email. Ekushia then recommends how careful they should be before continuing. The recommendation is built from red-flag phrases learned from the IDNRemote community and from members' first-hand reports. It is advice to the reader, never a verdict about a company.
 
 ## Table of Contents
 
@@ -12,47 +12,34 @@ Ekushia is a community-moderated directory of remote-work platforms for Indonesi
 - [Problem and Evidence](#problem-and-evidence)
 - [Users and Goals](#users-and-goals)
 - [Principles](#principles)
-- [Shared Rules](#shared-rules)
-  - [Platform Visibility](#platform-visibility)
-  - [Report States](#report-states)
-  - [Immutable Values](#immutable-values)
-  - [Aggregates](#aggregates)
-- [Public Website](#public-website)
-  - [Directory](#directory)
-  - [Platform Page](#platform-page)
-  - [Submit Experience](#submit-experience)
-  - [Red Flags](#red-flags)
-  - [About and Right of Reply](#about-and-right-of-reply)
-- [Administrator Application](#administrator-application)
-  - [Moderation Queue](#moderation-queue)
-  - [Review Report](#review-report)
-  - [Manage Platforms](#manage-platforms)
-  - [Manage Red Flags](#manage-red-flags)
-- [Moderation Policy](#moderation-policy)
+- [User Flow](#user-flow)
+- [Recommendation](#recommendation)
+- [Keywords and Weights](#keywords-and-weights)
+- [Reports](#reports)
 - [Data Model](#data-model)
-- [API Rules](#api-rules)
+- [API](#api)
 - [Security, Privacy and Abuse](#security-privacy-and-abuse)
-- [Non-goals for Version 1](#non-goals-for-version-1)
+- [Design](#design)
+- [Non-goals for the MVP](#non-goals-for-the-mvp)
 - [Success Metrics](#success-metrics)
 - [Risks and Mitigations](#risks-and-mitigations)
 - [Roadmap](#roadmap)
-- [Technical Constraints](#technical-constraints)
 - [Open Questions](#open-questions)
 - [Appendix: Method Behind the Numbers](#appendix-method-behind-the-numbers)
 
 ## At a Glance
 
-| Area | Version 1 decision |
+| Area | MVP decision |
 | --- | --- |
-| Scope | A directory of **platforms and companies** (AI-training marketplaces, freelance marketplaces, talent networks, payment services, EORs). Individual people are out of scope. |
-| Content source | Member-submitted experience reports, moderated by administrators before they are public. Platform facts are written by administrators. |
-| Verdicts | None. No "scam", "legit", stars or scores. Pages show counts, medians and approved stories. |
-| Public URL | `/p/{slug}` per platform. `slug` is immutable once the platform is published. |
-| Accounts | No member accounts. A submission needs no sign-in. PocketBase superuser provisions administrator accounts, as in IDNRemote. |
-| Private data | Evidence files and contact details live in a separate collection that only administrators can read. |
-| Stack | Go + PocketBase API Server, two SvelteKit apps (`public_web`, `admin_panel`), Docker Compose, the same conventions as IDNRemote. No queue or WhatsApp worker in version 1. |
-| Language | Public UI in Bahasa Indonesia. Code, PRD and schema comments in English. |
-| Time | Store UTC. Display `Asia/Jakarta` (WIB) in the admin app; the public site shows month and year only. |
+| What the user does | Pastes a link, a vacancy text, or a recruiter message, then presses "Cek". |
+| What the user gets | One of three recommendation tiers plus two or three short reasons. |
+| Score sources | Red-flag phrases whose weights are learned from members' reports, and the outcome mix of reports about a recognized platform. |
+| Reports | Members submit experiences without an account. **Reports are never shown to the public**; the team uses them behind the scenes. |
+| Admin | No admin app in the MVP. The team uses the built-in PocketBase dashboard. |
+| Verdicts | None. No "scam", "penipu", "legit" or "aman". |
+| Stack | Go + PocketBase API Server with a hexagonal layout (as in github-user-analyzer and IDNRemote), and one SvelteKit app, `public_web`. |
+| Look | ContribReady: dark, Geist Mono, a green accent, pill controls. |
+| Language | UI in Bahasa Indonesia. Code, PRD and schema comments in English. |
 
 ## Problem and Evidence
 
@@ -73,327 +60,234 @@ Source: the export of the IDNRemote WhatsApp group "Belajar Kerja Remote Bareng 
 
 ## Users and Goals
 
-| User | Goal | Ekushia gives them |
+| User | Goal | What Ekushia gives them |
 | --- | --- | --- |
-| Job seeker considering a platform | Decide whether it is worth the time, data and money before signing up | A platform page with paid vs not-paid counts, payment methods, time to first payment, reported red flags and stories |
-| Member with experience | Warn or reassure others without arguing in chat | A short form, moderation that protects them, an optional display name |
-| Administrator | Stop answering the same question by hand and avoid legal exposure | A moderation queue, platform pages they control, and a written policy |
-| Platform or company | Correct inaccurate information | A documented right of reply |
+| Job seeker | Decide quickly whether a vacancy or recruiter message deserves their time, data and money | A paste box, a three-tier recommendation and the reasons behind it |
+| Member with experience | Warn others without arguing in chat | A short report form with no sign-in |
+| Team (IDNRemote) | Stop answering the same question by hand | Reports and keyword weights in the PocketBase dashboard |
 
 ## Principles
 
-1. **Evidence, not verdicts.** Every number shown is a count or median of approved reports. No page says "scam", "legit", "safe" or "trusted".
-2. **First-hand only.** A report describes the reporter's own experience. Hearsay is rejected.
-3. **Show disagreement.** Paid and not-paid experiences are shown side by side, newest first.
-4. **Privacy by default.** Evidence and contact details are never public and never returned by a public API.
-5. **Platforms, not people.** Version 1 never names an individual.
+1. **Recommendations, not verdicts.** The tier tells the reader how careful to be. It never labels a company, and every result says what it is based on.
+2. **No signal is not a green light.** Finding no red-flag phrase does not make a vacancy look good. A positive tier needs community evidence.
+3. **Learn from the community.** Phrase weights come from how often a phrase appears in members' bad experiences.
+4. **Reports stay private.** Story text, contacts and pasted texts are never shown to the public or returned by a public API.
+5. **Small first.** The MVP has a checker, a result and a report form, nothing else.
 
-## Shared Rules
+## User Flow
 
-### Platform Visibility
+All screens are in Bahasa Indonesia and work from 360px wide.
 
-A platform is public only when `status = published`. `draft` platforms are visible to administrators only. `archived` platforms disappear from the directory, but their page stays reachable by URL with an "archived" notice, so old links keep working.
+1. **Beranda (`/`).** One centered paste box, like a search engine.
+   - Placeholder: "Tempel link, teks lowongan, atau pesan recruiter…"
+   - Button: "Cek".
+   - Below it, a quiet link: "Punya pengalaman? Laporkan".
+2. **Memeriksa.** After "Cek", one plain state box reads "Memeriksa…". There are no phases and no animation.
+3. **Hasil.** One short panel:
+   - the tier label and its advice;
+   - two or three reasons (see [Recommendation](#recommendation));
+   - the basis line: "Berdasarkan {n} frasa dan {m} laporan anggota. Ini rekomendasi, bukan penilaian terhadap perusahaan mana pun.";
+   - links "Cek lagi" and "Laporkan pengalaman".
+4. **Lapor (`/lapor`).** The report form (see [Reports](#reports)). On success: "Terima kasih. Laporanmu membantu anggota lain lebih waspada."
 
-### Report States
+The footer on every screen links to a short dialog, "Tentang & hak jawab". It explains what Ekushia is and is not, and gives the right of reply: a company may email the team to correct or dispute, and the team answers within 7 days.
 
-`moderation_status` is `pending`, `approved` or `rejected`.
+## Recommendation
 
-- Every new report starts as `pending`. Only an administrator changes it.
-- `pending → approved` makes it public and counts it in the aggregates.
-- `pending → rejected` requires a `rejection_reason`. Rejected reports are never public.
-- `approved → rejected` is allowed (for example after a right-of-reply review) and also requires a reason.
-- A report has no draft state, and the reporter cannot edit it after submitting.
+### Input handling
 
-A report must reference an existing platform (`platform`) or propose a new one (`proposed_platform_name`), never both. A report with only `proposed_platform_name` cannot be approved until an administrator links it to a platform (see [Review Report](#review-report)).
+- **Normalize the input:** lowercase it and collapse whitespace.
+- **Extract the URLs, domains and email addresses** in the input.
+- **If the input is a link,** the server fetches the page and adds its visible text to the text being scanned. The fetch has a short timeout and a size cap, and refuses private addresses. If the fetch fails, the check continues with the link text only.
+- **Recognize a platform** when the input mentions:
+  - a domain or email domain listed in `platforms.domains`, or
+  - a name or alias in `platforms.names`, as a whole word.
 
-### Immutable Values
+### Score
 
-- `platforms.slug` is lowercase `a-z0-9-`, unique, and cannot change after the platform is first published.
-- `reports.consent` must be `true` on create and never changes.
-- `reports.created_at` is the submission time and never changes. `experienced_at` is the month the reporter had the experience.
+The score measures **how much caution is warranted**: higher means more caution.
 
-### Aggregates
+```
+score = Σ weight(k) for every active keyword k found in the text (each counted once)
+      + community term, when a platform is recognized and has ≥ 3 counted reports:
+            + 2 × share_not_paid − 2 × share_paid
+```
 
-Computed from **approved** reports of one platform. Computed on read in version 1 (data volume is small). Cache only if needed.
+### Tiers
 
-| Aggregate | Definition |
-| --- | --- |
-| Total reports | Count of approved reports |
-| Outcome counts | Count per `outcome` (`paid`, `not_paid`, `in_process`, `rejected_by_platform`, `withdrew`) |
-| Median days to first payment | Median of `days_to_first_payment` over reports with `outcome = paid` and a value. Hidden when fewer than 3 values. |
-| Pay range | Min and max of `pay_amount` per (`pay_currency`, `pay_unit`). Hidden when fewer than 3 values for that pair. |
-| Payment methods | Count per `payment_method` |
-| Red flags | Count per red flag across approved reports, highest first |
-| Latest report | Max `experienced_at` |
+| Tier | Rule | Label | Advice |
+| --- | --- | --- | --- |
+| caution | score ≥ 3 | Banyak sinyal waspada | Sebaiknya tunda dan verifikasi lewat kanal resmi sebelum melanjutkan. |
+| positive | score < 1 **and** a recognized platform with ≥ 3 counted reports, ≥ 60% of them paid | Sinyal cenderung positif | Lanjutkan dengan kehati-hatian biasa. Tetap jangan membayar apa pun di depan. |
+| mixed | everything else | Sinyal belum meyakinkan | Periksa lebih teliti sebelum memberikan data pribadi, waktu, atau uang. |
 
-Show "Belum cukup data" instead of a statistic hidden by the minimum.
+**Worked examples** (weights from [Keywords and Weights](#keywords-and-weights)):
 
-## Public Website
+- *"Selamat, kamu lolos! Bayar biaya pendaftaran Rp150.000 lalu hubungi via Telegram."*
+  - Keywords found: "biaya pendaftaran" (2.4, from 3 bad and 0 other reports) and "via telegram" (1.8, from 2 bad and 1 other).
+  - Score 4.2 → **caution**.
+- *"outlier.ai/experts"* with 12 counted Outlier reports, 8 paid and 3 not paid:
+  - No keywords found.
+  - Community term: 2 × 0.25 − 2 × 0.67 = −0.83.
+  - Score −0.83, and the platform has ≥ 3 reports with 67% paid → **positive**.
+- *An unknown company's vacancy text with no keyword:*
+  - Score 0, but there is no community evidence → **mixed**.
 
-All public pages are in Bahasa Indonesia, responsive from 360px, and follow the accessibility rules IDNRemote uses: visible focus states, status never shown by color alone, and `aria-*` on tabs, filters and dialogs.
+### Reasons shown (at most 3, in this order)
 
-### Directory
+1. **The highest-weight keywords found,** as neutral facts. Example: "Teks memuat frasa 'biaya pendaftaran', yang muncul di 3 laporan anggota yang tidak dibayar."
+2. **The community summary for a recognized platform.** Example: "12 laporan anggota tentang Outlier: 8 dibayar, 3 tidak dibayar, 1 masih proses." When there are fewer than 3 reports: "Baru {m} laporan anggota tentang {platform}, belum cukup untuk dihitung."
+3. **When nothing was found:** "Tidak ditemukan frasa red flag dari daftar kami. Ini bukan jaminan; tetap cek kanal resmi perusahaan."
 
-Route `/`.
+### Wording rules
 
-- A search box matches platform `name`, `aliases` and `category`, in the browser over the full published list (no pagination in version 1, same as IDNRemote).
-- Filter chips by `category`.
-- Sort options:
-  - "Laporan terbanyak" (default)
-  - "Laporan terbaru"
-  - "Nama A–Z"
-- Each platform card shows:
-  - the name and category;
-  - the parent company, if any;
-  - total approved reports and the outcome counts in words and numbers ("8 dibayar · 3 tidak dibayar · 1 masih proses");
-  - the latest report month;
-  - up to three most-reported red flags as chips.
-- A platform with zero approved reports shows "Belum ada laporan, jadilah yang pertama" and a link to the submit form.
-- A persistent call to action, "Ceritakan pengalamanmu", links to `/submit`.
+- Never write "penipu", "scam", "legit", "aman" or "terpercaya" about a company or domain.
+- Every reason is a fact the reader could check.
+- Status is never shown by color alone.
 
-### Platform Page
+## Keywords and Weights
 
-Route `/p/{slug}`.
+### Seed list
 
-1. **Header:** name, category, `parent_company`, website link, last updated.
-2. **About:** `description` and `how_it_works` (how to join, assessment, how work is assigned, how pay is calculated), written by administrators.
-3. **Objective signals:** official domains (so readers can compare against the sender of an email), and links from `external_refs` (company registry, Glassdoor, Reddit, Trustpilot, official help page). Each link is labeled with its source, not a judgment.
-4. **Community summary:** the [aggregates](#aggregates), outcome counts as a horizontal bar with numbers as text, payment methods, and red flags with counts.
-5. **Experiences:** approved reports, newest `experienced_at` first, filterable by outcome. Each one shows:
-   - the display name, or "Anggota komunitas";
-   - the month and year;
-   - the outcome and stage reached;
-   - the work type and pay, if given;
-   - the red flags met and the story;
-   - an "Diedit moderator" note when `moderator_edited = true`.
-6. **Disclaimer** (always visible): "Isi halaman ini adalah pengalaman anggota yang sudah dimoderasi, bukan penilaian Ekushia. Selalu lakukan riset sendiri."
-7. Buttons: "Ceritakan pengalamanmu" (prefills the platform on `/submit`) and "Ajukan koreksi" (links to right of reply).
+The team curates the starting phrases from the community data (`docs/data/legitimacy-messages.*`), mainly the members' red-flag checklist (messages 53 and 67) and the scam reports. Each phrase belongs to a pattern so similar phrases can be grouped.
 
-Return 404 for an unknown slug or a `draft` platform.
+| Pattern | Seed phrases (lowercase, matched as substrings) | Source in the data |
+| --- | --- | --- |
+| Pay before working | `biaya pendaftaran`, `biaya admin`, `biaya training`, `bayar dulu`, `transfer dulu`, `deposit`, `depo saldo`, `registration fee` | #53 "diminta depo saldo dulu atau transfer dana", #67 "jangan pernah mau keluar duit … tiket, visa, certification, insurance" |
+| Sensitive data before a contract | `kode otp`, `nomor kartu`, `kartu kredit`, `foto ktp`, `kartu keluarga` | #23 subscription scam with card data, #43 KTP/KK |
+| Run unknown code | `clone repo`, `jalankan script`, `npm install`, `install aplikasi meeting` | #13, #41 coding-test malware, #53 "install program meeting yang asing" |
+| Off-platform chat only | `via telegram`, `hanya via whatsapp`, `chat only`, `putuskan hari ini` | scam reports and the checklist |
+| Free email domain | `@gmail.com`, `@yahoo.com`, `@outlook.com` | #48–49 recruiter using Gmail |
+| Accounts sold | `akun siap pakai`, `jual akun`, `joki` | March 12, 2026 account sale |
+| Fake login | `login di sini`, `verifikasi akun anda` | #65 fake login form |
 
-### Submit Experience
+### Weight from frequency
 
-Route `/submit`, optionally `?platform={slug}`.
+Weights are recomputed by a job **every hour**, and **on demand** from the dashboard.
+
+- Only **counted reports** are used: reports where `is_counted = true`, with at most one report per reporter (`reporter_hash`) per platform name.
+- A **bad report** is one whose `outcome = not_paid`, or that ticks at least one red-flag pattern.
+- For each keyword *k*:
+  - `bad_hits` = the number of counted bad reports whose text contains *k*;
+  - `other_hits` = the number of the other counted reports that contain it.
+
+```
+weight(k) = 3 × (bad_hits + 1) / (bad_hits + other_hits + 2)      rounded to 1 decimal, range 0–3
+```
+
+How this behaves:
+- **A brand-new phrase starts at 1.5.** The Laplace smoothing keeps it from swinging on one report.
+- **A phrase seen in 13 bad and 2 other reports gets 2.5.** A phrase common in paid reports sinks towards 0.
+- **Manual override:** the team can set `weight_override` in the dashboard, and it wins over the computed weight. Later, setting weights is the admin's job.
+
+## Reports
+
+No sign-in. Route `/lapor`.
 
 | Field | Required | Rule |
 | --- | --- | --- |
-| Platform | Yes | Pick a published platform, **or** choose "Platform belum ada" and type `proposed_platform_name` (2–80 chars) and an optional `proposed_platform_url` |
-| Outcome | Yes | One of the outcome enum values, with Indonesian labels |
-| Stage reached | Yes | `signed_up`, `assessment`, `got_work`, `got_paid` |
-| Work type | No | Free text, max 80 chars (e.g. "AI trainer coding", "QA tester") |
-| Experienced at | Yes | Month and year, not in the future, not before 2015 |
-| Pay | No | `pay_amount` > 0, `pay_currency` (ISO 4217 from a short list: USD, IDR, EUR, GBP, SGD, AUD, JPY, MYR), `pay_unit` (`hour`, `task`, `month`, `project`) — all three or none |
-| Payment method | No | Enum: `bank_transfer`, `paypal`, `wise`, `payoneer`, `airtm`, `crypto`, `platform_wallet`, `other` |
-| Days to first payment | No | Integer 0–365 |
-| Red flags met | No | Multi-select from published `red_flags` |
-| Story | Yes | 80–3,000 chars, plain text |
-| Display name | No | Max 40 chars; empty shows "Anggota komunitas" |
-| Evidence | No | Up to 3 files, PNG/JPG/PDF, 5 MB each. **Private.** |
-| Contact | No | WhatsApp number or email for verification. **Private.** |
-| Consent | Yes | Checkbox: "Ini pengalaman saya sendiri, faktual, dan tidak menyebut data pribadi orang lain." |
+| Platform or company name | Yes | 2–80 chars |
+| Link or domain | No | Max 300 chars |
+| What you received | No | The vacancy text or recruiter message, max 3,000 chars. This is the main source for phrase weights. |
+| Outcome | Yes | `paid`, `not_paid`, `in_process`, `stopped` ("Dibayar", "Tidak dibayar", "Masih proses", "Saya berhenti") |
+| Red-flag patterns met | No | Multi-select of the patterns above |
+| Story | Yes | 30–2,000 chars, plain text |
+| Contact | No | WhatsApp or email, private, for the team only |
+| Consent | Yes | "Ini pengalaman saya sendiri dan faktual. Saya paham laporan ini tidak ditampilkan ke publik dan dipakai untuk menyusun rekomendasi." |
 
-After a successful submit, show: "Terima kasih. Laporanmu akan ditinjau moderator sebelum tampil." The submission creates the `reports` record and, when evidence or contact is given, one `report_private` record. Both are written by one server action so a failure leaves neither.
-
-Validation errors are shown inline in Indonesian. The server enforces every rule again (see [API Rules](#api-rules)).
-
-### Red Flags
-
-Route `/red-flags`.
-
-A checklist of red flags and green flags, from the `red_flags` collection grouped by `kind`. Each item has a short explanation, an anonymized real example and, for red flags, how many approved reports mention it. Seed content (administrators finalize the wording):
-
-| Kind | Item |
-| --- | --- |
-| Red | Asked to pay before working (training, ticket, visa, certification, insurance) |
-| Red | Recruiter writes from a free email domain (Gmail, Yahoo) or a domain that does not match the company |
-| Red | Coding test asks you to run code, scripts or a repository on your own machine without a sandbox |
-| Red | Asked for OTP, card number, KTP or bank login before a contract |
-| Red | Platform accounts or "ready projects" sold by third parties |
-| Red | Login page on a domain other than the platform's official domain |
-| Red | Verified LinkedIn profile but the company cannot be traced (no registry, website or employees) |
-| Red | Interview only by chat, with pressure to decide quickly |
-| Green | Clear, detailed job description on an official channel |
-| Green | Company traceable in a public registry, with a website and employees on LinkedIn |
-| Green | Contract before work, payment terms in writing |
-
-### About and Right of Reply
-
-Route `/tentang`.
-
-- What Ekushia is and is not (not a verdict, not legal advice).
-- The [moderation policy](#moderation-policy) in plain Indonesian.
-- **Right of reply:** a platform or company may email the contact address to correct facts or dispute a report. Administrators reply within 7 days, may add an administrator note to the platform page, or reject a report under the moderation policy. Every decision is logged in `moderation_log`.
-
-## Administrator Application
-
-Private, behind the VPN like the IDNRemote admin app. Administrator accounts have equal permissions.
-
-### Moderation Queue
-
-Home page `/`.
-
-- The list of `pending` reports, oldest first, showing:
-  - the platform name (or "Usulan: {proposed_platform_name}");
-  - the outcome;
-  - the submission time in WIB;
-  - whether evidence or contact is attached;
-  - the first 120 characters of the story.
-- Tabs: Pending (default), Approved, Rejected.
-- Counts per tab.
-
-### Review Report
-
-Route `/reports/{id}`.
-
-- Shows every field, including `report_private` (evidence previews and contact).
-- Actions:
-  - **Approve:** only when `platform` is set and the platform is `published` or `draft`. If the platform is `draft`, the report becomes visible when the platform is published.
-  - **Reject:** `rejection_reason` is required. Pick one of the policy reasons, with an optional note.
-  - **Edit for privacy:** redact text in `story`, `work_type` or `display_name` only to remove personal data or names. Sets `moderator_edited = true`. Never changes the meaning.
-  - **Link platform:** for a proposed platform, link to an existing one or create a `draft` platform prefilled from `proposed_platform_name` and `proposed_platform_url`.
-- Every action writes a `moderation_log` entry (admin, action, reason, time).
-
-### Manage Platforms
-
-Route `/platforms`.
-
-- List with status and report counts.
-- Create and edit platforms.
-- Change `status` between `draft`, `published` and `archived`.
-- `slug` is editable only while the platform has never been published.
-- Optional administrator note (`admin_note`) shown on the platform page, used for right-of-reply outcomes or factual updates such as "Platform ini berganti nama menjadi …".
-
-### Manage Red Flags
-
-Route `/red-flags`. Create, edit, reorder (`sort_order`) and unpublish red and green flags. A red flag referenced by reports cannot be deleted, only unpublished.
-
-## Moderation Policy
-
-An administrator **rejects** a report that:
-
-1. is not first-hand ("kata teman saya …");
-2. names or identifies a private individual, or includes personal data (phone, email, address, ID numbers) that cannot be redacted;
-3. makes a criminal accusation ("penipu", "maling") instead of describing what happened;
-4. is about a person rather than a platform or company;
-5. is clearly promotional, spam or a duplicate of the same reporter's earlier report;
-6. contradicts its own evidence.
-
-An administrator **approves** a report that describes what happened with dates, amounts and steps, even when the outcome is negative. Approving does not mean Ekushia endorses the report.
-
-Target: every report is reviewed within 3 days. The queue count is the main operational signal.
+Reports are **never public**. The team reads them in the PocketBase dashboard and can set `is_counted = false` for spam, duplicates or reports about a private person. A later admin app replaces this.
 
 ## Data Model
 
-The full schema with enums and comments is in [`db_schema.dbml`](db_schema.dbml). Summary:
+The full schema is in [`db_schema.dbml`](db_schema.dbml). Summary:
 
-| Collection | Purpose | Public read |
+| Collection | Purpose | Public access |
 | --- | --- | --- |
-| `platforms` | Platform facts written by administrators | `status != draft` |
-| `reports` | Member experiences | `moderation_status = approved` and platform not `draft` |
-| `report_private` | Evidence files and contact, 1:1 with `reports` | Never |
-| `red_flags` | Red and green flag reference list | `is_published = true` |
-| `moderation_log` | Audit trail of administrator actions | Never |
-| `admins` | Administrator auth collection | Never |
+| `platforms` | Seed list: name, aliases, domains, email domains | None (server-side only) |
+| `keywords` | Phrase, pattern, hit counts, computed weight, optional override, active flag | None (server-side only) |
+| `reports` | Member reports, incl. pasted text and contact | Create only, through `POST /api/reports` |
+| `check_stats` | Daily counters per tier (no input text) | None |
 
-Public responses never include `rejection_reason`, `moderation_status` (implied), or any relation to `report_private`.
+## API
 
-## API Rules
+Only the API Server touches PocketBase. `public_web` calls it from its server side.
 
-Only the API Server touches PocketBase. Frontends use the PocketBase JS SDK from the server side through `POCKETBASE_URL`, as in IDNRemote.
+| Route | Purpose |
+| --- | --- |
+| `POST /api/check` `{input}` | Returns `{tier, label, advice, reasons[], basis}`. The input is **not stored**. |
+| `POST /api/reports` | Validates and stores a report. The response carries no private data. |
 
-| Collection | list / view | create | update | delete |
-| --- | --- | --- | --- | --- |
-| `platforms` | Public: `status != "draft"`. Admins: all | Admins | Admins | Superuser only |
-| `reports` | Public: `moderation_status = "approved" && platform.status != "draft"`. Admins: all | Public (see hook below) | Admins | Superuser only |
-| `report_private` | Admins | Public, only together with its report (see hook) | Admins | Superuser only |
-| `red_flags` | Public: `is_published = true`. Admins: all | Admins | Admins | Admins, only when unreferenced |
-| `moderation_log` | Admins | Server only (hooks) | Never | Never |
-
-**Create hook for `reports` (public):**
-
-- Rejects any request that sets `moderation_status`, `rejection_reason`, `moderator_edited`, `reviewed_by` or `reviewed_at`. Uses the same pattern as IDNRemote `driver/request.go`, which rejects the fields a caller may not set.
-- Forces `moderation_status = pending`.
-- Validates every rule in [Submit Experience](#submit-experience) in the core, not only in the UI.
-
-**Create hook for `report_private`:** the referenced report must be `pending`, created less than 10 minutes ago, and have no `report_private` yet. In practice the public web creates both from one server action.
-
-**Rate limiting:** enable PocketBase rate limits on public creates, for example 5 report creates per IP per hour. Return a friendly Indonesian error.
+**Rate limits:** 30 checks and 5 reports per IP per hour, with a friendly Indonesian error.
 
 ## Security, Privacy and Abuse
 
-- Evidence files are stored with PocketBase "protected" file access, so they are reachable only with an administrator file token.
-- Strip EXIF metadata from uploaded images on the server.
-- Contact details are deleted 90 days after the report is reviewed. The report itself stays.
-- Honeypot field and rate limits on `/submit`. Add a CAPTCHA only if spam appears.
-- `public_web` loads Google Analytics only when `PUBLIC_GA_MEASUREMENT_ID` is set, as in IDNRemote. Analytics never receives report content.
-- Logs never contain story text, contact or evidence file names.
+- **Checked inputs are never stored or logged.** Only the daily tier counters are kept.
+- **`reporter_hash`** is a salted hash of IP and user agent, used only to count one reporter once. The raw IP is not stored.
+- **Contacts** are deleted 90 days after the report is created.
+- **The link fetcher:**
+  - refuses private and loopback addresses;
+  - has a 5-second timeout and a 1 MB cap;
+  - never executes scripts.
+- **Spam defenses:** a honeypot field and rate limits on the report form. Add a CAPTCHA only if spam appears.
 
-## Non-goals for Version 1
+## Design
 
-- Checking a single vacancy, recruiter email or offer message (a "checker"). This is the planned phase 2, decided after version 1 data.
-- Reports about individual people.
-- Member accounts, editing a submitted report, comments, votes or "helpful" buttons.
-- Automatic signals (WHOIS, domain age, registry lookups). Administrators add links by hand in version 1.
-- WhatsApp notifications, newsletters, public API.
-- English UI.
+The look follows ContribReady (`../ContribReady/docs/mock/DESIGN.md`, `frontend/src/app.css`): dark only, plain CSS with no CSS framework.
+
+- **Colors:**
+  - background `#090b0a`, panel `#101311`, text `#f4f0e8`;
+  - muted `rgba(244,240,232,.64)`, line `rgba(244,240,232,.12)`;
+  - accent `#8fbc8f` / `#b6d8a8`, error `#f3b6a8`.
+- **Type:** Geist Mono for all text, Space Grotesk for the large title.
+- **Shapes:** pill inputs and buttons; panels with a 1rem radius.
+- **Loading and error states:** plain boxes, no spinner.
+
+Tier colors are muted and always come with their label: caution uses the error tone, mixed uses amber, positive uses the green accent. The final visual may change when the user sends another reference.
+
+## Non-goals for the MVP
+
+- An admin app (the PocketBase dashboard is used instead).
+- A public directory, platform pages, or public reports and stories.
+- Technical signals: HTTPS, domain age, WHOIS, lookalike-domain detection, registry lookups.
+- Member accounts, comments, votes.
+- An English UI.
 
 ## Success Metrics
 
-Measured 90 days after launch.
+These are measured 90 days after launch:
 
-| Metric | Target | Why |
-| --- | --- | --- |
-| Published platforms | ≥ 15 | Covers the platforms the community asks about most |
-| Approved reports | ≥ 60 | Enough for medians on the top platforms |
-| Platforms with ≥ 3 approved reports | ≥ 8 | Aggregates become visible |
-| Median moderation time | ≤ 3 days | Keeps reporters motivated |
-| Legitimacy questions in the WhatsApp group answered with an Ekushia link | ≥ 50% | The directory replaces repeated manual answers |
-| Right-of-reply requests resolved within 7 days | 100% | Legal and trust safety |
+- At least 1,000 checks.
+- At least 100 reports, at least 30 of them with pasted text.
+- At least 50% of the legitimacy questions in the WhatsApp group answered with an Ekushia check.
+- No unresolved right-of-reply request older than 7 days.
 
 ## Risks and Mitigations
 
 | Risk | Mitigation |
 | --- | --- |
-| **Defamation under UU ITE** (Law 11/2008 as last amended by Law 1/2024, Article 27A on attacking someone's honor or reputation) for statements about a company | No verdicts; first-hand reports only; criminal accusations rejected; companies and platforms only; documented right of reply; moderation log; legal review of the `/tentang` text before launch |
-| Fake positive or negative reports by a platform or competitor | Moderation; optional evidence; duplicate checks; aggregates hide below 3 values; reports show month and year |
-| Personal data leaks | Private collection, protected files, EXIF stripping, redaction, 90-day contact deletion |
-| Too few reports at launch (empty pages) | Seed factual platform pages; invite members who already shared experiences in chat to submit their own reports; show the red-flag checklist, useful even with no reports |
-| Moderation workload | Queue counts, policy reasons as presets, 3-day target; volume today is about 3 legitimacy messages a month (72 in 25 months) |
-| Information gets stale | Show `experienced_at`, sort newest first, administrator note for platform changes |
+| **Defamation under UU ITE** (Law 11/2008 as last amended by Law 1/2024, Article 27A) | No verdicts, only advice to the reader. Neutral factual reasons. A basis line on every result. Reports never public. Right of reply. Legal review of the copy before launch. |
+| Fake reports push keyword weights | One reporter counted once per platform, rate limits, Laplace smoothing, `is_counted` in the dashboard, `weight_override` |
+| A legitimate vacancy gets "caution" | Tier is advice, reasons are shown, and a common phrase used by legitimate vacancies sinks in weight as paid reports arrive. Right of reply. |
+| Too few reports at launch | The seed weights work without reports. Invite the members from the chat to report their own experiences. |
+| Personal data in pasted texts | Inputs not stored; reports private; contacts deleted after 90 days |
 
 ## Roadmap
 
 | Phase | Content | Exit criteria |
 | --- | --- | --- |
-| 0 | PRD, schema, pitch, team review | PRD approved |
-| 1 | Static HTML mockups (`docs/mock/public_web`, `docs/mock/admin_panel`) | Mockups approved |
-| 2 | Backend: migrations, rules, hooks, seeds, unit tests | `make test` and API-rule e2e pass |
-| 3 | `public_web`: directory, platform page, submit, red flags, about | Manual flow submit → approve → visible works locally |
-| 4 | `admin_panel`: login, queue, review, platforms, red flags | Moderation flow complete |
-| 5 | Deploy (`deploy/ec2`), subdomain, legal review of copy, launch in the WhatsApp groups | Public URL live |
-| 6 (later) | Vacancy and recruiter checker; automatic signals | Decided after 90-day metrics |
-
-## Technical Constraints
-
-- **Backend:** Go module under `backend/`, PocketBase extended in `cmd/api_server`, lightweight hexagonal layout (`core`, `driver`, `driven`), migrations in `driver/migrations`, adapters built with `NewXxx(XxxConfig)` and validated with a shared validator. Same conventions as IDNRemote's `CLAUDE.md`.
-- **Frontends:** SvelteKit with adapter-node. Server-side PocketBase calls through `POCKETBASE_URL`. Tailwind.
-- **Deploy:** Docker Compose in `deploy/local`, `deploy/e2e` and `deploy/ec2`, and a `Makefile` with `run`, `test`, `e2e` and `deploy`. No `.env` files: secrets come from the host environment.
-- **Tests:**
-  - Go unit tests for validation and aggregates.
-  - e2e tests with the PocketBase JS SDK covering the API rules:
-    - anonymous users can create a report but cannot read a pending report or `report_private`;
-    - anonymous users cannot set `moderation_status`;
-    - an approved report becomes visible;
-    - a draft platform stays hidden.
-- **Seeds:** factual platform records (name, website, category, parent company, external links) for Outlier, Mercor, micro1, AfterQuery, G2i, Mindrift, Toptal, Upwork, Airtm and withparallax, plus the red-flag list. **No reports are seeded from chat history**: those stories belong to members who did not consent to publication.
+| 0 | This PRD v2, schema | Approved by the user |
+| 1 | Static HTML mockups in `docs/mock/` (Beranda, Memeriksa, Hasil in 3 tiers, Lapor + success) | Mockups approved |
+| 2 | Backend: collections, seed, check and report routes, weight job, unit tests | `make test` passes; the worked examples above reproduce |
+| 3 | `public_web` | Paste → result and report → weight change work locally |
+| 4 | Deploy, legal review, launch in the WhatsApp groups | Public URL live |
+| 5 (later) | Admin app: review reports, set weights, manage platforms | Decided after 90-day metrics |
 
 ## Open Questions
 
 1. Subdomain: `ekushia.idnremote.com` or a separate domain?
-2. Who moderates, and how many administrators at launch?
-3. Should IDNRemote vacancy pages link to the matching Ekushia platform page (by company name or domain)?
-4. Is a legal review available before launch, and from whom?
-5. Should reporters get an email when their report is reviewed (needs email sending, currently out of scope)?
+2. Is a legal review available before launch, and from whom?
+3. Who in the team reads the reports in the dashboard, and how often?
+4. Should the link fetcher be in the MVP, or should links be matched only by domain at first?
 
 ## Appendix: Method Behind the Numbers
 
