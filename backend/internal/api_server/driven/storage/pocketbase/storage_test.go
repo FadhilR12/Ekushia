@@ -39,8 +39,10 @@ func save(t *testing.T, app pbcore.App, collection string, fields map[string]any
 
 func TestListActiveKeywords(t *testing.T) {
 	s, app := newStorage(t)
-	save(t, app, "keywords", map[string]any{"phrase": "telegram", "pattern": "chat_only", "weight": 1.5, "weight_override": 2.5, "is_active": true})
-	save(t, app, "keywords", map[string]any{"phrase": "joki", "pattern": "sold_account", "weight": 1.5, "is_active": false})
+	save(t, app, "keywords", map[string]any{"phrase": "telegram", "pattern": "chat_only", "weight": 1.5, "weight_override": 2.5, "is_active": true, "review": "approved"})
+	save(t, app, "keywords", map[string]any{"phrase": "joki", "pattern": "sold_account", "weight": 1.5, "is_active": false, "review": "approved"})
+	// a suggestion waiting for the team is never looked for
+	save(t, app, "keywords", map[string]any{"phrase": "training fee", "pattern": "pay_first", "weight": 2.5, "is_active": true, "review": "pending"})
 
 	got, err := s.ListActiveKeywords(context.Background())
 	require.NoError(t, err)
@@ -218,4 +220,30 @@ func TestUpdateKeywordWeights(t *testing.T) {
 	// the team's override is left alone
 	assert.Equal(t, 1.0, r.GetFloat(core.FieldWeightOverride))
 	assert.Equal(t, at, r.GetDateTime(core.FieldWeightsUpdated).Time())
+}
+
+func TestCreateSuggestions(t *testing.T) {
+	s, app := newStorage(t)
+
+	err := s.CreateSuggestions(context.Background(), []core.Suggestion{
+		{Phrase: "training fee", Pattern: core.PatternPayFirst, BadHits: 2, Weight: 2.3},
+		// a suggestion whose reports ticked no pattern
+		{Phrase: "starter pack", BadHits: 3, OtherHits: 1, Weight: 2.3},
+	})
+	require.NoError(t, err)
+
+	r, err := app.FindFirstRecordByData("keywords", core.FieldPhrase, "training fee")
+	require.NoError(t, err)
+	assert.Equal(t, "pending", r.GetString(core.FieldReview))
+	assert.Equal(t, "pay_first", r.GetString(core.FieldPattern))
+	assert.Equal(t, 2, r.GetInt(core.FieldBadHits))
+	assert.True(t, r.GetBool(core.FieldIsActive))
+	r, err = app.FindFirstRecordByData("keywords", core.FieldPhrase, "starter pack")
+	require.NoError(t, err)
+	assert.Empty(t, r.GetString(core.FieldPattern))
+
+	got, err := s.ListKeywords(context.Background())
+	require.NoError(t, err)
+	require.Len(t, got, 2)
+	assert.Equal(t, core.ReviewPending, got[0].Review)
 }

@@ -26,8 +26,9 @@ type Service interface {
 	// ClearOldContacts blanks the contacts of the reports older than
 	// ContactRetention.
 	ClearOldContacts(ctx context.Context) error
-	// RecomputeWeights learns the weight of every keyword from the counted
-	// reports. The override set by the team is left alone and still wins.
+	// RecomputeWeights suggests new phrases from the counted reports, then
+	// learns the weight of every keyword from them. The override set by the
+	// team is left alone and still wins.
 	RecomputeWeights(ctx context.Context) (*WeightsResult, error)
 }
 
@@ -38,7 +39,9 @@ type WeightsResult struct {
 	// Learned is how many of them are contained in at least one counted
 	// report, so their weight comes from the reports.
 	Learned int
-	At      time.Time
+	// Suggested is how many new phrases were suggested for the team.
+	Suggested int
+	At        time.Time
 }
 
 type ServiceConfig struct {
@@ -178,6 +181,24 @@ func (s *service) RecomputeWeights(ctx context.Context) (*WeightsResult, error) 
 	if err != nil {
 		return nil, fmt.Errorf("failed to list the counted reports: %w", err)
 	}
+	platforms, err := s.Storage.ListPlatforms(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list the platforms: %w", err)
+	}
+
+	// the suggestions are stored first, so their weights are learned in the
+	// same run
+	suggestions := suggestPhrases(reports, keywords, platforms)
+	if len(suggestions) > 0 {
+		err = s.Storage.CreateSuggestions(ctx, suggestions)
+		if err != nil {
+			return nil, fmt.Errorf("failed to store the suggested phrases: %w", err)
+		}
+		keywords, err = s.Storage.ListKeywords(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("failed to list the keywords: %w", err)
+		}
+	}
 
 	weights := computeWeights(keywords, reports)
 	at := s.Now().UTC()
@@ -186,12 +207,14 @@ func (s *service) RecomputeWeights(ctx context.Context) (*WeightsResult, error) 
 		return nil, fmt.Errorf("failed to update the keyword weights: %w", err)
 	}
 
-	res := &WeightsResult{Keywords: len(weights), At: at}
+	res := &WeightsResult{Keywords: len(weights), Suggested: len(suggestions), At: at}
 	for _, w := range weights {
 		if w.BadHits+w.OtherHits > 0 {
 			res.Learned++
 		}
 	}
-	s.Logger.Info("recomputed the keyword weights", "keywords", res.Keywords, "learned", res.Learned, "reports", len(reports))
+	// counts only: the phrases come from the reports' texts
+	s.Logger.Info("recomputed the keyword weights",
+		"keywords", res.Keywords, "learned", res.Learned, "suggested", res.Suggested, "reports", len(reports))
 	return res, nil
 }

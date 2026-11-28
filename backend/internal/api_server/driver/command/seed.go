@@ -120,6 +120,7 @@ func seed(app pbcore.App) error {
 					continue
 				}
 				r.Set(core.FieldPattern, group.Pattern)
+				r.Set(core.FieldReview, string(core.ReviewApproved))
 				r.Set(core.FieldSource, group.Source)
 				r.Set(core.FieldWeight, group.Weight)
 				if err := txApp.Save(r); err != nil {

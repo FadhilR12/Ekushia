@@ -27,6 +27,7 @@ func (noFetch) Fetch(context.Context, string) (string, error) {
 type fixture struct {
 	adminToken string
 	keywordID  string
+	pendingID  string
 	reportID   string
 }
 
@@ -52,7 +53,10 @@ func newAdminApp(t testing.TB, f *fixture) *tests.TestApp {
 	f.adminToken, err = admin.NewAuthToken()
 	require.NoError(t, err)
 	f.keywordID = save(collectionKeywords, map[string]any{
-		"phrase": "registration fee", "pattern": "pay_first", "weight": 3, "is_active": true,
+		"phrase": "registration fee", "pattern": "pay_first", "weight": 3, "is_active": true, "review": "approved",
+	}).Id
+	f.pendingID = save(collectionKeywords, map[string]any{
+		"phrase": "starter kit", "weight": 2, "is_active": true, "review": "pending",
 	}).Id
 	f.reportID = save(collectionReports, map[string]any{
 		"platform_name": "Acme", "outcome": "not_paid", "consent": true, "reporter_hash": "h",
@@ -74,7 +78,7 @@ func run(t *testing.T, s tests.ApiScenario, asAdmin bool, after func(t testing.T
 	var f fixture
 	s.TestAppFactory = func(t testing.TB) *tests.TestApp {
 		app := newAdminApp(t, &f)
-		s.URL = strings.NewReplacer("{report}", f.reportID, "{keyword}", f.keywordID).Replace(s.URL)
+		s.URL = strings.NewReplacer("{report}", f.reportID, "{keyword}", f.keywordID, "{pending}", f.pendingID).Replace(s.URL)
 		if asAdmin {
 			s.Headers = map[string]string{"Authorization": f.adminToken}
 		}
@@ -123,7 +127,7 @@ func TestAdminRecompute(t *testing.T) {
 		Method:          http.MethodPost,
 		URL:             "/api/admin/weights/recompute",
 		ExpectedStatus:  http.StatusOK,
-		ExpectedContent: []string{`"keywords":1`, `"learned":1`},
+		ExpectedContent: []string{`"keywords":2`, `"learned":1`, `"suggested":0`},
 	}, true, func(t testing.TB, app *tests.TestApp, f fixture) {
 		k := keyword(t, app, f.keywordID)
 		assert.Equal(t, 1, k.GetInt(core.FieldBadHits))
@@ -208,5 +212,48 @@ func TestAdminKeywordEdits(t *testing.T) {
 		Body:            strings.NewReader(`{"phrase":"biaya pelatihan","pattern":"pay_first","weight":2.7}`),
 		ExpectedStatus:  http.StatusBadRequest,
 		ExpectedContent: []string{"starting weight"},
+	}, true, nil)
+}
+
+func TestAdminReviewsSuggestions(t *testing.T) {
+	run(t, tests.ApiScenario{
+		Name:            "a suggestion is approved only with a pattern",
+		Method:          http.MethodPatch,
+		URL:             "/api/collections/keywords/records/{pending}",
+		Body:            strings.NewReader(`{"review":"approved"}`),
+		ExpectedStatus:  http.StatusBadRequest,
+		ExpectedContent: []string{"pattern"},
+	}, true, nil)
+	run(t, tests.ApiScenario{
+		Name:            "an admin approves a suggestion with its pattern and an override",
+		Method:          http.MethodPatch,
+		URL:             "/api/collections/keywords/records/{pending}",
+		Body:            strings.NewReader(`{"review":"approved","pattern":"vague_job","weight_override":1.5}`),
+		ExpectedStatus:  http.StatusOK,
+		ExpectedContent: []string{`"review":"approved"`, `"pattern":"vague_job"`},
+	}, true, nil)
+	run(t, tests.ApiScenario{
+		Name:            "an admin rejects a suggestion",
+		Method:          http.MethodPatch,
+		URL:             "/api/collections/keywords/records/{pending}",
+		Body:            strings.NewReader(`{"review":"rejected"}`),
+		ExpectedStatus:  http.StatusOK,
+		ExpectedContent: []string{`"review":"rejected"`},
+	}, true, nil)
+	run(t, tests.ApiScenario{
+		Name:            "an approved phrase can't go back to pending",
+		Method:          http.MethodPatch,
+		URL:             "/api/collections/keywords/records/{keyword}",
+		Body:            strings.NewReader(`{"review":"pending"}`),
+		ExpectedStatus:  http.StatusBadRequest,
+		ExpectedContent: []string{"pending"},
+	}, true, nil)
+	run(t, tests.ApiScenario{
+		Name:            "a phrase the team adds is approved at once",
+		Method:          http.MethodPost,
+		URL:             "/api/collections/keywords/records",
+		Body:            strings.NewReader(`{"phrase":"biaya seragam","pattern":"pay_first","weight":2,"review":"pending"}`),
+		ExpectedStatus:  http.StatusOK,
+		ExpectedContent: []string{`"review":"approved"`},
 	}, true, nil)
 }

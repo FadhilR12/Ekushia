@@ -33,8 +33,9 @@ func NewStorage(cfg StorageConfig) (*Storage, error) {
 func (s *Storage) ListActiveKeywords(ctx context.Context) ([]core.Keyword, error) {
 	records, err := s.App.FindRecordsByFilter(
 		collectionKeywords,
-		core.FieldIsActive+" = true",
+		core.FieldIsActive+" = true && "+core.FieldReview+" = {:approved}",
 		"", 0, 0,
+		dbx.Params{"approved": string(core.ReviewApproved)},
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to find the active keywords: %w", err)
@@ -206,4 +207,33 @@ func (s *Storage) UpdateKeywordWeights(ctx context.Context, weights []core.Keywo
 		return fmt.Errorf("failed to update the keyword weights: %w", err)
 	}
 	return nil
+}
+
+// suggestionSource is the source of a phrase suggested from the reports.
+const suggestionSource = "usulan dari laporan"
+
+func (s *Storage) CreateSuggestions(ctx context.Context, suggestions []core.Suggestion) error {
+	c, err := s.App.FindCachedCollectionByNameOrId(collectionKeywords)
+	if err != nil {
+		return fmt.Errorf("failed to find the keywords collection: %w", err)
+	}
+	return s.App.RunInTransaction(func(tx pbcore.App) error {
+		for _, sg := range suggestions {
+			r := pbcore.NewRecord(c)
+			r.Set(core.FieldPhrase, sg.Phrase)
+			r.Set(core.FieldPattern, string(sg.Pattern))
+			r.Set(core.FieldSource, suggestionSource)
+			r.Set(core.FieldReview, string(core.ReviewPending))
+			r.Set(core.FieldBadHits, sg.BadHits)
+			r.Set(core.FieldOtherHits, sg.OtherHits)
+			r.Set(core.FieldWeight, sg.Weight)
+			// active once approved; a pending phrase is never looked for
+			r.Set(core.FieldIsActive, true)
+			// the error names the field, never the phrase
+			if err := tx.SaveWithContext(ctx, r); err != nil {
+				return fmt.Errorf("failed to save a suggested phrase: %w", err)
+			}
+		}
+		return nil
+	})
 }

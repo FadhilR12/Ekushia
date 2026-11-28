@@ -49,20 +49,30 @@ func (a *API) handleReportUpdate(e *pbcore.RecordRequestEvent) error {
 	return nil
 }
 
-// handleKeywordUpdate lets the team only set the override and turn a phrase
-// on or off; the hits and the weight belong to the weight job.
+// handleKeywordUpdate lets the team set the override, turn a phrase on or
+// off, set its pattern, and approve or reject a suggested phrase; the hits
+// and the weight belong to the weight job. A phrase is approved only with a
+// pattern, and nothing goes back to pending.
 func (a *API) handleKeywordUpdate(e *pbcore.RecordRequestEvent) error {
 	if !e.HasSuperuserAuth() {
-		if err := onlyChanged(e.Record, core.FieldWeightOverride, core.FieldIsActive); err != nil {
+		err := onlyChanged(e.Record, core.FieldWeightOverride, core.FieldIsActive, core.FieldPattern, core.FieldReview)
+		if err != nil {
 			return err
+		}
+		review := core.Review(e.Record.GetString(core.FieldReview))
+		if review != core.Review(e.Record.Original().GetString(core.FieldReview)) && review == core.ReviewPending {
+			return router.NewBadRequestError("A phrase can't go back to pending.", nil)
+		}
+		if review == core.ReviewApproved && e.Record.GetString(core.FieldPattern) == "" {
+			return router.NewBadRequestError("Pick the pattern of the phrase to approve it.", nil)
 		}
 	}
 	return e.Next()
 }
 
-// handleKeywordCreate stores a new phrase lowercase, starts it with no hits
-// at the starting weight of the severity the team picked, then learns its
-// weight from the reports already counted.
+// handleKeywordCreate stores a new phrase lowercase and approved (the team
+// adds it), starts it with no hits at the starting weight of the severity
+// the team picked, then learns its weight from the reports already counted.
 func (a *API) handleKeywordCreate(e *pbcore.RecordRequestEvent) error {
 	e.Record.Set(core.FieldPhrase, strings.ToLower(strings.TrimSpace(e.Record.GetString(core.FieldPhrase))))
 	if !e.HasSuperuserAuth() {
@@ -72,6 +82,10 @@ func (a *API) handleKeywordCreate(e *pbcore.RecordRequestEvent) error {
 			return router.NewBadRequestError("Pick the starting weight of the phrase: 1, 2 or 3.", nil)
 		}
 		e.Record.Set(core.FieldWeightsUpdated, "")
+		e.Record.Set(core.FieldReview, string(core.ReviewApproved))
+		if e.Record.GetString(core.FieldPattern) == "" {
+			return router.NewBadRequestError("Pick the pattern of the phrase.", nil)
+		}
 	}
 	if err := e.Next(); err != nil {
 		return err

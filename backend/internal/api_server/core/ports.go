@@ -8,7 +8,8 @@ import (
 // Storage reads the seed lists and the reports, and keeps the daily counters.
 // The checked input itself is never stored.
 type Storage interface {
-	// ListActiveKeywords returns the red-flag phrases the team keeps active.
+	// ListActiveKeywords returns the approved red-flag phrases the team keeps
+	// active: the ones a check looks for.
 	ListActiveKeywords(ctx context.Context) ([]Keyword, error)
 	// ListPlatforms returns every known platform.
 	ListPlatforms(ctx context.Context) ([]Platform, error)
@@ -23,8 +24,9 @@ type Storage interface {
 	// ClearContactsBefore blanks the contact of the reports created before
 	// cutoff and returns how many were cleared.
 	ClearContactsBefore(ctx context.Context, cutoff time.Time) (int, error)
-	// ListKeywords returns every red-flag phrase, inactive ones too, so their
-	// weights stay current when the team turns them on again.
+	// ListKeywords returns every red-flag phrase, inactive, suggested and
+	// rejected ones too, so their weights stay current and a rejected
+	// phrase is never suggested again.
 	ListKeywords(ctx context.Context) ([]Keyword, error)
 	// ListCountedReports returns the reports the team keeps counted, newest
 	// first.
@@ -32,6 +34,9 @@ type Storage interface {
 	// UpdateKeywordWeights writes the hit counts and learned weights of the
 	// keywords, all or none, stamped with at.
 	UpdateKeywordWeights(ctx context.Context, weights []KeywordWeight, at time.Time) error
+	// CreateSuggestions stores phrases suggested from the reports as pending,
+	// for the team to approve or reject.
+	CreateSuggestions(ctx context.Context, suggestions []Suggestion) error
 }
 
 // PageFetcher reads the visible text of a vacancy page.

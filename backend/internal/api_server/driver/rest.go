@@ -95,9 +95,10 @@ func (a *API) serveReport(e *pbcore.RequestEvent) error {
 }
 
 type recomputeRespBody struct {
-	Keywords int    `json:"keywords"`
-	Learned  int    `json:"learned"`
-	At       string `json:"at"`
+	Keywords  int    `json:"keywords"`
+	Learned   int    `json:"learned"`
+	Suggested int    `json:"suggested"`
+	At        string `json:"at"`
 }
 
 // serveRecomputeWeights handles POST /api/admin/weights/recompute, the admin
@@ -108,8 +109,9 @@ func (a *API) serveRecomputeWeights(e *pbcore.RequestEvent) error {
 		return toApiError(err)
 	}
 	return e.JSON(http.StatusOK, recomputeRespBody{
-		Keywords: res.Keywords,
-		Learned:  res.Learned,
-		At:       res.At.UTC().Format(time.RFC3339),
+		Keywords:  res.Keywords,
+		Learned:   res.Learned,
+		Suggested: res.Suggested,
+		At:        res.At.UTC().Format(time.RFC3339),
 	})
 }
