@@ -93,9 +93,10 @@ export const actions: Actions = {
 		const errors: Partial<Record<keyof typeof values, string>> = {};
 		if (values.phrase.length < 2) errors.phrase = 'Isi katanya, paling sedikit 2 huruf.';
 		else if (values.phrase.length > 120) errors.phrase = 'Paling banyak 120 huruf.';
-		if (!isPattern(values.pattern)) errors.pattern = 'Pilih polanya.';
+		if (!isPattern(values.pattern)) errors.pattern = 'Pilih jenis tanda bahayanya.';
 		const weight = Number(values.weight);
-		if (!SEVERITIES.some((s) => s.weight === weight)) errors.weight = 'Pilih tingkat bahayanya.';
+		if (!SEVERITIES.some((s) => s.weight === weight))
+			errors.weight = 'Pilih seberapa berbahaya kata ini.';
 		if (values.source.length > 200) errors.source = 'Paling banyak 200 huruf.';
 		if (Object.keys(errors).length) return fail(400, { action: 'create' as const, values, errors });
 
@@ -132,7 +133,7 @@ export const actions: Actions = {
 			pattern
 		};
 		const errors: Record<string, string> = {};
-		if (!isPattern(pattern)) errors.pattern = 'Pilih polanya dulu.';
+		if (!isPattern(pattern)) errors.pattern = 'Pilih jenis tanda bahayanya dulu.';
 		const w = readOverride(data);
 		if ('error' in w) errors.weight_override = w.error;
 		if (Object.keys(errors).length || 'error' in w) {
@@ -147,7 +148,7 @@ export const actions: Actions = {
 		}
 		return {
 			action: 'review' as const,
-			message: `Kata “${phrase}” disetujui dan mulai dipakai saat cek.`
+			message: `Kata “${phrase}” disetujui dan sekarang dipakai saat cek.`
 		};
 	},
 
@@ -175,15 +176,16 @@ export const actions: Actions = {
 			return {
 				action: 'recompute' as const,
 				message:
-					`Bobot dihitung ulang: ${res.keywords} kata, ${res.learned} di antaranya dari laporan.` +
-					(res.suggested ? ` ${res.suggested} kata baru masuk untuk ditinjau.` : '')
+					`Bobot sudah diperbarui. ${res.learned} dari ${res.keywords} kata punya bobot dari laporan.` +
+					(res.suggested ? ` Ada ${res.suggested} usulan kata baru untuk ditinjau.` : '')
 			};
 		} catch (err) {
 			if (err instanceof ClientResponseError && err.status === 429) {
 				return fail(429, {
 					action: 'recompute' as const,
 					error: true,
-					message: 'Bobot baru saja dihitung ulang beberapa kali. Tunggu semenit lalu coba lagi.'
+					message:
+						'Bobot baru saja diperbarui beberapa kali. Tunggu sekitar satu menit, lalu coba lagi.'
 				});
 			}
 			return fail(503, { action: 'recompute' as const, error: true, message: MSG_UNREACHABLE });

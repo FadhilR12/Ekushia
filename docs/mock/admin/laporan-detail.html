@@ -35,49 +35,49 @@
       <div class="page-head enter">
         <div>
           <h1>Taskvora</h1>
-          <p class="meta">Masuk 27 Nov 2026, 21.14 WIB. Platform ini belum ada di daftar platform.</p>
+          <p class="meta">Dikirim 27 Nov 2026, 21.14 WIB. Platform ini belum ada di daftar Ekushia.</p>
         </div>
       </div>
 
       <div class="detail">
         <div>
           <section class="story" aria-labelledby="cerita-title">
-            <h2 id="cerita-title">Cerita</h2>
+            <h2 id="cerita-title">Cerita pelapor</h2>
             <p>Saya dihubungi lewat LinkedIn untuk posisi data annotator paruh waktu. Setelah saya balas, recruiter minta pindah ke Telegram dan bilang interviewnya cukup lewat chat.</p>
             <p>Dua hari kemudian saya dinyatakan lolos dan diminta membayar registration fee 25 dolar supaya akun kerja saya dibuka. Katanya slot tinggal sedikit dan harus diputuskan hari itu juga.</p>
             <p>Saya sudah transfer, lalu diminta mengajak dua teman sebelum dapat tugas pertama. Sejak itu chat saya tidak dibalas dan akunnya hilang.</p>
           </section>
 
           <section class="section" aria-labelledby="diterima-title">
-            <h2 id="diterima-title">Yang diterima</h2>
+            <h2 id="diterima-title">Pesan atau lowongan yang diterima</h2>
 <pre class="received">Hi! Congratulations, you have been shortlisted for the Remote Data Annotator role at Taskvora.
 To activate your work account please pay a one-time registration fee of $25.
 Our HR team only replies on Telegram. Slots are limited, please decide today.</pre>
           </section>
 
           <section class="section" aria-labelledby="tautan-title">
-            <h2 id="tautan-title">Tautan</h2>
+            <h2 id="tautan-title">Tautan dari pelapor</h2>
             <div class="copy-link">
               <code class="plain-link" id="report-link">taskvora-careers.example/apply</code>
               <button class="row-btn" type="button" id="copy-link">Salin tautan</button>
             </div>
-            <p class="help" id="copy-help">Tautan dari pelapor, belum diperiksa. Kalau perlu membukanya, tempel di jendela penyamaran, jangan di browser yang sedang masuk ke admin.</p>
+            <p class="help" id="copy-help">Tautan ini belum diperiksa, jadi sengaja tidak bisa diklik. Kalau perlu membukanya, salin lalu buka di jendela penyamaran (incognito).</p>
           </section>
         </div>
 
-        <aside class="panel" aria-label="Rincian dan status">
-          <dl>
-            <div><dt>Akhirnya</dt><dd><span class="tag not-paid">Tidak dibayar</span></dd></div>
-            <div><dt>Tanda bahaya yang dicentang</dt><dd><ul><li>Bayar dulu</li><li>Hanya chat</li><li>Didesak</li></ul></dd></div>
-            <div><dt>Hal lain</dt><dd>Diminta mengajak dua teman sebelum dapat tugas</dd></div>
-            <div><dt>Kontak</dt><dd>anggota@contoh.example</dd></div>
-            <div><dt>Status</dt><dd id="count-state"><span class="tag">Dihitung</span></dd></div>
-          </dl>
-          <form class="decide" id="decide" method="post">
-            <p class="help" id="decide-help">Laporan ini ikut menentukan bobot tanda bahaya. Jangan hitung kalau isinya spam, duplikat, atau membahas orang pribadi.</p>
-            <button class="btn ghost" type="submit" id="decide-btn">Jangan dihitung</button>
+        <aside class="panel" aria-label="Keputusan dan rincian laporan">
+          <form class="decide decide--top" id="decide" method="post">
+            <p class="decide__state" id="count-state"><span class="tag">Dipakai</span> Laporan ini ikut dipakai untuk menyusun saran.</p>
+            <button class="btn ghost" type="submit" id="decide-btn">Jangan pakai laporan ini</button>
+            <p class="help" id="decide-help">Pilih ini kalau laporannya spam, laporan ganda, atau membicarakan orang tertentu.</p>
           </form>
           <p class="status" id="decide-status" role="status" aria-live="polite"></p>
+          <dl class="decide__details">
+            <div><dt>Hasil akhir</dt><dd><span class="tag not-paid">Tidak dibayar</span></dd></div>
+            <div><dt>Tanda bahaya yang dicentang pelapor</dt><dd><ul><li>Bayar dulu</li><li>Hanya chat</li><li>Didesak</li></ul></dd></div>
+            <div><dt>Hal lain yang ditulis pelapor</dt><dd>Diminta mengajak dua teman sebelum dapat tugas</dd></div>
+            <div><dt>Kontak pelapor</dt><dd>anggota@contoh.example</dd></div>
+          </dl>
         </aside>
       </div>
     </div>
@@ -102,14 +102,15 @@ Our HR team only replies on Telegram. Slots are limited, please decide today.</p
       e.preventDefault();
       counted = !counted;
       document.getElementById('count-state').innerHTML = counted
-        ? '<span class="tag">Dihitung</span>' : '<span class="tag off">Tidak dihitung</span>';
-      document.getElementById('decide-btn').textContent = counted ? 'Jangan dihitung' : 'Hitung lagi';
+        ? '<span class="tag">Dipakai</span> Laporan ini ikut dipakai untuk menyusun saran.'
+        : '<span class="tag off">Tidak dipakai</span> Laporan ini tidak dipakai untuk menyusun saran.';
+      document.getElementById('decide-btn').textContent = counted ? 'Jangan pakai laporan ini' : 'Pakai lagi laporan ini';
       document.getElementById('decide-help').textContent = counted
-        ? 'Laporan ini ikut menentukan bobot tanda bahaya. Jangan hitung kalau isinya spam, duplikat, atau membahas orang pribadi.'
-        : 'Laporan ini tidak dipakai untuk bobot dan saran. Bisa dihitung lagi kapan saja.';
+        ? 'Pilih ini kalau laporannya spam, laporan ganda, atau membicarakan orang tertentu.'
+        : 'Kamu bisa memakainya lagi kapan saja.';
       document.getElementById('decide-status').textContent = counted
-        ? 'Laporan dihitung lagi. Bobot tanda bahaya sudah dihitung ulang.'
-        : 'Laporan tidak dihitung. Bobot tanda bahaya sudah dihitung ulang.';
+        ? 'Laporan dipakai lagi. Bobot tanda bahaya sudah diperbarui.'
+        : 'Laporan tidak dipakai lagi. Bobot tanda bahaya sudah diperbarui.';
     });
   </script>
 </body>

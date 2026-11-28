@@ -23,7 +23,7 @@
 
 <div class="login enter">
 	<h1>Masuk ke admin Ekushia</h1>
-	<p class="lead">Untuk tim yang membaca laporan dan mengatur bobot tanda bahaya.</p>
+	<p class="lead">Khusus untuk tim yang membaca laporan anggota dan mengatur tanda bahaya.</p>
 	<form
 		id="login"
 		method="post"
@@ -69,9 +69,6 @@
 		<button class="btn" type="submit" aria-busy={busy ? 'true' : undefined}>
 			{busy ? 'Memeriksa' : 'Masuk'}
 		</button>
-		<p class="help">
-			Akun admin dibuat oleh tim. Lupa kata sandi? Minta superuser mengaturnya ulang di dashboard
-			PocketBase.
-		</p>
+		<p class="help">Belum punya akun atau lupa kata sandi? Hubungi pengelola Ekushia.</p>
 	</form>
 </div>

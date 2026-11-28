@@ -30,10 +30,10 @@
 				<b>Otomatis dari laporan, sekarang {fmtWeight(weight)}</b>
 				<small>
 					{#if learned}
-						Dihitung ulang setiap jam dari laporan anggota. Pilihan ini yang disarankan.
+						Diperbarui setiap jam dari laporan anggota. Ini pilihan yang disarankan.
 					{:else}
-						Belum ada laporan yang memuat kata ini, jadi masih bobot awal. Angkanya berubah sendiri
-						begitu laporan masuk.
+						Belum ada laporan yang memuat kata ini, jadi angkanya masih bobot awal. Angkanya akan
+						berubah sendiri begitu ada laporan.
 					{/if}
 				</small>
 			</span>
@@ -43,7 +43,7 @@
 			<span>
 				<b>Atur sendiri</b>
 				<small>
-					Pakai kalau kamu yakin hitungan otomatis kurang tepat. Angkamu tidak berubah sendiri
+					Pilih ini kalau kamu yakin angka otomatis kurang tepat. Angka yang kamu isi tetap dipakai
 					sampai kamu kembali ke otomatis.
 				</small>
 			</span>
@@ -52,7 +52,7 @@
 </fieldset>
 {#if mode === 'manual'}
 	<div class="field">
-		<label for="{id}-bobot">Bobot pilihanmu, dari 0,1 sampai 3</label>
+		<label for="{id}-bobot">Isi bobot, dari 0,1 sampai 3</label>
 		<p class="field__error" id="{id}-bobot-error">{error ?? ''}</p>
 		<input
 			class="input"
@@ -66,9 +66,9 @@
 			aria-describedby="{id}-bobot-error {id}-bobot-guide"
 		/>
 		<ul class="weight-guide" id="{id}-bobot-guide">
-			<li><b>1</b> belum tentu tanda bahaya</li>
-			<li><b>2</b> tanda bahaya; bersama tanda lain bisa jadi Tunda dulu</li>
-			<li><b>3</b> cukup sendirian untuk Tunda dulu</li>
+			<li><b>1</b> = belum tentu berbahaya</li>
+			<li><b>2</b> = berbahaya, jadi Tunda dulu kalau ada tanda lain</li>
+			<li><b>3</b> = sangat berbahaya, sendirian sudah Tunda dulu</li>
 		</ul>
 	</div>
 {/if}

@@ -21,11 +21,11 @@
 	</div>
 	<span class="scale__value">
 		{#if k.override}
-			{fmtWeight(k.override)}<small>diatur sendiri, otomatis {fmtWeight(k.weight)}</small>
+			{fmtWeight(k.override)}<small>diatur admin (otomatis {fmtWeight(k.weight)})</small>
 		{:else if learned}
-			{fmtWeight(k.weight)}<small>otomatis dari laporan</small>
+			{fmtWeight(k.weight)}<small>otomatis</small>
 		{:else}
-			{fmtWeight(k.weight)}<small>awal, belum ada laporan</small>
+			{fmtWeight(k.weight)}<small>bobot awal, belum ada laporan</small>
 		{/if}
 	</span>
 </div>

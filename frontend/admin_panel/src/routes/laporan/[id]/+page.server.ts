@@ -16,8 +16,8 @@ export const actions: Actions = {
 		return {
 			message:
 				counted === '1'
-					? 'Laporan dihitung lagi. Bobot tanda bahaya sudah dihitung ulang.'
-					: 'Laporan tidak dihitung. Bobot tanda bahaya sudah dihitung ulang.'
+					? 'Laporan dipakai lagi. Bobot tanda bahaya sudah diperbarui.'
+					: 'Laporan tidak dipakai lagi. Bobot tanda bahaya sudah diperbarui.'
 		};
 	}
 };

@@ -16,7 +16,7 @@
 	];
 </script>
 
-<a class="skip-link" href="#main">Langsung ke isi</a>
+<a class="skip-link" href="#main">Langsung ke isi halaman</a>
 <header class="site-header">
 	<div class="shell">
 		<a class="logo" href={resolve(signedIn ? '/' : '/login')}>Ekushia <small>admin</small></a>

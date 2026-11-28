@@ -52,17 +52,17 @@ export const SEVERITIES = [
 	{
 		weight: 3,
 		label: 'Kritis, bobot awal 3,0',
-		help: 'Cukup sendirian untuk Tunda dulu, misalnya biaya pendaftaran'
+		help: 'Sendirian sudah membuat saran Tunda dulu, misalnya biaya pendaftaran'
 	},
 	{
 		weight: 2,
 		label: 'Tinggi, bobot awal 2,0',
-		help: 'Bersama tanda lain bisa jadi Tunda dulu, misalnya telegram'
+		help: 'Jadi Tunda dulu kalau ada tanda lain, misalnya telegram'
 	},
 	{
 		weight: 1,
 		label: 'Sedang, bobot awal 1,0',
-		help: 'Belum tentu tanda bahaya, misalnya tugas ringan'
+		help: 'Belum tentu berbahaya, misalnya tugas ringan'
 	}
 ];
 

@@ -19,7 +19,7 @@ Enum report_outcome {
 }
 
 Enum keyword_review {
-	pending   // suggested from the reports, waiting for the team ("Baru masuk")
+	pending   // suggested from the reports, waiting for the team ("Usulan baru")
 	approved  // looked for in checks: the seed, added by the team, or an approved suggestion
 	rejected  // turned down; kept so it is never suggested again
 }

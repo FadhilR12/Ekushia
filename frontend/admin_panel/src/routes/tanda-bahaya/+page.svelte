@@ -110,15 +110,16 @@
 	<div>
 		<h1>Tanda bahaya</h1>
 		<p class="lead">
-			Kata yang dicari di setiap lowongan yang dicek. Makin tinggi bobotnya, makin kuat kata itu
-			mendorong saran ke Tunda dulu. Bobot dihitung otomatis dari laporan setiap jam.
+			Kata-kata yang dicari Ekushia di setiap lowongan yang dicek anggota. Bobot menunjukkan
+			seberapa kuat sebuah kata membuat saran menjadi Tunda dulu. Bobot diperbarui otomatis setiap
+			jam dari laporan.
 		</p>
 	</div>
 	<div class="actions">
 		<button class="btn ghost" type="button" onclick={openAdd}>Tambah kata</button>
 		<form method="post" action="?/recompute" use:enhance={submit('recompute')}>
 			<button class="btn" type="submit" aria-busy={busy === 'recompute' ? 'true' : undefined}>
-				{busy === 'recompute' ? 'Menghitung' : 'Hitung ulang bobot'}
+				{busy === 'recompute' ? 'Memperbarui' : 'Perbarui bobot sekarang'}
 			</button>
 		</form>
 	</div>
@@ -127,11 +128,11 @@
 	{pageStatus ?? ''}
 </p>
 
-<form class="filters" role="search" aria-label="Saring tanda bahaya" data-sveltekit-keepfocus>
+<form class="filters" role="search" aria-label="Filter tanda bahaya" data-sveltekit-keepfocus>
 	<div class="field">
-		<label for="f-pola">Pola</label>
+		<label for="f-pola">Jenis</label>
 		<select class="input" id="f-pola" name="pola" value={f.pattern}>
-			<option value="">Semua pola</option>
+			<option value="">Semua jenis</option>
 			{#each PATTERNS as p (p.value)}<option value={p.value}>{p.label}</option>{/each}
 		</select>
 	</div>
@@ -139,8 +140,8 @@
 		<label for="f-aktif">Status</label>
 		<select class="input" id="f-aktif" name="aktif" value={f.active}>
 			<option value="">Semua</option>
-			<option value="1">Aktif</option>
-			<option value="0">Tidak aktif</option>
+			<option value="1">Dipakai</option>
+			<option value="0">Dimatikan</option>
 		</select>
 	</div>
 	<div class="field grow">
@@ -151,13 +152,13 @@
 			name="kata"
 			type="search"
 			maxlength="120"
-			placeholder="Cari kata"
+			placeholder="Ketik kata yang dicari"
 			value={f.q}
 		/>
 	</div>
 	{#if f.sortApproved}<input type="hidden" name="urut" value={sortValue(f.sortApproved)} />{/if}
 	{#if f.sortPending}<input type="hidden" name="urutbaru" value={sortValue(f.sortPending)} />{/if}
-	<button class="btn ghost" type="submit">Saring kata</button>
+	<button class="btn ghost" type="submit">Tampilkan</button>
 </form>
 
 <!-- Each section sorts through its own GET form: the filters and the other
@@ -177,15 +178,15 @@
 
 <section class="section" aria-labelledby="baru-title">
 	<div class="section-head">
-		<h2 id="baru-title">Baru masuk <span class="count">{fmtInt(data.pending.length)}</span></h2>
+		<h2 id="baru-title">Usulan baru <span class="count">{fmtInt(data.pending.length)}</span></h2>
 		<p class="lead">
-			Kata yang sering muncul di pesan yang diterima anggota dalam laporan bermasalah. Belum dipakai
-			saat cek sampai kamu setujui.
+			Kata yang sering muncul di laporan bermasalah dari anggota. Kata ini belum dipakai saat cek
+			sampai kamu setujui.
 		</p>
 	</div>
 	{#if data.pending.length}
 		<table class="data-table">
-			<caption class="sr-only">Kata baru dari laporan, menunggu ditinjau</caption>
+			<caption class="sr-only">Usulan kata baru dari laporan, menunggu ditinjau</caption>
 			<thead>
 				<tr>
 					<SortHeader
@@ -195,7 +196,7 @@
 						param="urutbaru"
 						form="sort-pending"
 					/>
-					<th scope="col">Perkiraan pola</th>
+					<th scope="col">Perkiraan jenis</th>
 					<SortHeader
 						label="Laporan bermasalah"
 						key="laporan"
@@ -206,7 +207,7 @@
 					/>
 					<th scope="col" class="num">Laporan lain</th>
 					<SortHeader
-						label="Masuk"
+						label="Diusulkan"
 						key="masuk"
 						sort={f.sortPending}
 						param="urutbaru"
@@ -227,12 +228,12 @@
 				{#each data.pending as k (k.id)}
 					<tr>
 						<td class="lead-cell"><span class="phrase">{k.phrase}</span></td>
-						<td data-label="Perkiraan pola" class="muted">
+						<td data-label="Perkiraan jenis" class="muted">
 							{k.pattern ? patternLabel(k.pattern) : 'Belum ada'}
 						</td>
 						<td data-label="Laporan bermasalah" class="num">{k.badHits}</td>
 						<td data-label="Laporan lain" class="num">{k.otherHits}</td>
-						<td data-label="Masuk" class="muted nowrap">{fmtDay(k.created)}</td>
+						<td data-label="Diusulkan" class="muted nowrap">{fmtDay(k.created)}</td>
 						<td data-label="Bobot otomatis" class="num">{fmtWeight(k.weight)}</td>
 						<td class="action-cell">
 							<button
@@ -251,28 +252,35 @@
 	{:else}
 		<p class="aside-note">
 			{filtered
-				? 'Tidak ada kata baru dengan filter ini.'
-				: 'Belum ada kata baru. Kata diusulkan otomatis setiap jam dari laporan yang dihitung.'}
+				? 'Tidak ada usulan yang cocok dengan filter ini.'
+				: 'Belum ada usulan baru. Usulan muncul otomatis setiap jam dari laporan anggota.'}
 		</p>
 	{/if}
 </section>
 
 <section class="section" aria-labelledby="ok-title">
 	<div class="section-head">
-		<h2 id="ok-title">Sudah disetujui <span class="count">{fmtInt(data.approved.length)}</span></h2>
-		<p class="lead">Kata yang dicari saat cek, kecuali yang tidak aktif.</p>
+		<h2 id="ok-title">
+			Daftar tanda bahaya <span class="count">{fmtInt(data.approved.length)}</span>
+		</h2>
+		<p class="lead">Kata yang sudah disetujui. Semuanya dicari saat cek, kecuali yang dimatikan.</p>
 	</div>
 	<div class="legend">
-		<span><i class="k-learned"></i>Bobot otomatis dari laporan</span>
-		<span><i class="k-set"></i>Bobot yang diatur sendiri, ini yang dipakai</span>
-		<span><i class="k-zone"></i>Di bawah 0,9 sebuah kata sendirian masih bisa Boleh lanjut</span>
-		<span><i class="k-cap"></i>Bobot 3 cukup sendirian untuk Tunda dulu</span>
+		<span><i class="k-learned"></i>Garis hijau: bobot otomatis dari laporan</span>
+		<span><i class="k-set"></i>Garis putih: bobot yang diatur admin, ini yang dipakai</span>
+		<span><i class="k-zone"></i>Di bawah 0,9: kata ini sendirian belum mengubah saran</span>
+		<span><i class="k-cap"></i>Bobot 3: kata ini sendirian sudah cukup untuk Tunda dulu</span>
 	</div>
+	<p class="aside-note table-note">
+		Laporan bermasalah: anggota tidak dibayar, atau mencentang tanda bahaya. Yang dihitung hanya
+		laporan yang dipakai, satu laporan per pelapor untuk setiap platform.
+		{#if data.weightsAt}Bobot terakhir diperbarui {fmtDateTime(data.weightsAt)}.{/if}
+	</p>
 	{#if data.approved.length}
 		<table class="data-table">
 			<caption class="sr-only">
-				Kata tanda bahaya yang sudah disetujui. Laporan bermasalah berarti anggota tidak dibayar
-				atau mencentang tanda bahaya.
+				Daftar tanda bahaya. Laporan bermasalah berarti anggota tidak dibayar atau mencentang tanda
+				bahaya.
 			</caption>
 			<thead>
 				<tr>
@@ -283,7 +291,7 @@
 						param="urut"
 						form="sort-approved"
 					/>
-					<th scope="col">Pola</th>
+					<th scope="col">Jenis</th>
 					<SortHeader
 						label="Laporan bermasalah"
 						key="laporan"
@@ -308,9 +316,9 @@
 					<tr class:is-off={!k.isActive}>
 						<td class="lead-cell">
 							<span class="phrase">{k.phrase}</span>
-							{#if !k.isActive}<span class="tag off">Tidak aktif</span>{/if}
+							{#if !k.isActive}<span class="tag off">Dimatikan</span>{/if}
 						</td>
-						<td data-label="Pola" class="muted">{patternLabel(k.pattern)}</td>
+						<td data-label="Jenis" class="muted">{patternLabel(k.pattern)}</td>
 						<td data-label="Laporan bermasalah" class="num">{k.badHits}</td>
 						<td data-label="Laporan lain" class="num">{k.otherHits}</td>
 						<td data-label="Bobot"><WeightScale {k} /></td>
@@ -330,32 +338,27 @@
 		</table>
 	{:else if filtered}
 		<p class="aside-note">
-			Tidak ada kata dengan filter ini. <a class="link" href={resolve('/tanda-bahaya')}>
+			Tidak ada kata yang cocok dengan filter ini. <a class="link" href={resolve('/tanda-bahaya')}>
 				Hapus filter
 			</a> untuk melihat semua.
 		</p>
 	{:else}
-		<p class="aside-note">Belum ada kata. Tambah kata pertama, atau jalankan seed di API Server.</p>
+		<p class="aside-note">Belum ada kata tanda bahaya. Mulai dengan menekan Tambah kata.</p>
 	{/if}
-	<p class="aside-note">
-		Laporan bermasalah: anggota tidak dibayar, atau mencentang tanda bahaya. Hanya laporan yang
-		dihitung, satu laporan per pelapor per platform.
-		{#if data.weightsAt}Terakhir dihitung {fmtDateTime(data.weightsAt)}.{/if}
-	</p>
 </section>
 
 <dialog id="review" bind:this={reviewDialog} aria-labelledby="review-title">
 	{#if reviewing}
 		<h2 id="review-title">Tinjau kata “{reviewing.phrase}”</h2>
 		<p class="help">
-			Muncul di {reviewing.badHits} laporan bermasalah dan {reviewing.otherHits} laporan lain. Kalau disetujui,
-			kata ini mulai dicari di setiap lowongan yang dicek.
+			Kata ini muncul di {reviewing.badHits} laporan bermasalah dan {reviewing.otherHits} laporan lain.
+			Setelah kamu setujui, kata ini langsung dicari di setiap lowongan yang dicek.
 		</p>
 		<form method="post" action="?/approve" use:enhance={submit('review')}>
 			<input type="hidden" name="id" value={reviewing.id} />
 			<input type="hidden" name="phrase" value={reviewing.phrase} />
 			<div class="field">
-				<label for="r-pola">Pola</label>
+				<label for="r-pola">Jenis tanda bahaya</label>
 				<p class="field__error" id="r-pola-error">{reviewErrors.pattern ?? ''}</p>
 				<select
 					class="input"
@@ -365,13 +368,13 @@
 					aria-invalid={reviewErrors.pattern ? 'true' : undefined}
 					aria-describedby="r-pola-error r-pola-help"
 				>
-					<option value="">Pilih pola</option>
+					<option value="">Pilih jenis</option>
 					{#each PATTERNS as p (p.value)}<option value={p.value}>{p.label}</option>{/each}
 				</select>
 				<p class="help" id="r-pola-help">
 					{reviewing.pattern
-						? 'Perkiraan dari tanda bahaya yang paling sering dicentang pelapor. Ganti kalau kurang pas.'
-						: 'Pelapor tidak mencentang tanda bahaya, jadi pilih sendiri yang paling pas.'}
+						? 'Sudah diisi dengan tebakan dari laporan. Ganti kalau kurang pas.'
+						: 'Pelapor tidak mencentang tanda bahaya apa pun, jadi pilih yang paling pas.'}
 				</p>
 			</div>
 			<WeightChoice
@@ -398,11 +401,11 @@
 						Batal
 					</button>
 					<button class="btn" type="submit" aria-busy={busy === 'review' ? 'true' : undefined}>
-						Setujui dan pakai
+						Setujui
 					</button>
 				</span>
 			</div>
-			<p class="help" id="r-reject-help">Kata yang ditolak tidak akan diusulkan lagi.</p>
+			<p class="help" id="r-reject-help">Kata yang kamu tolak tidak akan diusulkan lagi.</p>
 		</form>
 	{/if}
 </dialog>
@@ -411,7 +414,7 @@
 	{#if editing}
 		<h2 id="edit-title">Ubah kata “{editing.phrase}”</h2>
 		<p class="help">
-			Bobot menentukan seberapa kuat kata ini mendorong hasil cek ke Tunda dulu. Makin tinggi
+			Bobot menunjukkan seberapa kuat kata ini membuat saran menjadi Tunda dulu. Makin tinggi
 			bobotnya, makin hati-hati saran untuk anggota.
 		</p>
 		<form method="post" action="?/update" use:enhance={submit('update')}>
@@ -426,14 +429,14 @@
 				error={editErrors.weight_override}
 			/>
 			<fieldset class="field">
-				<legend class="label">Dicari saat cek?</legend>
+				<legend class="label">Pakai kata ini saat cek?</legend>
 				<label class="check">
 					<input type="checkbox" name="is_active" checked={editValues.isActive} />
-					Ya, cari kata ini di setiap lowongan yang dicek
+					Ya, cari kata ini di setiap lowongan
 				</label>
 				<p class="help">
-					Hilangkan centang kalau kata ini terlalu sering muncul di lowongan biasa. Katanya tidak
-					dihapus dan bisa dinyalakan lagi kapan saja.
+					Hapus centang untuk mematikan kata ini, misalnya kalau kata ini juga sering muncul di
+					lowongan yang wajar. Kata tidak dihapus dan bisa dinyalakan lagi.
 				</p>
 			</fieldset>
 			{#if editFailed}<p class="field__error">{editFailed}</p>{/if}
@@ -450,8 +453,8 @@
 <dialog id="add" bind:this={addDialog} aria-labelledby="add-title">
 	<h2 id="add-title">Tambah kata</h2>
 	<p class="help">
-		Bobot awalnya mengikuti tingkat bahaya yang kamu pilih, lalu diganti hitungan dari laporan
-		begitu ada laporan yang memuat kata ini.
+		Bobot awalnya mengikuti tingkat bahaya yang kamu pilih. Begitu ada laporan yang memuat kata ini,
+		bobotnya diperbarui otomatis.
 	</p>
 	<form method="post" action="?/create" use:enhance={submit('create')}>
 		<div class="field">
@@ -469,12 +472,12 @@
 				aria-describedby="a-kata-error a-kata-help"
 			/>
 			<p class="help" id="a-kata-help">
-				Bahasa Indonesia atau Inggris. Dicocokkan per kata, jadi deposit tidak cocok dengan
-				deposited.
+				Boleh bahasa Indonesia atau Inggris. Kata dicocokkan utuh, jadi deposit tidak ikut cocok
+				dengan deposited.
 			</p>
 		</div>
 		<div class="field">
-			<label for="a-pola">Pola</label>
+			<label for="a-pola">Jenis tanda bahaya</label>
 			<p class="field__error" id="a-pola-error">{addErrors?.pattern ?? ''}</p>
 			<select
 				class="input"
@@ -484,7 +487,7 @@
 				aria-invalid={addErrors?.pattern ? 'true' : undefined}
 				aria-describedby="a-pola-error"
 			>
-				<option value="">Pilih pola</option>
+				<option value="">Pilih jenis</option>
 				{#each PATTERNS as p (p.value)}<option value={p.value}>{p.label}</option>{/each}
 			</select>
 		</div>
@@ -506,7 +509,7 @@
 			</div>
 		</fieldset>
 		<div class="field">
-			<label for="a-sumber">Sumber <span class="help">(boleh kosong)</span></label>
+			<label for="a-sumber">Catatan sumber <span class="help">(tidak wajib)</span></label>
 			<p class="field__error" id="a-sumber-error">{addErrors?.source ?? ''}</p>
 			<input
 				class="input"

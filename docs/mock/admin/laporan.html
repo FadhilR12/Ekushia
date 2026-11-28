@@ -34,108 +34,108 @@
       <div class="page-head enter">
         <div>
           <h1>Laporan</h1>
-          <p class="lead">Laporan yang tidak dihitung tidak dipakai untuk bobot dan saran. Buka laporan untuk membaca ceritanya dan mengubah statusnya.</p>
+          <p class="lead">Semua laporan dari anggota, yang terbaru di atas. Buka sebuah laporan untuk membaca isinya dan memilih apakah laporan itu dipakai untuk saran.</p>
         </div>
       </div>
 
-      <form class="filters" role="search" aria-label="Saring laporan">
+      <form class="filters" role="search" aria-label="Filter laporan">
         <div class="field">
-          <label for="f-hasil">Akhirnya</label>
+          <label for="f-hasil">Hasil akhir</label>
           <select class="input" id="f-hasil" name="hasil"><option value="">Semua</option><option value="not_paid">Tidak dibayar</option><option value="paid">Dibayar</option><option value="stopped">Berhenti</option><option value="in_process">Masih proses</option></select>
         </div>
         <div class="field">
           <label for="f-status">Status</label>
-          <select class="input" id="f-status" name="status"><option value="">Semua status</option><option value="1">Dihitung</option><option value="0">Tidak dihitung</option></select>
+          <select class="input" id="f-status" name="status"><option value="">Semua</option><option value="1">Dipakai</option><option value="0">Tidak dipakai</option></select>
         </div>
         <div class="field grow">
           <label for="f-cari">Platform</label>
           <input class="input" id="f-cari" name="cari" type="search" placeholder="Nama platform atau perusahaan">
         </div>
-        <button class="btn ghost" type="submit">Saring laporan</button>
+        <button class="btn ghost" type="submit">Tampilkan</button>
       </form>
 
       <table class="table">
         <caption class="sr-only">Laporan anggota, terbaru dulu</caption>
         <thead>
-          <tr><th scope="col">Platform</th><th scope="col">Masuk</th><th scope="col">Akhirnya</th><th scope="col">Tanda bahaya</th><th scope="col">Status</th></tr>
+          <tr><th scope="col">Platform</th><th scope="col">Dikirim</th><th scope="col">Hasil akhir</th><th scope="col">Tanda bahaya</th><th scope="col">Status</th></tr>
         </thead>
         <tbody>
           <tr class="linked">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Taskvora</a></td>
-            <td data-label="Masuk" class="muted nowrap">27 Nov 2026, 21.14 WIB</td>
-            <td data-label="Akhirnya"><span class="tag not-paid">Tidak dibayar</span></td>
-            <td data-label="Tanda bahaya" class="muted">4 tanda</td>
-            <td data-label="Status"><span class="tag">Dihitung</span></td>
+            <td data-label="Dikirim" class="muted nowrap">27 Nov 2026, 21.14 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag not-paid">Tidak dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">4 dicentang</td>
+            <td data-label="Status"><span class="tag">Dipakai</span></td>
           </tr>
           <tr class="linked">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Outlier</a></td>
-            <td data-label="Masuk" class="muted nowrap">27 Nov 2026, 09.02 WIB</td>
-            <td data-label="Akhirnya"><span class="tag paid">Dibayar</span></td>
+            <td data-label="Dikirim" class="muted nowrap">27 Nov 2026, 09.02 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag paid">Dibayar</span></td>
             <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
-            <td data-label="Status"><span class="tag">Dihitung</span></td>
+            <td data-label="Status"><span class="tag">Dipakai</span></td>
           </tr>
           <tr class="linked">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Kerjaku Kilat Global</a></td>
-            <td data-label="Masuk" class="muted nowrap">26 Nov 2026, 19.40 WIB</td>
-            <td data-label="Akhirnya"><span class="tag stopped">Berhenti</span></td>
-            <td data-label="Tanda bahaya" class="muted">3 tanda</td>
-            <td data-label="Status"><span class="tag">Dihitung</span></td>
+            <td data-label="Dikirim" class="muted nowrap">26 Nov 2026, 19.40 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag stopped">Berhenti</span></td>
+            <td data-label="Tanda bahaya" class="muted">3 dicentang</td>
+            <td data-label="Status"><span class="tag">Dipakai</span></td>
           </tr>
           <tr class="linked">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Mercor</a></td>
-            <td data-label="Masuk" class="muted nowrap">25 Nov 2026, 13.11 WIB</td>
-            <td data-label="Akhirnya"><span class="tag ">Masih proses</span></td>
+            <td data-label="Dikirim" class="muted nowrap">25 Nov 2026, 13.11 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag ">Masih proses</span></td>
             <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
-            <td data-label="Status"><span class="tag">Dihitung</span></td>
+            <td data-label="Status"><span class="tag">Dipakai</span></td>
           </tr>
           <tr class="linked is-off">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Taskvora</a></td>
-            <td data-label="Masuk" class="muted nowrap">25 Nov 2026, 08.27 WIB</td>
-            <td data-label="Akhirnya"><span class="tag not-paid">Tidak dibayar</span></td>
-            <td data-label="Tanda bahaya" class="muted">2 tanda</td>
-            <td data-label="Status"><span class="tag off">Tidak dihitung</span></td>
+            <td data-label="Dikirim" class="muted nowrap">25 Nov 2026, 08.27 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag not-paid">Tidak dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">2 dicentang</td>
+            <td data-label="Status"><span class="tag off">Tidak dipakai</span></td>
           </tr>
           <tr class="linked">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Mindrift</a></td>
-            <td data-label="Masuk" class="muted nowrap">24 Nov 2026, 22.05 WIB</td>
-            <td data-label="Akhirnya"><span class="tag paid">Dibayar</span></td>
+            <td data-label="Dikirim" class="muted nowrap">24 Nov 2026, 22.05 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag paid">Dibayar</span></td>
             <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
-            <td data-label="Status"><span class="tag">Dihitung</span></td>
+            <td data-label="Status"><span class="tag">Dipakai</span></td>
           </tr>
           <tr class="linked">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Remotiqa</a></td>
-            <td data-label="Masuk" class="muted nowrap">23 Nov 2026, 16.48 WIB</td>
-            <td data-label="Akhirnya"><span class="tag stopped">Berhenti</span></td>
-            <td data-label="Tanda bahaya" class="muted">1 tanda</td>
-            <td data-label="Status"><span class="tag">Dihitung</span></td>
+            <td data-label="Dikirim" class="muted nowrap">23 Nov 2026, 16.48 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag stopped">Berhenti</span></td>
+            <td data-label="Tanda bahaya" class="muted">1 dicentang</td>
+            <td data-label="Status"><span class="tag">Dipakai</span></td>
           </tr>
           <tr class="linked">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Toptal</a></td>
-            <td data-label="Masuk" class="muted nowrap">22 Nov 2026, 10.30 WIB</td>
-            <td data-label="Akhirnya"><span class="tag paid">Dibayar</span></td>
+            <td data-label="Dikirim" class="muted nowrap">22 Nov 2026, 10.30 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag paid">Dibayar</span></td>
             <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
-            <td data-label="Status"><span class="tag">Dihitung</span></td>
+            <td data-label="Status"><span class="tag">Dipakai</span></td>
           </tr>
           <tr class="linked">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Brightvale Tasks</a></td>
-            <td data-label="Masuk" class="muted nowrap">21 Nov 2026, 20.19 WIB</td>
-            <td data-label="Akhirnya"><span class="tag not-paid">Tidak dibayar</span></td>
-            <td data-label="Tanda bahaya" class="muted">2 tanda</td>
-            <td data-label="Status"><span class="tag">Dihitung</span></td>
+            <td data-label="Dikirim" class="muted nowrap">21 Nov 2026, 20.19 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag not-paid">Tidak dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">2 dicentang</td>
+            <td data-label="Status"><span class="tag">Dipakai</span></td>
           </tr>
           <tr class="linked">
             <td class="lead-cell"><a class="row-link" href="laporan-detail.html">micro1</a></td>
-            <td data-label="Masuk" class="muted nowrap">20 Nov 2026, 07.55 WIB</td>
-            <td data-label="Akhirnya"><span class="tag ">Masih proses</span></td>
+            <td data-label="Dikirim" class="muted nowrap">20 Nov 2026, 07.55 WIB</td>
+            <td data-label="Hasil akhir"><span class="tag ">Masih proses</span></td>
             <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
-            <td data-label="Status"><span class="tag">Dihitung</span></td>
+            <td data-label="Status"><span class="tag">Dipakai</span></td>
           </tr>
         </tbody>
       </table>
 
       <nav class="pager" aria-label="Halaman laporan">
-        <span>Halaman 1 dari 22, 212 laporan</span>
-        <a class="btn ghost" href="laporan.html">Halaman berikutnya</a>
+        <span>Halaman 1 dari 22 (212 laporan)</span>
+        <a class="btn ghost" href="laporan.html">Berikutnya</a>
       </nav>
     </div>
   </main>

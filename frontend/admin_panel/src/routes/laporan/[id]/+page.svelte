@@ -16,7 +16,7 @@
 			await navigator.clipboard.writeText(r.link);
 			copied = 'Tautan disalin';
 		} catch {
-			copied = 'Salin manual dari teks di sebelahnya';
+			copied = 'Gagal menyalin, salin manual dari teks di sebelahnya';
 		}
 		setTimeout(() => (copied = ''), 2500);
 	}
@@ -43,11 +43,11 @@
 	<div>
 		<h1>{r.platformName}</h1>
 		<p class="meta">
-			Masuk {fmtDateTime(r.created)}.
+			Dikirim {fmtDateTime(r.created)}.
 			{#if r.platform}
-				Dikenali sebagai {r.platform} di daftar platform.
+				Platform ini dikenali sebagai {r.platform}.
 			{:else}
-				Platform ini belum ada di daftar platform.
+				Platform ini belum ada di daftar Ekushia.
 			{/if}
 		</p>
 	</div>
@@ -56,23 +56,23 @@
 <div class="detail">
 	<div>
 		<section class="story" aria-labelledby="cerita-title">
-			<h2 id="cerita-title">Cerita</h2>
+			<h2 id="cerita-title">Cerita pelapor</h2>
 			{#each paragraphs as p, i (i)}
 				<p>{p}</p>
 			{/each}
 		</section>
 
 		<section class="section" aria-labelledby="diterima-title">
-			<h2 id="diterima-title">Yang diterima</h2>
+			<h2 id="diterima-title">Pesan atau lowongan yang diterima</h2>
 			{#if r.receivedText}
 				<pre class="received">{r.receivedText}</pre>
 			{:else}
-				<p class="help">Pelapor tidak menempelkan pesan atau teks lowongan.</p>
+				<p class="help">Pelapor tidak menempelkan pesan atau isi lowongan.</p>
 			{/if}
 		</section>
 
 		<section class="section" aria-labelledby="tautan-title">
-			<h2 id="tautan-title">Tautan</h2>
+			<h2 id="tautan-title">Tautan dari pelapor</h2>
 			{#if r.link}
 				<div class="copy-link">
 					<code class="plain-link">{r.link}</code>
@@ -81,8 +81,8 @@
 					</button>
 				</div>
 				<p class="help">
-					Tautan dari pelapor, belum diperiksa. Kalau perlu membukanya, tempel di jendela
-					penyamaran, jangan di browser yang sedang masuk ke admin.
+					Tautan ini belum diperiksa, jadi sengaja tidak bisa diklik. Kalau perlu membukanya, salin
+					lalu buka di jendela penyamaran (incognito).
 				</p>
 			{:else}
 				<p class="help">Pelapor tidak menyertakan tautan.</p>
@@ -90,10 +90,43 @@
 		</section>
 	</div>
 
-	<aside class="panel" aria-label="Rincian dan status">
-		<dl>
+	<aside class="panel" aria-label="Keputusan dan rincian laporan">
+		<!-- the one decision on this page comes first -->
+		<form
+			class="decide decide--top"
+			method="post"
+			action="?/count"
+			use:enhance={() => {
+				busy = true;
+				return async ({ update }) => {
+					await update();
+					busy = false;
+				};
+			}}
+		>
+			<p class="decide__state">
+				{#if r.isCounted}
+					<span class="tag">Dipakai</span> Laporan ini ikut dipakai untuk menyusun saran.
+				{:else}
+					<span class="tag off">Tidak dipakai</span> Laporan ini tidak dipakai untuk menyusun saran.
+				{/if}
+			</p>
+			<input type="hidden" name="counted" value={r.isCounted ? '0' : '1'} />
+			<button class="btn ghost" type="submit" aria-busy={busy ? 'true' : undefined}>
+				{r.isCounted ? 'Jangan pakai laporan ini' : 'Pakai lagi laporan ini'}
+			</button>
+			<p class="help">
+				{#if r.isCounted}
+					Pilih ini kalau laporannya spam, laporan ganda, atau membicarakan orang tertentu.
+				{:else}
+					Kamu bisa memakainya lagi kapan saja.
+				{/if}
+			</p>
+		</form>
+		<p class="status" role="status" aria-live="polite">{form?.message ?? ''}</p>
+		<dl class="decide__details">
 			<div>
-				<dt>Akhirnya</dt>
+				<dt>Hasil akhir</dt>
 				<dd>
 					{#if r.outcome}
 						<span class="tag {OUTCOMES[r.outcome].cls}">{OUTCOMES[r.outcome].label}</span>
@@ -101,7 +134,7 @@
 				</dd>
 			</div>
 			<div>
-				<dt>Tanda bahaya yang dicentang</dt>
+				<dt>Tanda bahaya yang dicentang pelapor</dt>
 				<dd>
 					{#if r.patterns.length}
 						<ul>
@@ -114,50 +147,14 @@
 			</div>
 			{#if r.otherFlag}
 				<div>
-					<dt>Hal lain</dt>
+					<dt>Hal lain yang ditulis pelapor</dt>
 					<dd>{r.otherFlag}</dd>
 				</div>
 			{/if}
 			<div>
-				<dt>Kontak</dt>
-				<dd>{r.contact || 'Tidak ada, atau sudah dihapus setelah 90 hari'}</dd>
-			</div>
-			<div>
-				<dt>Status</dt>
-				<dd>
-					{#if r.isCounted}
-						<span class="tag">Dihitung</span>
-					{:else}
-						<span class="tag off">Tidak dihitung</span>
-					{/if}
-				</dd>
+				<dt>Kontak pelapor</dt>
+				<dd>{r.contact || 'Tidak diisi, atau sudah dihapus otomatis setelah 90 hari'}</dd>
 			</div>
 		</dl>
-		<form
-			class="decide"
-			method="post"
-			action="?/count"
-			use:enhance={() => {
-				busy = true;
-				return async ({ update }) => {
-					await update();
-					busy = false;
-				};
-			}}
-		>
-			<input type="hidden" name="counted" value={r.isCounted ? '0' : '1'} />
-			<p class="help">
-				{#if r.isCounted}
-					Laporan ini ikut menentukan bobot tanda bahaya. Jangan hitung kalau isinya spam, duplikat,
-					atau membahas orang pribadi.
-				{:else}
-					Laporan ini tidak dipakai untuk bobot dan saran. Bisa dihitung lagi kapan saja.
-				{/if}
-			</p>
-			<button class="btn ghost" type="submit" aria-busy={busy ? 'true' : undefined}>
-				{r.isCounted ? 'Jangan dihitung' : 'Hitung lagi'}
-			</button>
-		</form>
-		<p class="status" role="status" aria-live="polite">{form?.message ?? ''}</p>
 	</aside>
 </div>

@@ -186,7 +186,7 @@ Phrases are matched on word boundaries, so `deposit` does not match "deposited";
 
 ### Weight from frequency
 
-Weights are recomputed by a job **every hour**, **on demand** with "Hitung ulang bobot" in the admin app, and right after the team counts or uncounts a report or adds a phrase.
+Weights are recomputed by a job **every hour**, **on demand** with "Perbarui bobot sekarang" in the admin app, and right after the team counts or uncounts a report or adds a phrase.
 
 - Only **counted reports** are used: reports where `is_counted = true`, with at most one report per reporter (`reporter_hash`) per platform name.
 - A **bad report** is one whose `outcome = not_paid`, or that ticks at least one red-flag pattern.
@@ -215,7 +215,7 @@ The weight job also **suggests new phrases** from the counted reports. A suggest
 - **Pattern guess:** the pattern the bad reports containing it ticked most, empty when none.
 - **Cap:** 20 new suggestions per run, the most reported first.
 
-In the admin app suggestions wait under **"Baru masuk"**. The team approves one with its pattern and weight (automatic or its own), or rejects it; a rejected phrase stays stored so it is never suggested again. Phrases the team adds by hand are approved at once.
+In the admin app suggestions wait under **"Usulan baru"**. The team approves one with its pattern and weight (automatic or its own), or rejects it; a rejected phrase stays stored so it is never suggested again. Phrases the team adds by hand are approved at once.
 
 ## Reports
 
@@ -288,7 +288,7 @@ The look follows the approved mockups in `docs/mock/`: dark only. `public_web` b
 
 Tier colors are muted and always come with their label: caution uses the error tone, mixed uses amber, positive uses the green accent.
 
-**Admin app** (`docs/mock/admin/`): the same tokens and header, built as a reading-and-deciding tool rather than a dashboard. A top header with three pages (Ringkasan, Laporan, Tanda bahaya), no sidebar; report text at about 72 characters a line; plain rows instead of cards. The one visual device is the weight scale on Tanda bahaya: a 0–3 track per phrase with the computed weight, the override when set, and the weight that is alone enough for "Tunda dulu". Tanda bahaya has two sections, "Baru masuk" (suggestions to review) and "Sudah disetujui", each with sortable columns (phrase, bad reports, weight, and the date for suggestions). Times are shown in WIB.
+**Admin app** (`docs/mock/admin/`): the same tokens and header, built as a reading-and-deciding tool rather than a dashboard. A top header with three pages (Ringkasan, Laporan, Tanda bahaya), no sidebar; report text at about 72 characters a line; plain rows instead of cards. The one visual device is the weight scale on Tanda bahaya: a 0–3 track per phrase with the computed weight, the override when set, and the weight that is alone enough for "Tunda dulu". Tanda bahaya has two sections, "Usulan baru" (suggestions to review) and "Daftar tanda bahaya" (approved phrases), each with sortable columns (phrase, bad reports, weight, and the date for suggestions). On a report, the decision whether it is used ("Dipakai" / "Tidak dipakai", i.e. `is_counted`) comes first. The copy avoids internal terms: "jenis" for a pattern, "dipakai" for counted, "hasil akhir" for the outcome. Times are shown in WIB.
 
 ## Non-goals for the MVP
 

@@ -1295,4 +1295,24 @@
 	.btn.ghost.danger:hover {
 		border-color: var(--color-error);
 	}
+
+	/* report detail: the decision first, then the details */
+	.decide--top {
+		margin-top: 0;
+		padding-top: 0;
+		border-top: 0;
+	}
+	.decide__state {
+		margin: 0;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.86rem;
+	}
+	.panel dl.decide__details {
+		margin-top: 1.4rem;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--color-line);
+	}
 }

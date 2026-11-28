@@ -19,14 +19,14 @@
 <div class="page-head enter">
 	<div>
 		<h1>Ringkasan</h1>
-		<p class="lead">Cek dan laporan 30 hari terakhir, sampai {fmtDate(new Date())}.</p>
+		<p class="lead">Keadaan 30 hari terakhir, per {fmtDate(new Date())}.</p>
 	</div>
 </div>
 
 {#if s.pending > 0}
 	<p class="status">
-		{s.pending} kata baru dari laporan menunggu ditinjau.
-		<a class="link" href={resolve('/tanda-bahaya')}>Tinjau di tanda bahaya</a>
+		Ada {s.pending} usulan tanda bahaya baru dari laporan yang menunggu keputusanmu.
+		<a class="link" href={resolve('/tanda-bahaya')}>Tinjau sekarang</a>
 	</p>
 {/if}
 
@@ -34,7 +34,7 @@
 	<h2 id="cek-title" class="sr-only">Cek per saran</h2>
 	<p class="figure-line">
 		<span class="fig">{fmtInt(total)}</span>
-		<span class="fig-text">cek dijalankan anggota dalam 30 hari terakhir</span>
+		<span class="fig-text">kali anggota mengecek lowongan dalam 30 hari terakhir</span>
 	</p>
 	{#if total > 0}
 		<div class="tierbar">
@@ -55,8 +55,6 @@
 				{/each}
 			</ul>
 		</div>
-	{:else}
-		<p class="aside-note">Belum ada cek dalam 30 hari terakhir.</p>
 	{/if}
 </section>
 
@@ -68,37 +66,37 @@
 			<p class="aside-note"><a class="link" href={resolve('/laporan')}>Lihat semua laporan</a></p>
 		{:else}
 			<p class="aside-note">
-				Belum ada laporan. Laporan dari halaman lapor di situs publik akan muncul di sini.
+				Belum ada laporan. Laporan yang dikirim anggota lewat halaman Lapor akan muncul di sini.
 			</p>
 		{/if}
 	</section>
 	<section aria-labelledby="laporan-title">
-		<h2 id="laporan-title">Laporan</h2>
+		<h2 id="laporan-title">Jumlah laporan</h2>
 		<dl class="facts">
 			<div>
-				<dt>Masuk</dt>
+				<dt>Total laporan</dt>
 				<dd>{fmtInt(s.reports.total)}</dd>
 			</div>
 			<div>
-				<dt>Dihitung</dt>
+				<dt>Dipakai untuk saran</dt>
 				<dd>{fmtInt(s.reports.counted)}</dd>
 			</div>
 			<div>
-				<dt>Tidak dihitung</dt>
+				<dt>Tidak dipakai</dt>
 				<dd>{fmtInt(s.reports.uncounted)}</dd>
 			</div>
 			<div>
-				<dt>Masuk 7 hari terakhir</dt>
+				<dt>Baru, 7 hari terakhir</dt>
 				<dd>{fmtInt(s.reports.lastWeek)}</dd>
 			</div>
 		</dl>
 		<p class="aside-note">
 			{#if s.weightsAt}
-				Bobot tanda bahaya terakhir dihitung {fmtDateTime(s.weightsAt)}.
+				Bobot tanda bahaya terakhir diperbarui {fmtDateTime(s.weightsAt)}.
 			{:else}
-				Bobot tanda bahaya belum pernah dihitung dari laporan.
+				Bobot tanda bahaya belum pernah diperbarui dari laporan.
 			{/if}
-			<a class="link" href={resolve('/tanda-bahaya')}>Buka tanda bahaya</a>
+			<a class="link" href={resolve('/tanda-bahaya')}>Lihat tanda bahaya</a>
 		</p>
 	</section>
 </div>

@@ -11,8 +11,8 @@
 	<thead>
 		<tr>
 			<th scope="col">Platform</th>
-			<th scope="col">Masuk</th>
-			<th scope="col">Akhirnya</th>
+			<th scope="col">Dikirim</th>
+			<th scope="col">Hasil akhir</th>
 			<th scope="col">Tanda bahaya</th>
 			<th scope="col">Status</th>
 		</tr>
@@ -23,20 +23,20 @@
 				<td class="lead-cell">
 					<a class="row-link" href={resolve('/laporan/[id]', { id: r.id })}>{r.platformName}</a>
 				</td>
-				<td data-label="Masuk" class="muted nowrap">{fmtDateTime(r.created)}</td>
-				<td data-label="Akhirnya">
+				<td data-label="Dikirim" class="muted nowrap">{fmtDateTime(r.created)}</td>
+				<td data-label="Hasil akhir">
 					{#if r.outcome}
 						<span class="tag {OUTCOMES[r.outcome].cls}">{OUTCOMES[r.outcome].label}</span>
 					{/if}
 				</td>
 				<td data-label="Tanda bahaya" class="muted">
-					{r.flags === 0 ? 'Tidak ada' : `${r.flags} tanda`}
+					{r.flags === 0 ? 'Tidak ada' : `${r.flags} dicentang`}
 				</td>
 				<td data-label="Status">
 					{#if r.isCounted}
-						<span class="tag">Dihitung</span>
+						<span class="tag">Dipakai</span>
 					{:else}
-						<span class="tag off">Tidak dihitung</span>
+						<span class="tag off">Tidak dipakai</span>
 					{/if}
 				</td>
 			</tr>
