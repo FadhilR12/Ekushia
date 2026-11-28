@@ -25,15 +25,16 @@
       <div class="login enter">
         <h1>Masuk ke admin Ekushia</h1>
         <p class="lead">Untuk tim yang membaca laporan dan mengatur bobot tanda bahaya.</p>
-        <form method="post" action="index.html" novalidate>
-          <p class="form-error" role="alert" hidden id="login-error">Email atau kata sandi salah. Periksa lagi lalu coba masuk.</p>
+        <form method="post" action="index.html" novalidate id="login">
           <div class="field">
             <label for="email">Email</label>
-            <input class="input" id="email" name="email" type="email" autocomplete="username" required>
+            <p class="field__error" id="email-error"></p>
+            <input class="input" id="email" name="email" type="email" autocomplete="username" required aria-describedby="email-error">
           </div>
           <div class="field">
             <label for="password">Kata sandi</label>
-            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+            <p class="field__error" id="password-error"></p>
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="password-error">
           </div>
           <button class="btn" type="submit">Masuk</button>
           <p class="help">Akun admin dibuat oleh tim. Lupa kata sandi? Minta superuser mengaturnya ulang di dashboard PocketBase.</p>
@@ -44,5 +45,26 @@
   <footer class="site-footer">
     <div class="container">Hanya untuk tim Ekushia. Isi laporan dan kontak tidak dibagikan ke luar tim.</div>
   </footer>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function setError(id, msg) {
+      $(id + '-error').textContent = msg;
+      if (msg) $(id).setAttribute('aria-invalid', 'true'); else $(id).removeAttribute('aria-invalid');
+    }
+    $('login').addEventListener('submit', (e) => {
+      const email = $('email').value.trim();
+      const pass = $('password').value;
+      setError('email', !email ? 'Isi email akun adminmu.'
+        : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? 'Periksa lagi emailnya, contoh: nama@ekushia.example.' : '');
+      setError('password', !pass ? 'Isi kata sandinya.' : '');
+      if (email && pass && !$('email').hasAttribute('aria-invalid') && pass !== 'admin1234567') {
+        // a wrong sign-in names no single field: both are outlined, the message sits under the password label
+        $('email').setAttribute('aria-invalid', 'true');
+        setError('password', 'Email atau kata sandi salah. Periksa lagi lalu coba masuk.');
+      }
+      const first = document.querySelector('#login [aria-invalid]');
+      if (first) { e.preventDefault(); first.focus(); }
+    });
+  </script>
 </body>
 </html>
