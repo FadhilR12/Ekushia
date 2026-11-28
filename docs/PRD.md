@@ -35,9 +35,9 @@ Ekushia is a vacancy checker for Indonesian remote-work talent. A job seeker pas
 | What the user gets | One of three recommendation tiers, a plain advice sentence and up to three action steps, each with a checkable reason. |
 | Score sources | Red-flag phrases whose weights are learned from members' reports, and the outcome mix of reports about a recognized platform. |
 | Reports | Members submit experiences without an account. **Reports are never shown to the public**; the team uses them behind the scenes. |
-| Admin | No admin app in the MVP. The team uses the built-in PocketBase dashboard. |
+| Admin | A private admin app, `admin_panel`: the team reviews reports, sets keyword weights and sees the check counts. Platforms stay in the PocketBase dashboard. |
 | Verdicts | None. No "scam", "penipu", "legit" or "aman". |
-| Stack | Go + PocketBase API Server with a hexagonal layout (as in IDNRemote), and one SvelteKit app, `public_web`, styled with Tailwind v4. |
+| Stack | Go + PocketBase API Server with a hexagonal layout (as in IDNRemote), and two SvelteKit apps styled with Tailwind v4: `public_web` and the private `admin_panel`. |
 | Look | The approved mockups in `docs/mock/`: dark, Geist Mono, a green accent, pill controls. |
 | Language | UI in Bahasa Indonesia. Code, PRD and schema comments in English. |
 
@@ -64,7 +64,7 @@ Source: the export of the IDNRemote WhatsApp group "Belajar Kerja Remote Bareng 
 | --- | --- | --- |
 | Job seeker | Decide quickly whether a vacancy or recruiter message deserves their time, data and money | A paste box, a three-tier recommendation and the reasons behind it |
 | Member with experience | Warn others without arguing in chat | A short report form with no sign-in |
-| Team (IDNRemote) | Stop answering the same question by hand | Reports and keyword weights in the PocketBase dashboard |
+| Team (IDNRemote) | Stop answering the same question by hand | Reports and keyword weights in the admin app |
 
 ## Principles
 
@@ -186,11 +186,12 @@ Phrases are matched on word boundaries, so `deposit` does not match "deposited";
 
 ### Weight from frequency
 
-Weights are recomputed by a job **every hour**, and **on demand** from the dashboard.
+Weights are recomputed by a job **every hour**, **on demand** with "Hitung ulang bobot" in the admin app, and right after the team counts or uncounts a report or adds a phrase.
 
 - Only **counted reports** are used: reports where `is_counted = true`, with at most one report per reporter (`reporter_hash`) per platform name.
 - A **bad report** is one whose `outcome = not_paid`, or that ticks at least one red-flag pattern.
 - For each keyword *k*:
+  - a report's text is what the member received, their story and their "Hal lain" flag, matched like a check (word boundaries);
   - `bad_hits` = the number of counted bad reports whose text contains *k*;
   - `other_hits` = the number of the other counted reports that contain it.
 
@@ -199,9 +200,9 @@ weight(k) = 3 × (bad_hits + 1) / (bad_hits + other_hits + 2)      rounded to 1 
 ```
 
 How this behaves:
-- **A phrase with no reports is worth 1.5 by the formula.** Until the job has counted reports, the seed keeps the starting weight from severity (see Seed list). The Laplace smoothing keeps a weight from swinging on one report.
+- **A phrase with no reports is worth 1.5 by the formula.** A phrase no counted report contains keeps its weight: the starting weight from severity (see Seed list), or its last learned weight when its reports were uncounted. A phrase the team adds starts at 1.5. The Laplace smoothing keeps a weight from swinging on one report.
 - **A phrase seen in 13 bad and 2 other reports gets 2.5.** A phrase common in paid reports sinks towards 0.
-- **Manual override:** the team can set `weight_override` in the dashboard, and it wins over the computed weight. Zero means unset; to silence a phrase the team turns `is_active` off. Later, setting weights is the admin's job.
+- **Manual override:** the team can set `weight_override` in the admin app, and it wins over the computed weight. Zero means unset; to silence a phrase the team turns `is_active` off. The hits and the computed weight belong to the job; the admin app can't change them.
 
 ## Reports
 
@@ -219,7 +220,7 @@ No sign-in. Route `/lapor`.
 | Contact | No | WhatsApp or email, private, for the team only |
 | Consent | Yes | "Ini pengalaman saya sendiri dan sesuai kejadian. Saya paham cerita ini tidak ditampilkan ke publik dan dipakai untuk menyusun saran." |
 
-Reports are **never public**. The team reads them in the PocketBase dashboard and can set `is_counted = false` for spam, duplicates or reports about a private person. A later admin app replaces this.
+Reports are **never public**. The team reads them in the admin app and can set `is_counted = false` for spam, duplicates or reports about a private person; nothing else in a report can be edited there.
 
 ## Data Model
 
@@ -227,10 +228,11 @@ The full schema is in [`db_schema.dbml`](db_schema.dbml). Summary:
 
 | Collection | Purpose | Public access |
 | --- | --- | --- |
-| `platforms` | Seed list: name, aliases, domains, email domains | None (server-side only) |
-| `keywords` | Phrase, pattern, hit counts, computed weight, optional override, active flag | None (server-side only) |
-| `reports` | Member reports, incl. pasted text and contact | Create only, through `POST /api/reports` |
-| `check_stats` | Daily counters per tier (no input text) | None |
+| `platforms` | Seed list: name, aliases, domains, email domains | None (server-side only); admins read |
+| `keywords` | Phrase, pattern, hit counts, computed weight, optional override, active flag | None (server-side only); admins read, add and edit |
+| `reports` | Member reports, incl. pasted text and contact | Create only, through `POST /api/reports`; admins read and count |
+| `check_stats` | Daily counters per tier (no input text) | None; admins read |
+| `admins` | Team accounts of the admin app (auth collection) | None; each admin reads only itself |
 
 ## API
 
@@ -240,8 +242,11 @@ Only the API Server touches PocketBase. `public_web` calls it from its server si
 | --- | --- |
 | `POST /api/check` `{input}` | Returns `{tier, label, advice, steps[{do, why}], basis, showAltJobs}`. The input is **not stored** or logged. |
 | `POST /api/reports` | Validates and stores a report. The response carries no private data. |
+| `POST /api/admin/weights/recompute` | Admins only. Recomputes the weights now; returns `{keywords, learned, at}`. |
 
-**Rate limits:** 30 checks and 5 reports per IP per hour, with a friendly Indonesian error.
+`admin_panel` signs in as a record of the `admins` auth collection and uses the PocketBase record API from its server side. API rules let admins read `reports`, `check_stats` and `platforms`, and create and update `keywords`; record hooks limit which fields they may change (`is_counted` on reports; `weight_override` and `is_active` on keywords; `phrase`, `pattern` and `source` on a new keyword). The first admin comes from `ADMIN_EMAIL` / `ADMIN_PASS`; later admins are added by a superuser in the dashboard.
+
+**Rate limits:** 30 checks and 5 reports per IP per hour, with a friendly Indonesian error; 10 recomputes per minute.
 
 ## Security, Privacy and Abuse
 
@@ -252,6 +257,7 @@ Only the API Server touches PocketBase. `public_web` calls it from its server si
   - refuses private and loopback addresses;
   - has a 5-second timeout and a 1 MB cap;
   - never executes scripts.
+- **Admin app:** private, not linked from the public web, behind its own sign-in (an httpOnly cookie). Report contacts are shown only there.
 - **Spam defenses:** a honeypot field and rate limits on the report form. Add a CAPTCHA only if spam appears.
 
 ## Design
@@ -269,9 +275,11 @@ The look follows the approved mockups in `docs/mock/`: dark only. `public_web` b
 
 Tier colors are muted and always come with their label: caution uses the error tone, mixed uses amber, positive uses the green accent.
 
+**Admin app** (`docs/mock/admin/`): the same tokens and header, built as a reading-and-deciding tool rather than a dashboard. A top header with three pages (Ringkasan, Laporan, Frasa), no sidebar; report text at about 72 characters a line; plain rows instead of cards. The one visual device is the weight scale on Frasa: a 0–3 track per phrase with the computed weight, the override when set, and the weight that is alone enough for "Tunda dulu". Times are shown in WIB.
+
 ## Non-goals for the MVP
 
-- An admin app (the PocketBase dashboard is used instead).
+- Managing platforms in the admin app (the PocketBase dashboard is used for now).
 - A public directory, platform pages, or public reports and stories.
 - Technical signals: HTTPS, domain age, WHOIS, lookalike-domain detection, registry lookups.
 - Member accounts, comments, votes.
@@ -291,7 +299,7 @@ These are measured 90 days after launch:
 | Risk | Mitigation |
 | --- | --- |
 | **Defamation under UU ITE** (Law 11/2008 as last amended by Law 1/2024, Article 27A) | No verdicts, only advice to the reader. Neutral factual reasons. A basis line on every result. Reports never public. Right of reply. Legal review of the copy before launch. |
-| Fake reports push keyword weights | One reporter counted once per platform, rate limits, Laplace smoothing, `is_counted` in the dashboard, `weight_override` |
+| Fake reports push keyword weights | One reporter counted once per platform, rate limits, Laplace smoothing, `is_counted` in the admin app, `weight_override` |
 | A legitimate vacancy gets "caution" | Tier is advice, reasons are shown, and a common phrase used by legitimate vacancies sinks in weight as paid reports arrive. Right of reply. |
 | Too few reports at launch | The seed weights work without reports. Invite the members from the chat to report their own experiences. |
 | Personal data in pasted texts | Inputs not stored; reports private; contacts deleted after 90 days |
@@ -302,16 +310,16 @@ These are measured 90 days after launch:
 | --- | --- | --- |
 | 0 | This PRD v2, schema | Approved by the user |
 | 1 | Static HTML mockups in `docs/mock/` (Beranda, Memeriksa, Hasil in 3 tiers, Lapor + success) | Mockups approved (done) |
-| 2 | Backend: collections, seed, check route with the link fetcher, unit tests, report route, contact cleanup (done); weight job (next) | `make test` passes; the worked examples above reproduce |
-| 3 | `public_web`: the check flow and the report form (done) | Paste → result and report → weight change work locally |
+| 2 | Backend: collections, seed, check route with the link fetcher, unit tests, report route, contact cleanup, weight job (done) | `make test` passes; the worked examples above reproduce |
+| 3 | `public_web`: the check flow and the report form (done); `admin_panel`: reports, keywords, check counts | Paste → result and report → weight change work locally |
 | 4 | Deploy, legal review, launch in the WhatsApp groups | Public URL live |
-| 5 (later) | Admin app: review reports, set weights, manage platforms | Decided after 90-day metrics |
+| 5 (later) | Admin app: manage platforms, admin accounts | Decided after 90-day metrics |
 
 ## Open Questions
 
 1. Subdomain: `ekushia.idnremote.com` or a separate domain?
 2. Is a legal review available before launch, and from whom?
-3. Who in the team reads the reports in the dashboard, and how often?
+3. Who in the team holds an admin account, reads the reports, and how often?
 4. ~~Should the link fetcher be in the MVP?~~ Yes: the API Server fetches the first link (public addresses only, 5 s, 1 MB) and scans its visible text.
 
 ## Appendix: Method Behind the Numbers

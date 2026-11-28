@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Taskvora, admin Ekushia</title>
+<meta name="description" content="Isi lengkap satu laporan anggota dan status hitungnya.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#090b0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090b0a'/%3E%3Cpath d='M10 9h12M10 16h9M10 23h12M10 9v14' stroke='%23b6d8a8' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Langsung ke isi</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Ekushia <small>admin</small></a>
+      <nav class="nav" aria-label="Halaman admin">
+        <a href="index.html">Ringkasan</a>
+        <a href="laporan.html" aria-current="page">Laporan</a>
+        <a href="tanda-bahaya.html">Tanda bahaya</a>
+      </nav>
+      <form class="logout" method="post" action="login.html">
+        <button type="submit">Keluar</button>
+      </form>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <a class="back" href="laporan.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Semua laporan</a>
+      <div class="page-head enter">
+        <div>
+          <h1>Taskvora</h1>
+          <p class="meta">Masuk 27 Nov 2026, 21.14 WIB. Platform ini belum ada di daftar platform.</p>
+        </div>
+      </div>
+
+      <div class="detail">
+        <div>
+          <section class="story" aria-labelledby="cerita-title">
+            <h2 id="cerita-title">Cerita</h2>
+            <p>Saya dihubungi lewat LinkedIn untuk posisi data annotator paruh waktu. Setelah saya balas, recruiter minta pindah ke Telegram dan bilang interviewnya cukup lewat chat.</p>
+            <p>Dua hari kemudian saya dinyatakan lolos dan diminta membayar registration fee 25 dolar supaya akun kerja saya dibuka. Katanya slot tinggal sedikit dan harus diputuskan hari itu juga.</p>
+            <p>Saya sudah transfer, lalu diminta mengajak dua teman sebelum dapat tugas pertama. Sejak itu chat saya tidak dibalas dan akunnya hilang.</p>
+          </section>
+
+          <section class="section" aria-labelledby="diterima-title">
+            <h2 id="diterima-title">Yang diterima</h2>
+<pre class="received">Hi! Congratulations, you have been shortlisted for the Remote Data Annotator role at Taskvora.
+To activate your work account please pay a one-time registration fee of $25.
+Our HR team only replies on Telegram. Slots are limited, please decide today.</pre>
+          </section>
+
+          <section class="section" aria-labelledby="tautan-title">
+            <h2 id="tautan-title">Tautan</h2>
+            <p class="plain-link">taskvora-careers.example/apply</p>
+            <p class="help">Ditampilkan sebagai teks, tidak bisa diklik.</p>
+          </section>
+        </div>
+
+        <aside class="panel" aria-label="Rincian dan status">
+          <dl>
+            <div><dt>Hasil</dt><dd><span class="tag not-paid">Tidak dibayar</span></dd></div>
+            <div><dt>Tanda bahaya yang dicentang</dt><dd><ul><li>Bayar dulu</li><li>Hanya chat</li><li>Didesak</li></ul></dd></div>
+            <div><dt>Hal lain</dt><dd>Diminta mengajak dua teman sebelum dapat tugas</dd></div>
+            <div><dt>Kontak</dt><dd>anggota@contoh.example</dd></div>
+            <div><dt>Status</dt><dd id="count-state"><span class="tag">Dihitung</span></dd></div>
+          </dl>
+          <form class="decide" id="decide" method="post">
+            <p class="help" id="decide-help">Laporan ini ikut menentukan bobot tanda bahaya. Jangan hitung kalau isinya spam, duplikat, atau membahas orang pribadi.</p>
+            <button class="btn ghost" type="submit" id="decide-btn">Jangan dihitung</button>
+          </form>
+          <p class="status" id="decide-status" role="status" aria-live="polite"></p>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">Hanya untuk tim Ekushia. Isi laporan dan kontak tidak dibagikan ke luar tim.</div>
+  </footer>
+  <script>
+    // mock only: the real panel posts a form action and reloads
+    const form = document.getElementById('decide');
+    let counted = true;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      counted = !counted;
+      document.getElementById('count-state').innerHTML = counted
+        ? '<span class="tag">Dihitung</span>' : '<span class="tag off">Tidak dihitung</span>';
+      document.getElementById('decide-btn').textContent = counted ? 'Jangan dihitung' : 'Hitung lagi';
+      document.getElementById('decide-help').textContent = counted
+        ? 'Laporan ini ikut menentukan bobot tanda bahaya. Jangan hitung kalau isinya spam, duplikat, atau membahas orang pribadi.'
+        : 'Laporan ini tidak dipakai untuk bobot dan saran. Bisa dihitung lagi kapan saja.';
+      document.getElementById('decide-status').textContent = counted
+        ? 'Laporan dihitung lagi. Bobot tanda bahaya sudah dihitung ulang.'
+        : 'Laporan tidak dihitung. Bobot tanda bahaya sudah dihitung ulang.';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan anggota, admin Ekushia</title>
+<meta name="description" content="Semua laporan anggota, dengan filter hasil dan status hitung.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#090b0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090b0a'/%3E%3Cpath d='M10 9h12M10 16h9M10 23h12M10 9v14' stroke='%23b6d8a8' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Langsung ke isi</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Ekushia <small>admin</small></a>
+      <nav class="nav" aria-label="Halaman admin">
+        <a href="index.html">Ringkasan</a>
+        <a href="laporan.html" aria-current="page">Laporan</a>
+        <a href="tanda-bahaya.html">Tanda bahaya</a>
+      </nav>
+      <form class="logout" method="post" action="login.html">
+        <button type="submit">Keluar</button>
+      </form>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-head enter">
+        <div>
+          <h1>Laporan</h1>
+          <p class="lead">Laporan yang tidak dihitung tidak dipakai untuk bobot dan saran. Buka laporan untuk membaca ceritanya dan mengubah statusnya.</p>
+        </div>
+      </div>
+
+      <form class="filters" role="search" aria-label="Saring laporan">
+        <div class="field">
+          <label for="f-hasil">Hasil</label>
+          <select class="input" id="f-hasil" name="hasil"><option value="">Semua hasil</option><option value="not_paid">Tidak dibayar</option><option value="paid">Dibayar</option><option value="stopped">Berhenti</option><option value="in_process">Masih proses</option></select>
+        </div>
+        <div class="field">
+          <label for="f-status">Status</label>
+          <select class="input" id="f-status" name="status"><option value="">Semua status</option><option value="1">Dihitung</option><option value="0">Tidak dihitung</option></select>
+        </div>
+        <div class="field grow">
+          <label for="f-cari">Platform</label>
+          <input class="input" id="f-cari" name="cari" type="search" placeholder="Nama platform atau perusahaan">
+        </div>
+        <button class="btn ghost" type="submit">Saring laporan</button>
+      </form>
+
+      <table class="table">
+        <caption class="sr-only">Laporan anggota, terbaru dulu</caption>
+        <thead>
+          <tr><th scope="col">Platform</th><th scope="col">Masuk</th><th scope="col">Hasil</th><th scope="col">Tanda bahaya</th><th scope="col">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Taskvora</a></td>
+            <td data-label="Masuk" class="muted nowrap">27 Nov 2026, 21.14 WIB</td>
+            <td data-label="Hasil"><span class="tag not-paid">Tidak dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">4 tanda</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Outlier</a></td>
+            <td data-label="Masuk" class="muted nowrap">27 Nov 2026, 09.02 WIB</td>
+            <td data-label="Hasil"><span class="tag paid">Dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Kerjaku Kilat Global</a></td>
+            <td data-label="Masuk" class="muted nowrap">26 Nov 2026, 19.40 WIB</td>
+            <td data-label="Hasil"><span class="tag stopped">Berhenti</span></td>
+            <td data-label="Tanda bahaya" class="muted">3 tanda</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Mercor</a></td>
+            <td data-label="Masuk" class="muted nowrap">25 Nov 2026, 13.11 WIB</td>
+            <td data-label="Hasil"><span class="tag ">Masih proses</span></td>
+            <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked is-off">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Taskvora</a></td>
+            <td data-label="Masuk" class="muted nowrap">25 Nov 2026, 08.27 WIB</td>
+            <td data-label="Hasil"><span class="tag not-paid">Tidak dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">2 tanda</td>
+            <td data-label="Status"><span class="tag off">Tidak dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Mindrift</a></td>
+            <td data-label="Masuk" class="muted nowrap">24 Nov 2026, 22.05 WIB</td>
+            <td data-label="Hasil"><span class="tag paid">Dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Remotiqa</a></td>
+            <td data-label="Masuk" class="muted nowrap">23 Nov 2026, 16.48 WIB</td>
+            <td data-label="Hasil"><span class="tag stopped">Berhenti</span></td>
+            <td data-label="Tanda bahaya" class="muted">1 tanda</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Toptal</a></td>
+            <td data-label="Masuk" class="muted nowrap">22 Nov 2026, 10.30 WIB</td>
+            <td data-label="Hasil"><span class="tag paid">Dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Brightvale Tasks</a></td>
+            <td data-label="Masuk" class="muted nowrap">21 Nov 2026, 20.19 WIB</td>
+            <td data-label="Hasil"><span class="tag not-paid">Tidak dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">2 tanda</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">micro1</a></td>
+            <td data-label="Masuk" class="muted nowrap">20 Nov 2026, 07.55 WIB</td>
+            <td data-label="Hasil"><span class="tag ">Masih proses</span></td>
+            <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <nav class="pager" aria-label="Halaman laporan">
+        <span>Halaman 1 dari 22, 212 laporan</span>
+        <a class="btn ghost" href="laporan.html">Halaman berikutnya</a>
+      </nav>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">Hanya untuk tim Ekushia. Isi laporan dan kontak tidak dibagikan ke luar tim.</div>
+  </footer>
+</body>
+</html>

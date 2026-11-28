@@ -5,7 +5,11 @@
 // check_stats has neither.
 //
 // No collection is publicly readable. The public web only calls
-// POST /api/check and POST /api/reports on the API Server.
+// POST /api/check and POST /api/reports on the API Server. The admin panel
+// signs in as an `admins` record; API rules (isAdmin =
+// @request.auth.collectionName = "admins") let it read reports, check_stats
+// and platforms and create and update keywords, and record hooks limit which
+// fields it may change.
 
 Enum report_outcome {
 	paid        // "Dibayar"
@@ -33,7 +37,8 @@ Enum keyword_pattern {
 	vague_job       // tasks and company left vague
 }
 
-// Seed list of known platforms, edited in the PocketBase dashboard. Used to
+// Seed list of known platforms, edited in the PocketBase dashboard (admins
+// read only). Used to
 // recognize a platform in the checked input and in reports.
 Table platforms {
 	id TEXT [primary key]
@@ -45,9 +50,14 @@ Table platforms {
 	updated_at TEXT [not null]
 }
 
-// Red-flag phrases. The weight is recomputed by the weight job from counted
+// Red-flag phrases. Admins list, add (phrase, pattern, source) and edit
+// (weight_override, is_active); hits and weight belong to the weight job.
+// The weight is recomputed by the weight job (hourly, on demand, after an
+// admin edit) from counted
 // reports (PRD "Weight from frequency"):
 //   weight = 3 * (bad_hits + 1) / (bad_hits + other_hits + 2), 1 decimal
+// matched against received_text + story + other_flag. A phrase no counted
+// report contains keeps its weight (the seed's, or its last learned one).
 // weight_override, when set by the team, wins.
 Table keywords {
 	id TEXT [primary key]
@@ -65,7 +75,7 @@ Table keywords {
 }
 
 // Member reports. NEVER public: created only through POST /api/reports and
-// read by the team in the PocketBase dashboard.
+// read by the team in the admin panel, where only is_counted can change.
 Table reports {
 	id TEXT [primary key]
 	platform_name TEXT [not null]    // 2-80 chars, free text
@@ -93,7 +103,7 @@ Table reports {
 	}
 }
 
-// Daily counters of checks per tier. The checked input is never stored.
+// Daily counters of checks per tier, read by admins. The checked input is never stored.
 Table check_stats {
 	id TEXT [primary key]
 	day TEXT [not null]              // YYYY-MM-DD (UTC)
@@ -103,4 +113,17 @@ Table check_stats {
 	indexes {
 		(day, tier) [unique]
 	}
+}
+
+// Team accounts of the admin panel, a PocketBase auth collection (email,
+// password, verified and the other auth fields are PocketBase's). The first
+// admin comes from ADMIN_EMAIL / ADMIN_PASS; later ones are added by a
+// superuser in the dashboard. Each admin can read only its own record.
+Table admins {
+	id TEXT [primary key]
+	email TEXT [not null, unique]
+	password TEXT [not null]          // hashed by PocketBase
+	verified INTEGER [not null, default: 0]
+	created_at TEXT [not null]
+	updated_at TEXT [not null]
 }

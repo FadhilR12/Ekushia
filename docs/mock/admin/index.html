@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ringkasan admin Ekushia</title>
+<meta name="description" content="Jumlah cek per saran dalam 30 hari dan laporan terbaru dari anggota.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#090b0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090b0a'/%3E%3Cpath d='M10 9h12M10 16h9M10 23h12M10 9v14' stroke='%23b6d8a8' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Langsung ke isi</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Ekushia <small>admin</small></a>
+      <nav class="nav" aria-label="Halaman admin">
+        <a href="index.html" aria-current="page">Ringkasan</a>
+        <a href="laporan.html">Laporan</a>
+        <a href="tanda-bahaya.html">Tanda bahaya</a>
+      </nav>
+      <form class="logout" method="post" action="login.html">
+        <button type="submit">Keluar</button>
+      </form>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-head enter">
+        <div>
+          <h1>Ringkasan</h1>
+          <p class="lead">Cek dan laporan 30 hari terakhir, sampai 28 Nov 2026.</p>
+        </div>
+      </div>
+
+      <section aria-labelledby="cek-title">
+        <h2 id="cek-title" class="sr-only">Cek per saran</h2>
+        <p class="figure-line"><span class="fig">1.284</span> <span class="fig-text">cek dijalankan anggota dalam 30 hari terakhir</span></p>
+        <div class="tierbar">
+          <div class="tierbar__track" role="img" aria-label="Tunda dulu 18 persen, Periksa dulu 31 persen, Boleh lanjut 51 persen">
+            <span class="caution" style="flex: 231"></span><span class="mixed" style="flex: 398"></span><span class="positive" style="flex: 655"></span>
+          </div>
+          <ul class="tierbar__legend">
+            <li class="caution"><b>Tunda dulu</b><span>231 cek, 18%</span></li>
+            <li class="mixed"><b>Periksa dulu</b><span>398 cek, 31%</span></li>
+            <li class="positive"><b>Boleh lanjut</b><span>655 cek, 51%</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="split">
+        <section aria-labelledby="terbaru-title">
+          <h2 id="terbaru-title">Laporan terbaru</h2>
+      <table class="table">
+        <caption class="sr-only">Lima laporan terbaru</caption>
+        <thead>
+          <tr><th scope="col">Platform</th><th scope="col">Masuk</th><th scope="col">Hasil</th><th scope="col">Tanda bahaya</th><th scope="col">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Taskvora</a></td>
+            <td data-label="Masuk" class="muted nowrap">27 Nov 2026, 21.14 WIB</td>
+            <td data-label="Hasil"><span class="tag not-paid">Tidak dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">4 tanda</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Outlier</a></td>
+            <td data-label="Masuk" class="muted nowrap">27 Nov 2026, 09.02 WIB</td>
+            <td data-label="Hasil"><span class="tag paid">Dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Kerjaku Kilat Global</a></td>
+            <td data-label="Masuk" class="muted nowrap">26 Nov 2026, 19.40 WIB</td>
+            <td data-label="Hasil"><span class="tag stopped">Berhenti</span></td>
+            <td data-label="Tanda bahaya" class="muted">3 tanda</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Mercor</a></td>
+            <td data-label="Masuk" class="muted nowrap">25 Nov 2026, 13.11 WIB</td>
+            <td data-label="Hasil"><span class="tag ">Masih proses</span></td>
+            <td data-label="Tanda bahaya" class="muted">Tidak ada</td>
+            <td data-label="Status"><span class="tag">Dihitung</span></td>
+          </tr>
+          <tr class="linked is-off">
+            <td class="lead-cell"><a class="row-link" href="laporan-detail.html">Taskvora</a></td>
+            <td data-label="Masuk" class="muted nowrap">25 Nov 2026, 08.27 WIB</td>
+            <td data-label="Hasil"><span class="tag not-paid">Tidak dibayar</span></td>
+            <td data-label="Tanda bahaya" class="muted">2 tanda</td>
+            <td data-label="Status"><span class="tag off">Tidak dihitung</span></td>
+          </tr>
+        </tbody>
+      </table>
+          <p class="aside-note"><a class="link" href="laporan.html">Lihat semua laporan</a></p>
+        </section>
+        <section aria-labelledby="laporan-title">
+          <h2 id="laporan-title">Laporan</h2>
+          <dl class="facts">
+            <div><dt>Masuk</dt><dd>212</dd></div>
+            <div><dt>Dihitung</dt><dd>197</dd></div>
+            <div><dt>Tidak dihitung</dt><dd>15</dd></div>
+            <div><dt>Masuk 7 hari terakhir</dt><dd>9</dd></div>
+          </dl>
+          <p class="aside-note">Bobot tanda bahaya terakhir dihitung 28 Nov 2026, 10.00 WIB. <a class="link" href="tanda-bahaya.html">Buka tanda bahaya</a></p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container">Hanya untuk tim Ekushia. Isi laporan dan kontak tidak dibagikan ke luar tim.</div>
+  </footer>
+</body>
+</html>
