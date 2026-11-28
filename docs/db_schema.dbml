@@ -50,7 +50,8 @@ Table platforms {
 	updated_at TEXT [not null]
 }
 
-// Red-flag phrases. Admins list, add (phrase, pattern, source) and edit
+// Red-flag phrases. Admins list, add (phrase, pattern, source, a starting
+// weight of 1, 2 or 3 by severity) and edit
 // (weight_override, is_active); hits and weight belong to the weight job.
 // The weight is recomputed by the weight job (hourly, on demand, after an
 // admin edit) from counted

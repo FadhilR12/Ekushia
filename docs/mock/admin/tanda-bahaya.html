@@ -201,7 +201,7 @@
 
   <dialog id="add" aria-labelledby="add-title">
     <h2 id="add-title">Tambah kata</h2>
-    <p class="help">Bobotnya mulai dari 1,5 lalu dihitung dari laporan yang memuat kata ini.</p>
+    <p class="help">Bobot awalnya mengikuti tingkat bahaya yang kamu pilih, lalu diganti hitungan dari laporan begitu ada laporan yang memuat kata ini.</p>
     <form method="dialog">
       <div class="field">
         <label for="a-kata">Kata</label>
@@ -212,6 +212,14 @@
         <label for="a-pola">Pola</label>
         <select class="input" id="a-pola" name="pattern" required><option value="">Pilih pola</option><option value="pay_first">Bayar dulu</option><option value="sensitive_data">Data sensitif</option><option value="run_code">Jalankan kode</option><option value="chat_only">Hanya chat</option><option value="free_email">Email gratis</option><option value="sold_account">Akun dijual</option><option value="fake_login">Login luar domain</option><option value="fake_check">Cek untuk beli alat</option><option value="task_scam">Isi saldo dulu</option><option value="money_mule">Teruskan uang</option><option value="too_good">Bayaran tak wajar</option><option value="urgency">Didesak</option><option value="unsolicited">Dihubungi tanpa melamar</option><option value="too_fast">Tanpa proses</option><option value="vague_job">Tugas tak jelas</option></select>
       </div>
+      <fieldset class="field">
+        <legend class="label">Tingkat bahaya</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="weight" value="3" required><span><b>Kritis, bobot awal 3,0</b><small>Cukup sendirian untuk Tunda dulu, misalnya biaya pendaftaran</small></span></label>
+          <label class="choice"><input type="radio" name="weight" value="2"><span><b>Tinggi, bobot awal 2,0</b><small>Bersama tanda lain bisa jadi Tunda dulu, misalnya telegram</small></span></label>
+          <label class="choice"><input type="radio" name="weight" value="1"><span><b>Sedang, bobot awal 1,0</b><small>Belum tentu tanda bahaya, misalnya tugas ringan</small></span></label>
+        </div>
+      </fieldset>
       <div class="field">
         <label for="a-sumber">Sumber <span class="help">(boleh kosong)</span></label>
         <input class="input" id="a-sumber" name="source" maxlength="200" placeholder="contoh: laporan 27 Nov 2026">

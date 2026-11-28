@@ -200,7 +200,7 @@ weight(k) = 3 × (bad_hits + 1) / (bad_hits + other_hits + 2)      rounded to 1 
 ```
 
 How this behaves:
-- **A phrase with no reports is worth 1.5 by the formula.** A phrase no counted report contains keeps its weight: the starting weight from severity (see Seed list), or its last learned weight when its reports were uncounted. A phrase the team adds starts at 1.5. The Laplace smoothing keeps a weight from swinging on one report.
+- **A phrase with no reports is worth 1.5 by the formula.** A phrase no counted report contains keeps its weight: the starting weight from severity (see Seed list), or its last learned weight when its reports were uncounted. A phrase the team adds starts at the weight of the severity they pick (critical 3.0, high 2.0, medium 1.0), like the seed. The Laplace smoothing keeps a weight from swinging on one report.
 - **A phrase seen in 13 bad and 2 other reports gets 2.5.** A phrase common in paid reports sinks towards 0.
 - **Manual override:** the team can set `weight_override` in the admin app, and it wins over the computed weight. Zero means unset; to silence a phrase the team turns `is_active` off. The hits and the computed weight belong to the job; the admin app can't change them.
 
@@ -244,7 +244,7 @@ Only the API Server touches PocketBase. `public_web` calls it from its server si
 | `POST /api/reports` | Validates and stores a report. The response carries no private data. |
 | `POST /api/admin/weights/recompute` | Admins only. Recomputes the weights now; returns `{keywords, learned, at}`. |
 
-`admin_panel` signs in as a record of the `admins` auth collection and uses the PocketBase record API from its server side. API rules let admins read `reports`, `check_stats` and `platforms`, and create and update `keywords`; record hooks limit which fields they may change (`is_counted` on reports; `weight_override` and `is_active` on keywords; `phrase`, `pattern` and `source` on a new keyword). The first admin comes from `ADMIN_EMAIL` / `ADMIN_PASS`; later admins are added by a superuser in the dashboard.
+`admin_panel` signs in as a record of the `admins` auth collection and uses the PocketBase record API from its server side. API rules let admins read `reports`, `check_stats` and `platforms`, and create and update `keywords`; record hooks limit which fields they may change (`is_counted` on reports; `weight_override` and `is_active` on keywords; `phrase`, `pattern`, `source` and a starting weight of 1, 2 or 3 on a new keyword). The first admin comes from `ADMIN_EMAIL` / `ADMIN_PASS`; later admins are added by a superuser in the dashboard.
 
 **Rate limits:** 30 checks and 5 reports per IP per hour, with a friendly Indonesian error; 10 recomputes per minute.
 

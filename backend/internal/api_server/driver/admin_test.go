@@ -188,4 +188,25 @@ func TestAdminKeywordEdits(t *testing.T) {
 		assert.Equal(t, 1, r.GetInt(core.FieldBadHits))
 		assert.Equal(t, 2.0, r.GetFloat(core.FieldWeight))
 	})
+	run(t, tests.ApiScenario{
+		Name:            "a new phrase no report contains keeps its starting weight",
+		Method:          http.MethodPost,
+		URL:             "/api/collections/keywords/records",
+		Body:            strings.NewReader(`{"phrase":"biaya pelatihan","pattern":"pay_first","weight":3}`),
+		ExpectedStatus:  http.StatusOK,
+		ExpectedContent: []string{`"phrase":"biaya pelatihan"`},
+	}, true, func(t testing.TB, app *tests.TestApp, f fixture) {
+		r, err := app.FindFirstRecordByData(collectionKeywords, core.FieldPhrase, "biaya pelatihan")
+		require.NoError(t, err)
+		assert.Equal(t, 0, r.GetInt(core.FieldBadHits))
+		assert.Equal(t, 3.0, r.GetFloat(core.FieldWeight))
+	})
+	run(t, tests.ApiScenario{
+		Name:            "a new phrase needs a starting weight of 1, 2 or 3",
+		Method:          http.MethodPost,
+		URL:             "/api/collections/keywords/records",
+		Body:            strings.NewReader(`{"phrase":"biaya pelatihan","pattern":"pay_first","weight":2.7}`),
+		ExpectedStatus:  http.StatusBadRequest,
+		ExpectedContent: []string{"starting weight"},
+	}, true, nil)
 }

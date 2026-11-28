@@ -17,9 +17,10 @@ const (
 	collectionKeywords = "keywords"
 )
 
-// startingWeight is the weight of a phrase the team adds, until reports
-// contain it (the formula's value with no reports).
-const startingWeight = 1.5
+// startingWeights are the weights a phrase the team adds may start at, by
+// severity as in the seed (PRD, Seed list): medium 1, high 2, critical 3.
+// Reports that contain the phrase replace it.
+var startingWeights = []float64{1, 2, 3}
 
 // bindAdminHooks limits what an admin may change through the record API. The
 // API rules only say who may write; these hooks say which fields. A
@@ -59,14 +60,17 @@ func (a *API) handleKeywordUpdate(e *pbcore.RecordRequestEvent) error {
 	return e.Next()
 }
 
-// handleKeywordCreate stores a new phrase lowercase, starts it with no hits,
-// then learns its weight from the reports already counted.
+// handleKeywordCreate stores a new phrase lowercase, starts it with no hits
+// at the starting weight of the severity the team picked, then learns its
+// weight from the reports already counted.
 func (a *API) handleKeywordCreate(e *pbcore.RecordRequestEvent) error {
 	e.Record.Set(core.FieldPhrase, strings.ToLower(strings.TrimSpace(e.Record.GetString(core.FieldPhrase))))
 	if !e.HasSuperuserAuth() {
 		e.Record.Set(core.FieldBadHits, 0)
 		e.Record.Set(core.FieldOtherHits, 0)
-		e.Record.Set(core.FieldWeight, startingWeight)
+		if !slices.Contains(startingWeights, e.Record.GetFloat(core.FieldWeight)) {
+			return router.NewBadRequestError("Pick the starting weight of the phrase: 1, 2 or 3.", nil)
+		}
 		e.Record.Set(core.FieldWeightsUpdated, "")
 	}
 	if err := e.Next(); err != nil {
