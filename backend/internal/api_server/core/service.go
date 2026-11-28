@@ -2,6 +2,8 @@ package core
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"log/slog"
 	"time"
@@ -12,15 +14,25 @@ import (
 // maxPageText caps the fetched page text that is scanned.
 const maxPageText = 200_000
 
+// ContactRetention is how long a report keeps its contact (PRD, Security).
+const ContactRetention = 90 * 24 * time.Hour
+
 type Service interface {
 	// Check recommends how careful the reader should be with what they
 	// pasted. The input is never stored or logged.
 	Check(ctx context.Context, req CheckRequest) (*CheckResult, error)
+	// Report stores a member's report. It is never shown to the public.
+	Report(ctx context.Context, req ReportRequest) error
+	// ClearOldContacts blanks the contacts of the reports older than
+	// ContactRetention.
+	ClearOldContacts(ctx context.Context) error
 }
 
 type ServiceConfig struct {
 	Storage     Storage     `validate:"required"`
 	PageFetcher PageFetcher `validate:"required"`
+	// ReporterSalt salts the hash of the reporter's IP and user agent.
+	ReporterSalt string `validate:"required"`
 	// Now returns the current time, time.Now when nil.
 	Now func() time.Time
 	// Logger logs the failures that don't fail the check, slog.Default when
@@ -101,4 +113,45 @@ func (s *service) Check(ctx context.Context, req CheckRequest) (*CheckResult, er
 		s.Logger.Error("failed to count the check", "err", err, "day", day, "tier", tier)
 	}
 	return &result, nil
+}
+
+func (s *service) Report(ctx context.Context, req ReportRequest) error {
+	report, err := req.validate()
+	if err != nil {
+		return err
+	}
+
+	platforms, err := s.Storage.ListPlatforms(ctx)
+	if err != nil {
+		return fmt.Errorf("failed to list the platforms: %w", err)
+	}
+	text := normalize(report.PlatformName + " " + report.Link)
+	if p := recognizePlatform(text, extract(text), platforms); p != nil {
+		report.PlatformID = p.ID
+	}
+	report.ReporterHash = s.reporterHash(req.ReporterIP, req.UserAgent)
+	report.IsCounted = true
+
+	// the error never carries the report fields, only the storage failure
+	err = s.Storage.CreateReport(ctx, report)
+	if err != nil {
+		return fmt.Errorf("failed to store the report: %w", err)
+	}
+	return nil
+}
+
+// reporterHash hashes the IP and user agent with the salt, so the raw IP is
+// never stored.
+func (s *service) reporterHash(ip, userAgent string) string {
+	sum := sha256.Sum256([]byte(s.ReporterSalt + "\n" + ip + "\n" + userAgent))
+	return hex.EncodeToString(sum[:])
+}
+
+func (s *service) ClearOldContacts(ctx context.Context) error {
+	n, err := s.Storage.ClearContactsBefore(ctx, s.Now().UTC().Add(-ContactRetention))
+	if err != nil {
+		return fmt.Errorf("failed to clear the old contacts: %w", err)
+	}
+	s.Logger.Info("cleared the old report contacts", "count", n)
+	return nil
 }

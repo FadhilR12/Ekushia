@@ -10,6 +10,8 @@ const (
 	ErrCodeBadRequest = "ERR_BAD_REQUEST"
 	ErrCodeRequired   = "ERR_REQUIRED"
 	ErrCodeTooLong    = "ERR_TOO_LONG"
+	ErrCodeTooShort   = "ERR_TOO_SHORT"
+	ErrCodeInvalid    = "ERR_INVALID"
 )
 
 type Error struct {

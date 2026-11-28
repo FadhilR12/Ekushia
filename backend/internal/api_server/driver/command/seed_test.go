@@ -61,6 +61,10 @@ func (s seedStorage) GetReportStats(context.Context, string, time.Time) (core.Re
 	return core.ReportStats{}, nil
 }
 func (s seedStorage) IncrementCheckStat(context.Context, string, core.Tier) error { return nil }
+func (s seedStorage) CreateReport(context.Context, core.Report) error             { return nil }
+func (s seedStorage) ClearContactsBefore(context.Context, time.Time) (int, error) {
+	return 0, nil
+}
 
 type noFetch struct{}
 
@@ -73,7 +77,7 @@ func newSeedService(t *testing.T) core.Service {
 			keywords = append(keywords, core.Keyword{Phrase: p, Pattern: core.Pattern(g.Pattern), Weight: g.Weight, IsActive: true})
 		}
 	}
-	svc, err := core.NewService(core.ServiceConfig{Storage: seedStorage{keywords}, PageFetcher: noFetch{}})
+	svc, err := core.NewService(core.ServiceConfig{Storage: seedStorage{keywords}, PageFetcher: noFetch{}, ReporterSalt: "test"})
 	require.NoError(t, err)
 	return svc
 }

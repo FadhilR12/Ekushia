@@ -2,6 +2,7 @@ package pocketbase_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -67,14 +68,14 @@ func TestGetReportStatsCountsOneReportPerReporter(t *testing.T) {
 	report := func(reporter, outcome string, counted bool) {
 		save(t, app, "reports", map[string]any{
 			"platform_name": "Outlier", "platform": p.Id, "outcome": outcome,
-			"story": "Cerita yang cukup panjang untuk lolos validasi tiga puluh karakter.",
+			"story":   "Cerita yang cukup panjang untuk lolos validasi tiga puluh karakter.",
 			"consent": true, "reporter_hash": reporter, "is_counted": counted,
 		})
 	}
 	report("a", "paid", true)
 	report("b", "not_paid", true)
 	report("c", "in_process", false) // not counted
-	report("a", "stopped", true)      // a's latest report wins
+	report("a", "stopped", true)     // a's latest report wins
 
 	since := time.Now().Add(-core.ReportWindow)
 	got, err := s.GetReportStats(context.Background(), p.Id, since)
@@ -84,7 +85,7 @@ func TestGetReportStatsCountsOneReportPerReporter(t *testing.T) {
 	// a report older than the window is left out
 	old := save(t, app, "reports", map[string]any{
 		"platform_name": "Outlier", "platform": p.Id, "outcome": "paid",
-		"story": "Cerita lama yang cukup panjang untuk lolos validasi tiga puluh karakter.",
+		"story":   "Cerita lama yang cukup panjang untuk lolos validasi tiga puluh karakter.",
 		"consent": true, "reporter_hash": "d", "is_counted": true,
 	})
 	_, err = app.DB().NewQuery("UPDATE reports SET created = {:c} WHERE id = {:id}").
@@ -108,4 +109,58 @@ func TestIncrementCheckStat(t *testing.T) {
 	r, err = app.FindFirstRecordByFilter("check_stats", "day = '2026-11-24' && tier = 'mixed'")
 	require.NoError(t, err)
 	assert.Equal(t, 1, r.GetInt("count"))
+}
+
+func TestCreateReport(t *testing.T) {
+	s, app := newStorage(t)
+	p := save(t, app, "platforms", map[string]any{core.FieldName: "Outlier"})
+
+	err := s.CreateReport(context.Background(), core.Report{
+		PlatformName: "Outlier",
+		PlatformID:   p.Id,
+		Outcome:      core.OutcomeNotPaid,
+		Patterns:     []core.Pattern{core.PatternPayFirst, core.PatternChatOnly},
+		OtherFlag:    "diminta mengajak teman",
+		Story:        "Saya diminta membayar biaya pelatihan sebelum mulai bekerja.",
+		Contact:      "a@example.com",
+		ReporterHash: "abc",
+		IsCounted:    true,
+	})
+	require.NoError(t, err)
+
+	records, err := app.FindAllRecords("reports")
+	require.NoError(t, err)
+	require.Len(t, records, 1)
+	r := records[0]
+	assert.Equal(t, p.Id, r.GetString(core.FieldPlatform))
+	assert.Equal(t, []string{"pay_first", "chat_only"}, r.GetStringSlice(core.FieldPatterns))
+	assert.Equal(t, "diminta mengajak teman", r.GetString(core.FieldOtherFlag))
+	assert.True(t, r.GetBool(core.FieldConsent))
+	assert.True(t, r.GetBool(core.FieldIsCounted))
+}
+
+func TestClearContactsBefore(t *testing.T) {
+	s, app := newStorage(t)
+	report := func(contact string) *pbcore.Record {
+		return save(t, app, "reports", map[string]any{
+			core.FieldPlatformName: "Outlier", core.FieldOutcome: "paid", core.FieldConsent: true,
+			core.FieldStory: strings.Repeat("a", 30), core.FieldContact: contact, core.FieldReporterHash: "h",
+		})
+	}
+	old, recent, empty := report("old@example.com"), report("new@example.com"), report("")
+	_, err := app.DB().NewQuery("UPDATE reports SET created = {:c} WHERE id IN ({:a}, {:b})").
+		Bind(dbx.Params{"c": "2026-01-01 00:00:00.000Z", "a": old.Id, "b": empty.Id}).Execute()
+	require.NoError(t, err)
+
+	n, err := s.ClearContactsBefore(context.Background(), time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC))
+	require.NoError(t, err)
+	assert.Equal(t, 1, n)
+
+	get := func(id string) string {
+		r, err := app.FindRecordById("reports", id)
+		require.NoError(t, err)
+		return r.GetString(core.FieldContact)
+	}
+	assert.Empty(t, get(old.Id))
+	assert.Equal(t, "new@example.com", get(recent.Id))
 }

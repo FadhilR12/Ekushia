@@ -264,7 +264,7 @@
     transition: border-color .15s, color .15s, transform .15s, background .15s;
   }
   .choice:hover { border-color: var(--line-strong); color: var(--text); transform: translateY(-1px); }
-  .choice input, .check input {
+  .choice input, .check input, .dd-row input {
     flex: none;
     appearance: none;
     width: 18px; height: 18px;
@@ -277,10 +277,10 @@
     transition: border-color .15s, background .15s;
   }
   .choice input[type="radio"] { border-radius: 50%; }
-  .choice input[type="checkbox"], .check input { border-radius: 5px; }
-  .choice input:checked, .check input:checked { border-color: var(--accent-strong); background: var(--accent-strong); }
+  .choice input[type="checkbox"], .check input, .dd-row input { border-radius: 5px; }
+  .choice input:checked, .check input:checked, .dd-row input:checked { border-color: var(--accent-strong); background: var(--accent-strong); }
   .choice input[type="radio"]:checked { background: transparent; box-shadow: inset 0 0 0 4px var(--bg), inset 0 0 0 9px var(--accent-strong); }
-  .choice input[type="checkbox"]:checked::after, .check input:checked::after {
+  .choice input[type="checkbox"]:checked::after, .check input:checked::after, .dd-row input:checked::after {
     content: "";
     width: 9px; height: 5px;
     border-left: 2px solid #0b120c;
@@ -288,8 +288,52 @@
     transform: translateY(-1px) rotate(-45deg);
   }
   .choice:has(input:checked) { border-color: rgba(182,216,168,0.5); color: var(--text); background: var(--panel-2); }
-  .choice input:focus-visible, .check input:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
+  .choice input:focus-visible, .check input:focus-visible, .dd-row input:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 3px; }
 
+  /* Dropdown pilihan tanda bahaya (15 pola) */
+  .dd-wrap { display: grid; gap: 0.6rem; }
+  .dd { position: relative; }
+  .dd summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    min-height: 48px; padding: 0.7rem 0.95rem;
+    background: var(--panel); border: 1px solid var(--line-strong); border-radius: 0.75rem;
+    font-size: 16px; color: var(--faint); cursor: pointer; list-style: none; user-select: none;
+    transition: border-color .15s, background .15s;
+  }
+  .dd summary::-webkit-details-marker { display: none; }
+  .dd summary:hover { border-color: rgba(244,240,232,0.34); }
+  .dd[open] summary { border-color: var(--accent-strong); background: var(--panel-2); }
+  .dd summary.has { color: var(--text); }
+  .dd summary svg { width: 16px; height: 16px; flex: none; color: var(--muted); transition: transform .15s; }
+  .dd[open] summary svg { transform: rotate(180deg); }
+  .dd-panel {
+    margin-top: 0.5rem; padding: 0.35rem;
+    max-height: min(380px, 60vh); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--panel); border: 1px solid var(--line-strong); border-radius: 0.75rem;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
+  }
+  @media (scripting: enabled) { .dd-panel { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; } }
+  .dd-row {
+    display: flex; align-items: center; gap: 0.75rem; min-height: 44px; padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem; font-size: 0.86rem; line-height: 1.4; color: var(--muted); cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .dd-row:hover { background: var(--panel-2); color: var(--text); }
+  .dd-row:has(input:checked) { color: var(--text); }
+  .dd-sep { margin: 0.35rem 0.75rem; border-top: 1px solid var(--line); }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .chips:empty { display: none; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.35rem; max-width: 100%;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 1px solid rgba(182,216,168,0.4); border-radius: 999px;
+    background: var(--panel-2); font-size: 0.78rem; color: var(--text);
+  }
+  .chip button {
+    flex: none; display: grid; place-items: center; width: 28px; height: 28px;
+    border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
+  }
+  .chip button:hover { background: var(--line); color: var(--text); }
+  .chip svg { width: 14px; height: 14px; }
   /* "Hal lain" */
   .other-field { display: none; }
   .other-field.show { display: grid; animation: err-in .2s ease both; }
@@ -498,15 +542,31 @@
 
           <div class="field">
             <span class="label" id="flags-label">Apa saja yang kamu alami? <span class="opt">(pilih yang sesuai)</span></span>
-            <div class="choices" role="group" aria-labelledby="flags-label">
-              <label class="choice"><input type="checkbox" name="flags" value="pay_first">Diminta bayar sebelum mulai kerja</label>
-              <label class="choice"><input type="checkbox" name="flags" value="sensitive_data">Diminta KTP, data kartu, atau kode OTP sebelum ada kontrak</label>
-              <label class="choice"><input type="checkbox" name="flags" value="run_code">Diminta menjalankan kode atau aplikasi asing di komputer sendiri</label>
-              <label class="choice"><input type="checkbox" name="flags" value="chat_only">Hanya mau dihubungi lewat Telegram atau WhatsApp</label>
-              <label class="choice"><input type="checkbox" name="flags" value="free_email">Recruiter memakai email gratis seperti Gmail</label>
-              <label class="choice"><input type="checkbox" name="flags" value="account_sale">Ditawari membeli akun yang sudah jadi</label>
-              <label class="choice"><input type="checkbox" name="flags" value="fake_login">Diarahkan ke halaman login yang mencurigakan</label>
-              <label class="choice"><input type="checkbox" name="flags" value="other" id="flag-other" aria-controls="other-field">Hal lain yang tidak ada di daftar</label>
+            <!-- Semua 15 pola dalam satu dropdown; tanpa JS <details> tetap bisa dibuka. -->
+            <div class="dd-wrap" role="group" aria-labelledby="flags-label">
+              <details class="dd" id="flags">
+                <summary><span class="dd-text">Pilih yang kamu alami</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <div class="dd-panel">
+                <label class="dd-row"><input type="checkbox" name="flags" value="pay_first">Diminta bayar sebelum mulai kerja</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="sensitive_data">Diminta KTP, data kartu, atau kode OTP sebelum ada kontrak</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="run_code">Diminta menjalankan kode atau aplikasi asing di komputer sendiri</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="chat_only">Hanya mau dihubungi lewat Telegram atau WhatsApp</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="free_email">Recruiter memakai email gratis seperti Gmail</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="sold_account">Ditawari membeli akun yang sudah jadi</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="fake_login">Diarahkan ke halaman login yang mencurigakan</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="fake_check">Dikirimi cek atau transfer untuk membeli alat dari vendor mereka</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="task_scam">Diminta isi saldo dulu supaya bayaran bisa ditarik</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="money_mule">Diminta menerima lalu meneruskan uang atau paket</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="too_good">Bayarannya jauh di atas wajar untuk pekerjaannya</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="urgency">Didesak memutuskan saat itu juga</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="unsolicited">Dihubungi padahal tidak pernah melamar</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="too_fast">Langsung diterima tanpa wawancara atau tes</label>
+                <label class="dd-row"><input type="checkbox" name="flags" value="vague_job">Tugas dan perusahaannya tidak dijelaskan</label>
+                <div class="dd-sep"></div>
+                <label class="dd-row"><input type="checkbox" name="flags" value="other" id="flag-other" aria-controls="other-field">Hal lain yang tidak ada di daftar</label>
+                </div>
+              </details>
+              <ul class="chips" id="chips" aria-label="Yang kamu pilih"></ul>
             </div>
           </div>
 
@@ -604,10 +664,35 @@
   }
   const targetOf = (id) => (id === "outcome" ? $("outcome") : id === "consent" ? $("consent") : $(id));
 
+  // Dropdown tanda bahaya: jumlah di tombol, chip yang bisa dihapus, Esc dan klik di luar menutup
+  const dd = $("flags");
+  const ddText = dd.querySelector(".dd-text");
+  const flags = [...dd.querySelectorAll("input[name=flags]")];
+  const x = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  function renderFlags() {
+    const on = flags.filter((f) => f.checked);
+    ddText.textContent = on.length ? `${on.length} dipilih` : "Pilih yang kamu alami";
+    dd.querySelector("summary").classList.toggle("has", on.length > 0);
+    $("chips").innerHTML = "";
+    on.forEach((f) => {
+      const label = f.parentElement.textContent.trim();
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="chip"><span></span><button type="button">${x}</button></span>`;
+      li.querySelector("span span").textContent = label;
+      const b = li.querySelector("button");
+      b.setAttribute("aria-label", `Hapus pilihan: ${label}`);
+      b.addEventListener("click", () => { f.checked = false; f.dispatchEvent(new Event("change", { bubbles: true })); });
+      $("chips").append(li);
+    });
+  }
+  flags.forEach((f) => f.addEventListener("change", renderFlags));
+  document.addEventListener("pointerdown", (e) => { if (dd.open && !dd.contains(e.target)) dd.open = false; });
+  document.addEventListener("focusin", (e) => { if (dd.open && !dd.contains(e.target)) dd.open = false; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && dd.open) { dd.open = false; dd.querySelector("summary").focus(); } });
   // "Hal lain": tampilkan isian saat dicentang
   $("flag-other").addEventListener("change", (e) => {
     $("other-field").classList.toggle("show", e.target.checked);
-    if (e.target.checked) $("other").focus();
+    if (e.target.checked) { dd.open = false; $("other").focus(); }
     else setError("other", "");
   });
 
@@ -703,6 +788,7 @@
     form.reset();
     form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
     $("other-field").classList.remove("show");
+    renderFlags();
     tried = false;
     form.querySelectorAll(".field__error").forEach((el) => (el.textContent = ""));
     ["received", "story"].forEach((id) => $(id).dispatchEvent(new Event("input")));

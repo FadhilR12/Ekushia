@@ -24,6 +24,7 @@ const (
 	FieldStory          = "story"
 	FieldContact        = "contact"
 	FieldConsent        = "consent"
+	FieldOtherFlag      = "other_flag"
 	FieldReporterHash   = "reporter_hash"
 	FieldIsCounted      = "is_counted"
 	FieldDay            = "day"
@@ -153,4 +154,24 @@ type CheckResult struct {
 	Basis  string
 	// ShowAltJobs shows the link to the vacancies on idnremote.com.
 	ShowAltJobs bool
+}
+
+// Report is a member's experience with a vacancy. It is never shown to the
+// public; the team reads it in the dashboard.
+type Report struct {
+	PlatformName string
+	// PlatformID is the recognized platform, empty when none.
+	PlatformID   string
+	Link         string
+	ReceivedText string
+	Outcome      Outcome
+	Patterns     []Pattern
+	// OtherFlag is what the member met that is not in the pattern list.
+	OtherFlag string
+	Story     string
+	Contact   string
+	// ReporterHash is a salted hash of the IP and user agent, to count one
+	// reporter once. The raw IP is never stored.
+	ReporterHash string
+	IsCounted    bool
 }

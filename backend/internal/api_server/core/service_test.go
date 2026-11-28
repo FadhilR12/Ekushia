@@ -37,9 +37,10 @@ func newService(t *testing.T) (core.Service, deps) {
 	d.storage.On("ListActiveKeywords", mock.Anything).Return(seedKeywords, nil).Maybe()
 	d.storage.On("ListPlatforms", mock.Anything).Return(seedPlatforms, nil).Maybe()
 	svc, err := core.NewService(core.ServiceConfig{
-		Storage:     d.storage,
-		PageFetcher: d.fetcher,
-		Now:         func() time.Time { return now },
+		Storage:      d.storage,
+		PageFetcher:  d.fetcher,
+		ReporterSalt: "test-salt",
+		Now:          func() time.Time { return now },
 	})
 	require.NoError(t, err)
 	return svc, d
@@ -186,6 +187,16 @@ func (m *mockStorage) GetReportStats(ctx context.Context, platformID string, sin
 func (m *mockStorage) IncrementCheckStat(ctx context.Context, day string, tier core.Tier) error {
 	args := m.Called(ctx, day, tier)
 	return args.Error(0)
+}
+
+func (m *mockStorage) CreateReport(ctx context.Context, report core.Report) error {
+	args := m.Called(ctx, report)
+	return args.Error(0)
+}
+
+func (m *mockStorage) ClearContactsBefore(ctx context.Context, cutoff time.Time) (int, error) {
+	args := m.Called(ctx, cutoff)
+	return args.Int(0), args.Error(1)
 }
 
 type mockFetcher struct {

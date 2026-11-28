@@ -53,3 +53,42 @@ func (a *API) serveCheck(e *pbcore.RequestEvent) error {
 	}
 	return e.JSON(http.StatusOK, newCheckRespBody(*result))
 }
+
+type reportReqBody struct {
+	PlatformName string   `json:"platform_name"`
+	Link         string   `json:"link"`
+	ReceivedText string   `json:"received_text"`
+	Outcome      string   `json:"outcome"`
+	Patterns     []string `json:"patterns"`
+	OtherFlag    string   `json:"other_flag"`
+	Story        string   `json:"story"`
+	Contact      string   `json:"contact"`
+	Consent      bool     `json:"consent"`
+}
+
+// serveReport handles POST /api/reports. The response carries no private
+// data, and the report is never logged.
+func (a *API) serveReport(e *pbcore.RequestEvent) error {
+	var rb reportReqBody
+	err := e.BindBody(&rb)
+	if err != nil {
+		return e.BadRequestError("Invalid request body.", nil)
+	}
+	err = a.Service.Report(e.Request.Context(), core.ReportRequest{
+		PlatformName: rb.PlatformName,
+		Link:         rb.Link,
+		ReceivedText: rb.ReceivedText,
+		Outcome:      rb.Outcome,
+		Patterns:     rb.Patterns,
+		OtherFlag:    rb.OtherFlag,
+		Story:        rb.Story,
+		Contact:      rb.Contact,
+		Consent:      rb.Consent,
+		ReporterIP:   e.RealIP(),
+		UserAgent:    e.Request.UserAgent(),
+	})
+	if err != nil {
+		return toApiError(err)
+	}
+	return e.JSON(http.StatusCreated, map[string]any{})
+}

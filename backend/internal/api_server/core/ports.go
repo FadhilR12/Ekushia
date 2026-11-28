@@ -18,6 +18,11 @@ type Storage interface {
 	// IncrementCheckStat adds one check to the counter of the day (YYYY-MM-DD,
 	// UTC) and tier.
 	IncrementCheckStat(ctx context.Context, day string, tier Tier) error
+	// CreateReport stores a member's report.
+	CreateReport(ctx context.Context, report Report) error
+	// ClearContactsBefore blanks the contact of the reports created before
+	// cutoff and returns how many were cleared.
+	ClearContactsBefore(ctx context.Context, cutoff time.Time) (int, error)
 }
 
 // PageFetcher reads the visible text of a vacancy page.

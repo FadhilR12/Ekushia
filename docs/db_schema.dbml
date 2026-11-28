@@ -74,6 +74,7 @@ Table reports {
 	received_text TEXT               // vacancy text or recruiter message, max 3000 chars
 	outcome report_outcome [not null]
 	patterns TEXT [not null, default: '[]'] // JSON array of keyword_pattern
+	other_flag TEXT                  // "Hal lain": what is not in the pattern list, max 200 chars
 	story TEXT [not null]            // 30-2000 chars
 	contact TEXT                     // WhatsApp or email; deleted 90 days after created_at
 	consent INTEGER [not null]       // must be true

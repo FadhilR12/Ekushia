@@ -90,7 +90,7 @@ All screens are in Bahasa Indonesia and work from 360px wide.
    - the basis line, ending "Ini saran untuk kamu, bukan penilaian terhadap perusahaan.";
    - text links "Cek lowongan lain" and "Ceritakan pengalamanmu" (no arrows).
    - An empty box shows "Tempel dulu link atau teks lowongannya." above the box, which turns red.
-4. **Lapor (`/lapor`).** The report form (see [Reports](#reports)). On success: "Terima kasih. Laporanmu membantu anggota lain lebih waspada."
+4. **Lapor (`/lapor`).** The report form (see [Reports](#reports)). On success: "Terima kasih, ceritamu sudah kami terima" with "Ceritamu membantu anggota lain lebih waspada. Kami tidak menampilkannya ke publik.", then "Cek lowongan lain" and "Ceritakan pengalaman lain".
 
 The footer on every screen links to a short dialog, "Tentang & hak jawab". It explains what Ekushia is and is not, and gives the right of reply: a company may email the team to correct or dispute, and the team answers within 7 days.
 
@@ -212,11 +212,12 @@ No sign-in. Route `/lapor`.
 | Platform or company name | Yes | 2–80 chars |
 | Link or domain | No | Max 300 chars |
 | What you received | No | The vacancy text or recruiter message, max 3,000 chars. This is the main source for phrase weights. |
-| Outcome | Yes | `paid`, `not_paid`, `in_process`, `stopped` ("Dibayar", "Tidak dibayar", "Masih proses", "Saya berhenti") |
-| Red-flag patterns met | No | Multi-select of the patterns above |
+| Outcome | Yes | `paid`, `not_paid`, `in_process`, `stopped` ("Saya menerima bayaran", "Saya tidak menerima bayaran", "Prosesnya masih berjalan", "Saya berhenti di tengah jalan") |
+| Red-flag patterns met | No | All 15 patterns above, in a multi-select dropdown ("Pilih yang kamu alami"); the picks show as removable chips under it. Without JavaScript it still opens as a list of checkboxes. |
+| Something else | No | The last option, "Hal lain yang tidak ada di daftar". Ticking it shows a text field (`other_flag`, max 200 chars), required while ticked. The team reads it to find new patterns. |
 | Story | Yes | 30–2,000 chars, plain text |
 | Contact | No | WhatsApp or email, private, for the team only |
-| Consent | Yes | "Ini pengalaman saya sendiri dan faktual. Saya paham laporan ini tidak ditampilkan ke publik dan dipakai untuk menyusun rekomendasi." |
+| Consent | Yes | "Ini pengalaman saya sendiri dan sesuai kejadian. Saya paham cerita ini tidak ditampilkan ke publik dan dipakai untuk menyusun saran." |
 
 Reports are **never public**. The team reads them in the PocketBase dashboard and can set `is_counted = false` for spam, duplicates or reports about a private person. A later admin app replaces this.
 
@@ -246,7 +247,7 @@ Only the API Server touches PocketBase. `public_web` calls it from its server si
 
 - **Checked inputs are never stored or logged.** Only the daily tier counters are kept.
 - **`reporter_hash`** is a salted hash of IP and user agent, used only to count one reporter once. The raw IP is not stored.
-- **Contacts** are deleted 90 days after the report is created.
+- **Contacts** are deleted 90 days after the report is created, by a daily job (03:00 UTC).
 - **The link fetcher:**
   - refuses private and loopback addresses;
   - has a 5-second timeout and a 1 MB cap;
@@ -301,8 +302,8 @@ These are measured 90 days after launch:
 | --- | --- | --- |
 | 0 | This PRD v2, schema | Approved by the user |
 | 1 | Static HTML mockups in `docs/mock/` (Beranda, Memeriksa, Hasil in 3 tiers, Lapor + success) | Mockups approved (done) |
-| 2 | Backend: collections, seed, check route with the link fetcher, unit tests (done); report route, weight job (next) | `make test` passes; the worked examples above reproduce |
-| 3 | `public_web`: the check flow (done); the report form (next) | Paste → result and report → weight change work locally |
+| 2 | Backend: collections, seed, check route with the link fetcher, unit tests, report route, contact cleanup (done); weight job (next) | `make test` passes; the worked examples above reproduce |
+| 3 | `public_web`: the check flow and the report form (done) | Paste → result and report → weight change work locally |
 | 4 | Deploy, legal review, launch in the WhatsApp groups | Public URL live |
 | 5 (later) | Admin app: review reports, set weights, manage platforms | Decided after 90-day metrics |
 

@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"os"
 
 	"github.com/ghazlabs/ekushia/backend/internal/api_server/core"
 	"github.com/ghazlabs/ekushia/backend/internal/api_server/driven/fetcher"
@@ -10,9 +11,15 @@ import (
 	"github.com/pocketbase/pocketbase"
 )
 
-// The env is read by PocketBase itself (serve flags) and by the migrations
-// (SUPERUSER_EMAIL, SUPERUSER_PASS); this service has no env of its own yet.
+// The env is read by PocketBase itself (serve flags), by the migrations
+// (SUPERUSER_EMAIL, SUPERUSER_PASS) and here: REPORTER_SALT salts the hash
+// that counts one reporter once.
 func main() {
+	reporterSalt := os.Getenv("REPORTER_SALT")
+	if reporterSalt == "" {
+		log.Fatalf("REPORTER_SALT is required")
+	}
+
 	// initialize pocketbase app, it is set up by the driver
 	app := pocketbase.New()
 
@@ -32,8 +39,9 @@ func main() {
 
 	// initialize service
 	svc, err := core.NewService(core.ServiceConfig{
-		Storage:     storage,
-		PageFetcher: pageFetcher,
+		Storage:      storage,
+		PageFetcher:  pageFetcher,
+		ReporterSalt: reporterSalt,
 	})
 	if err != nil {
 		log.Fatalf("failed to initialize service: %v", err)

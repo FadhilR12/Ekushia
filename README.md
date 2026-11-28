@@ -31,6 +31,7 @@ Tests: `make test`.
 | --- | --- | --- |
 | api_server | `PORT` | Port of `serve` (Docker entrypoint) |
 | api_server | `SUPERUSER_EMAIL`, `SUPERUSER_PASS` | First dashboard account, created by the migration |
+| api_server | `REPORTER_SALT` | Required. Salts the hash of IP and user agent that counts one reporter once; a long random value in production |
 | api_server | `SEED_DATA` | `true` runs the migrations and the seed before serving (local only) |
 | public_web | `API_SERVER_URL` | Where the public web's server calls `POST /api/check` |
 | public_web | `PORT`, `ORIGIN` | adapter-node settings |

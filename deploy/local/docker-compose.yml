@@ -9,6 +9,8 @@ services:
       - SUPERUSER_EMAIL=admin@ekushia.example
       - SUPERUSER_PASS=admin1234567
       - SEED_DATA=true
+      # salts the hash that counts one reporter once; use a long random value in production
+      - REPORTER_SALT=local-dev-salt
       - PORT=7988
     ports:
       - 7988:7988

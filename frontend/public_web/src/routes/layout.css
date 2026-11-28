@@ -135,6 +135,48 @@
 		mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E")
 			center / contain no-repeat;
 	}
+
+	/* the checkbox and radio of the report form */
+	.tick {
+		flex: none;
+		appearance: none;
+		display: grid;
+		place-items: center;
+		width: 18px;
+		height: 18px;
+		margin: 0;
+		border: 1.5px solid var(--color-line-strong);
+		border-radius: 5px;
+		background: transparent;
+		cursor: pointer;
+		transition:
+			border-color 0.15s,
+			background 0.15s;
+	}
+	.tick[type='radio'] {
+		border-radius: 50%;
+	}
+	.tick:checked {
+		border-color: var(--color-accent-strong);
+		background: var(--color-accent-strong);
+	}
+	.tick[type='radio']:checked {
+		background: transparent;
+		box-shadow:
+			inset 0 0 0 4px var(--color-bg),
+			inset 0 0 0 9px var(--color-accent-strong);
+	}
+	.tick[type='checkbox']:checked::after {
+		content: '';
+		width: 9px;
+		height: 5px;
+		border-left: 2px solid var(--color-on-accent);
+		border-bottom: 2px solid var(--color-on-accent);
+		transform: translateY(-1px) rotate(-45deg);
+	}
+	.tick[aria-invalid='true'] {
+		border-color: var(--color-error);
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {

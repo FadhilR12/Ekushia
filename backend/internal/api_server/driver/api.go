@@ -1,6 +1,7 @@
 package driver
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"strings"
@@ -18,7 +19,8 @@ import (
 // written during `go run`.
 const migrationsDir = "internal/api_server/driver/migrations"
 
-// API drives the core service from PocketBase: the public check route. No
+// API drives the core service from PocketBase: the public check and report
+// routes, and the contact cleanup. No
 // collection is publicly readable; the team uses the PocketBase dashboard.
 type API struct {
 	APIConfig
@@ -61,11 +63,20 @@ func (a *API) Start() error {
 	return a.App.Start()
 }
 
-// bind registers the custom routes. The rate limit of POST /api/check is a
-// PocketBase setting, see the settings migration.
+// bind registers the custom routes and the cron jobs. The rate limits of the
+// routes are PocketBase settings, see the settings migration.
 func (a *API) bind(app pbcore.App) {
 	app.OnServe().BindFunc(func(se *pbcore.ServeEvent) error {
 		se.Router.POST("/api/check", a.serveCheck)
+		se.Router.POST("/api/reports", a.serveReport)
 		return se.Next()
+	})
+
+	// contacts are deleted 90 days after the report, checked daily (UTC)
+	app.Cron().MustAdd("clear_old_contacts", "0 3 * * *", func() {
+		err := a.Service.ClearOldContacts(context.Background())
+		if err != nil {
+			app.Logger().Error("failed to clear the old report contacts", "err", err)
+		}
 	})
 }

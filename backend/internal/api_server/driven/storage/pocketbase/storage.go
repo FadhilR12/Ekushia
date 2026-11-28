@@ -108,3 +108,50 @@ func (s *Storage) IncrementCheckStat(ctx context.Context, day string, tier core.
 	}
 	return nil
 }
+
+func (s *Storage) CreateReport(ctx context.Context, report core.Report) error {
+	c, err := s.App.FindCachedCollectionByNameOrId(collectionReports)
+	if err != nil {
+		return fmt.Errorf("failed to find the reports collection: %w", err)
+	}
+	patterns := make([]string, 0, len(report.Patterns))
+	for _, p := range report.Patterns {
+		patterns = append(patterns, string(p))
+	}
+	r := pbcore.NewRecord(c)
+	r.Set(core.FieldPlatformName, report.PlatformName)
+	r.Set(core.FieldPlatform, report.PlatformID)
+	r.Set(core.FieldLink, report.Link)
+	r.Set(core.FieldReceivedText, report.ReceivedText)
+	r.Set(core.FieldOutcome, string(report.Outcome))
+	r.Set(core.FieldPatterns, patterns)
+	r.Set(core.FieldOtherFlag, report.OtherFlag)
+	r.Set(core.FieldStory, report.Story)
+	r.Set(core.FieldContact, report.Contact)
+	r.Set(core.FieldConsent, true)
+	r.Set(core.FieldReporterHash, report.ReporterHash)
+	r.Set(core.FieldIsCounted, report.IsCounted)
+	// the validation error of PocketBase names the fields, never their values
+	err = s.App.SaveWithContext(ctx, r)
+	if err != nil {
+		return fmt.Errorf("failed to save the report: %w", err)
+	}
+	return nil
+}
+
+func (s *Storage) ClearContactsBefore(ctx context.Context, cutoff time.Time) (int, error) {
+	res, err := s.App.DB().NewQuery(
+		"UPDATE {{" + collectionReports + "}} SET [[" + core.FieldContact + "]] = '' " +
+			"WHERE [[" + core.FieldContact + "]] != '' AND [[created]] < {:cutoff}",
+	).WithContext(ctx).Bind(dbx.Params{
+		"cutoff": cutoff.UTC().Format(types.DefaultDateLayout),
+	}).Execute()
+	if err != nil {
+		return 0, fmt.Errorf("failed to clear the contacts: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return 0, fmt.Errorf("failed to count the cleared contacts: %w", err)
+	}
+	return int(n), nil
+}
