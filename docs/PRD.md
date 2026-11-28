@@ -275,7 +275,7 @@ The look follows the approved mockups in `docs/mock/`: dark only. `public_web` b
 
 Tier colors are muted and always come with their label: caution uses the error tone, mixed uses amber, positive uses the green accent.
 
-**Admin app** (`docs/mock/admin/`): the same tokens and header, built as a reading-and-deciding tool rather than a dashboard. A top header with three pages (Ringkasan, Laporan, Frasa), no sidebar; report text at about 72 characters a line; plain rows instead of cards. The one visual device is the weight scale on Frasa: a 0–3 track per phrase with the computed weight, the override when set, and the weight that is alone enough for "Tunda dulu". Times are shown in WIB.
+**Admin app** (`docs/mock/admin/`): the same tokens and header, built as a reading-and-deciding tool rather than a dashboard. A top header with three pages (Ringkasan, Laporan, Tanda bahaya), no sidebar; report text at about 72 characters a line; plain rows instead of cards. The one visual device is the weight scale on Tanda bahaya: a 0–3 track per phrase with the computed weight, the override when set, and the weight that is alone enough for "Tunda dulu". Times are shown in WIB.
 
 ## Non-goals for the MVP
 
