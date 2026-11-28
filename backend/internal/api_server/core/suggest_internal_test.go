@@ -28,12 +28,13 @@ func TestSuggestPhrases(t *testing.T) {
 	got := suggestPhrases(reports, keywords, nil)
 
 	require.NotEmpty(t, got)
-	// "training fee" wins its overlapping group over "pay the training" and
-	// "training"
+	// "training fee" wins its overlapping group
 	assert.Equal(t, Suggestion{Phrase: "training fee", Pattern: PatternPayFirst, BadHits: 2, Weight: 2.3}, got[0])
 	ps := phrasesOfSuggestions(got)
-	assert.NotContains(t, ps, "congratulations", "met in a paid report too")
-	assert.NotContains(t, ps, "contact", "a single word needs three reporters")
+	for _, p := range ps {
+		assert.Contains(t, p, " ", "a single word is never suggested")
+		assert.NotContains(t, p, "whatsapp", "a capitalized word inside a sentence is a name")
+	}
 	for _, p := range ps {
 		assert.NotContains(t, p, "taskvora", "the company in the report is never a red flag")
 		assert.NotContains(t, p, "0812", "numbers are never part of a phrase")
@@ -53,7 +54,7 @@ func TestSuggestPhrasesNeedsTwoReporters(t *testing.T) {
 }
 
 func TestSuggestPhrasesSkipsRejectedAndPlatforms(t *testing.T) {
-	msg := "Join Mercor now, buy the starter pack today."
+	msg := "join mercor now, buy starter pack today."
 	reports := []Report{
 		{ReporterHash: "a", PlatformName: "X", Outcome: OutcomeNotPaid, ReceivedText: msg},
 		{ReporterHash: "b", PlatformName: "Y", Outcome: OutcomeNotPaid, ReceivedText: msg},
@@ -65,7 +66,7 @@ func TestSuggestPhrasesSkipsRejectedAndPlatforms(t *testing.T) {
 
 	assert.NotContains(t, ps, "starter pack", "a rejected phrase is never suggested again")
 	// an overlap with a rejected phrase may still be suggested
-	assert.Contains(t, ps, "buy the starter")
+	assert.Contains(t, ps, "buy starter")
 	for _, p := range ps {
 		assert.NotContains(t, p, "mercor")
 	}
@@ -74,4 +75,18 @@ func TestSuggestPhrasesSkipsRejectedAndPlatforms(t *testing.T) {
 func TestWordsBreakOnPrivateData(t *testing.T) {
 	assert.Equal(t, []string{"call", "", "or", "mail", "", "now"},
 		words("Call 0812-3456 or mail a.b@x.example now!"))
+	// a name inside a sentence breaks; a sentence's first word and a word in
+	// capitals stay
+	assert.Equal(t, []string{"contact", "", "on", "", "today", "urgent", "pay", "now"},
+		words("Contact Budi on WhatsApp today. URGENT pay now"))
+}
+
+func TestSuggestPhrasesSkipsFragments(t *testing.T) {
+	msg := "You must pay the onboarding fee and the processing fee."
+	reports := []Report{
+		{ReporterHash: "a", PlatformName: "X", Outcome: OutcomeNotPaid, ReceivedText: msg},
+		{ReporterHash: "b", PlatformName: "Y", Outcome: OutcomeNotPaid, ReceivedText: msg},
+	}
+	ps := phrasesOfSuggestions(suggestPhrases(reports, nil, nil))
+	assert.ElementsMatch(t, []string{"onboarding fee", "processing fee"}, ps)
 }

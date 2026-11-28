@@ -7,26 +7,27 @@ import (
 	"unicode/utf8"
 )
 
-// Suggesting phrases from the reports (PRD, Phrases from reports). A
+// Suggesting phrases from the reports (PRD, Phrases from the reports). A
 // suggestion is only stored as pending: no check looks for it until the team
 // approves it, so a fake report can't make a phrase a red flag and a
 // reporter's private text is never quoted in a result.
 const (
-	// maxSuggestWords is the longest phrase suggested, in words.
+	// A suggestion is two words, or three with no common word inside: a
+	// single word is too often a common one, and the team adds those by hand.
+	minSuggestWords = 2
 	maxSuggestWords = 3
 	// minSuggestReporters is how many different reporters must have met the
-	// phrase in bad reports; a single word, more often a common one, needs
-	// minSuggestWordReporters.
-	minSuggestReporters     = 2
-	minSuggestWordReporters = 3
+	// phrase in bad reports.
+	minSuggestReporters = 2
 	// minSuggestWeight keeps the phrases that lean to bad reports: the
 	// learned weight they would get.
 	minSuggestWeight = 2.0
 	// maxSuggestions caps the new suggestions of one run, so the team is
 	// never flooded.
 	maxSuggestions = 20
-	// minSuggestRunes is the shortest single word suggested.
-	minSuggestRunes = 4
+	// minBlockedRunes is the shortest word of a company name that is
+	// blocked; shorter ones are too often common words.
+	minBlockedRunes = 4
 )
 
 // Suggestion is a phrase found in the counted reports, with the pattern the
@@ -62,33 +63,55 @@ func toSet(words string) map[string]bool {
 	return set
 }
 
-// words splits the text into lowercase words. A word with anything but
-// letters (a number, an email, a link, a name with digits) becomes "", which
-// breaks the phrases around it, so private data and links are never part of
-// a suggestion.
+// words splits the text into lowercase words. A word that may be private or
+// a name becomes "", which breaks the phrases around it, so it is never part
+// of a suggestion: a word with anything but letters (a number, an email, a
+// link), and a capitalized word inside a sentence (a person's or a company's
+// name, "Contact Budi"). A word in capitals only ("URGENT") is kept.
 func words(text string) []string {
-	fields := strings.Fields(normalize(text))
+	fields := strings.Fields(text)
 	out := make([]string, 0, len(fields))
+	sentenceStart := true
 	for _, f := range fields {
 		w := strings.TrimFunc(f, func(r rune) bool { return unicode.IsPunct(r) || unicode.IsSymbol(r) })
-		for _, r := range w {
-			if !unicode.IsLetter(r) {
-				w = ""
-				break
-			}
+		start := sentenceStart
+		last, _ := utf8.DecodeLastRuneInString(f)
+		sentenceStart = last == '.' || last == '!' || last == '?' || last == ':'
+		if w == "" || !onlyLetters(w) || (!start && isNameCase(w)) {
+			out = append(out, "")
+			continue
 		}
-		out = append(out, w)
+		out = append(out, strings.ToLower(w))
 	}
 	return out
 }
 
-// phrasesOf returns the distinct phrases of one to maxSuggestWords words in
-// the text that may be suggested.
+func onlyLetters(w string) bool {
+	for _, r := range w {
+		if !unicode.IsLetter(r) {
+			return false
+		}
+	}
+	return true
+}
+
+// isNameCase reports whether the word starts with a capital and has small
+// letters after it, as a name does.
+func isNameCase(w string) bool {
+	first, size := utf8.DecodeRuneInString(w)
+	if !unicode.IsUpper(first) {
+		return false
+	}
+	return strings.ToUpper(w[size:]) != w[size:]
+}
+
+// phrasesOf returns the distinct phrases of minSuggestWords to
+// maxSuggestWords words in the text that may be suggested.
 func phrasesOf(text string, blocked map[string]bool) map[string]bool {
 	ws := words(text)
 	found := map[string]bool{}
 	for i := range ws {
-		for n := 1; n <= maxSuggestWords && i+n <= len(ws); n++ {
+		for n := minSuggestWords; n <= maxSuggestWords && i+n <= len(ws); n++ {
 			gram := ws[i : i+n]
 			if !suggestible(gram, blocked) {
 				continue
@@ -105,10 +128,14 @@ func suggestible(gram []string, blocked map[string]bool) bool {
 			return false
 		}
 	}
-	if stopwords[gram[0]] || stopwords[gram[len(gram)-1]] {
-		return false
+	// no common word at either end, nor inside a three-word phrase: "pay the
+	// onboarding" is a piece of a sentence, not a red flag
+	for _, w := range gram {
+		if stopwords[w] {
+			return false
+		}
 	}
-	return len(gram) > 1 || utf8.RuneCountInString(gram[0]) >= minSuggestRunes
+	return true
 }
 
 // blockedWords are the words of the known platforms and of the platform
@@ -116,8 +143,9 @@ func suggestible(gram []string, blocked map[string]bool) bool {
 func blockedWords(platforms []Platform, reports []Report) map[string]bool {
 	blocked := map[string]bool{}
 	add := func(name string) {
-		for _, w := range words(name) {
-			if utf8.RuneCountInString(w) >= minSuggestRunes && !stopwords[w] {
+		// names are capitalized: split them lowercase, so no word is dropped
+		for _, w := range words(strings.ToLower(name)) {
+			if utf8.RuneCountInString(w) >= minBlockedRunes && !stopwords[w] {
 				blocked[w] = true
 			}
 		}
@@ -175,11 +203,7 @@ func suggestPhrases(reports []Report, keywords []Keyword, platforms []Platform) 
 	var candidates []Suggestion
 	for phrase, t := range tallies {
 		w := learnedWeight(t.bad, t.other)
-		need := minSuggestReporters
-		if !strings.Contains(phrase, " ") {
-			need = minSuggestWordReporters
-		}
-		if len(t.reporters) < need || w < minSuggestWeight {
+		if len(t.reporters) < minSuggestReporters || w < minSuggestWeight {
 			continue
 		}
 		if coveredBy(phrase, keywords) {
@@ -190,9 +214,8 @@ func suggestPhrases(reports []Report, keywords []Keyword, platforms []Platform) 
 			BadHits: t.bad, OtherHits: t.other, Weight: w,
 		})
 	}
-	// the most reported first; of phrases met as often, the one that reads
-	// best as a red flag: "training fee" over "pay the training" and
-	// "training"
+	// the most reported first; of phrases met as often, the shorter one,
+	// which reads more like a red flag
 	sort.Slice(candidates, func(i, j int) bool {
 		a, b := candidates[i], candidates[j]
 		if a.BadHits != b.BadHits {
@@ -228,17 +251,9 @@ func suggestPhrases(reports []Report, keywords []Keyword, platforms []Platform) 
 	return chosen
 }
 
-// shapeRank orders the phrases met as often: no common word inside first,
-// then two words, three words, one word.
+// shapeRank orders the phrases met as often: two words before three.
 func shapeRank(phrase string) int {
-	ws := strings.Fields(phrase)
-	rank := map[int]int{2: 0, 3: 1, 1: 2}[len(ws)]
-	for _, w := range ws {
-		if stopwords[w] {
-			return rank + 3
-		}
-	}
-	return rank
+	return len(strings.Fields(phrase))
 }
 
 // coveredBy reports whether a keyword already covers the phrase: the same
