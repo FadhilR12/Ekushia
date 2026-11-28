@@ -204,19 +204,6 @@ How this behaves:
 - **A phrase seen in 13 bad and 2 other reports gets 2.5.** A phrase common in paid reports sinks towards 0.
 - **Manual override:** the team can set `weight_override` in the admin app, and it wins over the computed weight. Zero means unset; to silence a phrase the team turns `is_active` off. The hits and the computed weight belong to the job; the admin app can't change them.
 
-### Phrases from the reports
-
-The weight job also **suggests new phrases** from the counted reports. A suggestion is never used in a check until the team approves it in the admin app: a phrase from a member's free text could carry private data into a result's quoted reason, and a few fake reports could otherwise turn a company's name into a red flag.
-
-- **Source:** only what the member received (`received_text`, the vacancy text or recruiter message), deduplicated like the weights.
-- **Shape:** two words, or three words with no common word inside ("training fee", "send proof"). Single words are added by hand.
-- **Evidence:** met in bad reports by **at least 2 different reporters**, and leaning bad: its learned weight is at least 2.0.
-- **Never suggested:** words with digits, emails or links; a capitalized word inside a sentence (a person's or company's name); common Indonesian and English words at either end or inside; words of the known platforms and of the platform names in the reports; a phrase that already is a keyword or overlaps a pending or approved one; a phrase the team rejected.
-- **Pattern guess:** the pattern the bad reports containing it ticked most, empty when none.
-- **Cap:** 20 new suggestions per run, the most reported first.
-
-In the admin app suggestions wait under **"Usulan baru"**. The team approves one with its pattern and weight (automatic or its own), or rejects it; a rejected phrase stays stored so it is never suggested again. Phrases the team adds by hand are approved at once.
-
 ## Reports
 
 No sign-in. Route `/lapor`.
@@ -242,7 +229,7 @@ The full schema is in [`db_schema.dbml`](db_schema.dbml). Summary:
 | Collection | Purpose | Public access |
 | --- | --- | --- |
 | `platforms` | Seed list: name, aliases, domains, email domains | None (server-side only); admins read |
-| `keywords` | Phrase, pattern, review state (pending, approved, rejected), hit counts, computed weight, optional override, active flag | None (server-side only); admins read, add, review and edit |
+| `keywords` | Phrase, pattern, hit counts, computed weight, optional override, active flag | None (server-side only); admins read, add and edit |
 | `reports` | Member reports, incl. pasted text and contact | Create only, through `POST /api/reports`; admins read and count |
 | `check_stats` | Daily counters per tier (no input text) | None; admins read |
 | `admins` | Team accounts of the admin app (auth collection) | None; each admin reads only itself |
@@ -257,7 +244,7 @@ Only the API Server touches PocketBase. `public_web` calls it from its server si
 | `POST /api/reports` | Validates and stores a report. The response carries no private data. |
 | `POST /api/admin/weights/recompute` | Admins only. Recomputes the weights now; returns `{keywords, learned, at}`. |
 
-`admin_panel` signs in as a record of the `admins` auth collection and uses the PocketBase record API from its server side. API rules let admins read `reports`, `check_stats` and `platforms`, and create and update `keywords`; record hooks limit which fields they may change (`is_counted` on reports; `weight_override`, `is_active`, `pattern` and `review` on keywords, where a phrase is approved only with a pattern and never goes back to pending; `phrase`, `pattern`, `source` and a starting weight of 1, 2 or 3 on a new keyword, which is approved at once). Checks only look for approved, active keywords. The first admin comes from `ADMIN_EMAIL` / `ADMIN_PASS`; later admins are added by a superuser in the dashboard.
+`admin_panel` signs in as a record of the `admins` auth collection and uses the PocketBase record API from its server side. API rules let admins read `reports`, `check_stats` and `platforms`, and create and update `keywords`; record hooks limit which fields they may change (`is_counted` on reports; `weight_override` and `is_active` on keywords; `phrase`, `pattern`, `source` and a starting weight of 1, 2 or 3 on a new keyword). The first admin comes from `ADMIN_EMAIL` / `ADMIN_PASS`; later admins are added by a superuser in the dashboard.
 
 **Rate limits:** 30 checks and 5 reports per IP per hour, with a friendly Indonesian error; 10 recomputes per minute.
 
@@ -288,7 +275,7 @@ The look follows the approved mockups in `docs/mock/`: dark only. `public_web` b
 
 Tier colors are muted and always come with their label: caution uses the error tone, mixed uses amber, positive uses the green accent.
 
-**Admin app** (`docs/mock/admin/`): the same tokens and header, built as a reading-and-deciding tool rather than a dashboard. A top header with three pages (Ringkasan, Laporan, Tanda bahaya), no sidebar; report text at about 72 characters a line; plain rows instead of cards. The one visual device is the weight scale on Tanda bahaya: a 0–3 track per phrase with the computed weight, the override when set, and the weight that is alone enough for "Tunda dulu". Tanda bahaya has two sections, "Usulan baru" (suggestions to review) and "Daftar tanda bahaya" (approved phrases), each with sortable columns (phrase, bad reports, weight, and the date for suggestions). On a report, the decision whether it is used ("Dipakai" / "Tidak dipakai", i.e. `is_counted`) comes first. The copy avoids internal terms: "jenis" for a pattern, "dipakai" for counted, "hasil akhir" for the outcome. Times are shown in WIB.
+**Admin app** (`docs/mock/admin/`): the same tokens and header, built as a reading-and-deciding tool rather than a dashboard. A top header with three pages (Ringkasan, Laporan, Tanda bahaya), no sidebar; report text at about 72 characters a line; plain rows instead of cards. The one visual device is the weight scale on Tanda bahaya: a 0–3 track per phrase with the computed weight, the override when set, and the weight that is alone enough for "Tunda dulu". The phrase list has sortable columns (phrase, bad reports, weight, date added, newest first on the first click). On a report, the decision whether it is used ("Dipakai" / "Tidak dipakai", i.e. `is_counted`) comes first. The copy avoids internal terms: "jenis" for a pattern, "dipakai" for counted, "hasil akhir" for the outcome. Times are shown in WIB.
 
 ## Non-goals for the MVP
 

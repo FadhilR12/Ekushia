@@ -23,13 +23,6 @@
 	</div>
 </div>
 
-{#if s.pending > 0}
-	<p class="status">
-		Ada {s.pending} usulan tanda bahaya baru dari laporan yang menunggu keputusanmu.
-		<a class="link" href={resolve('/tanda-bahaya')}>Tinjau sekarang</a>
-	</p>
-{/if}
-
 <section aria-labelledby="cek-title">
 	<h2 id="cek-title" class="sr-only">Cek per saran</h2>
 	<p class="figure-line">

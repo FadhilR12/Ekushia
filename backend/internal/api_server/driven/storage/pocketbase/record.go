@@ -20,7 +20,6 @@ func toKeyword(r *pbcore.Record) core.Keyword {
 		ID:             r.Id,
 		Phrase:         r.GetString(core.FieldPhrase),
 		Pattern:        core.Pattern(r.GetString(core.FieldPattern)),
-		Review:         core.Review(r.GetString(core.FieldReview)),
 		Weight:         r.GetFloat(core.FieldWeight),
 		WeightOverride: r.GetFloat(core.FieldWeightOverride),
 		IsActive:       r.GetBool(core.FieldIsActive),

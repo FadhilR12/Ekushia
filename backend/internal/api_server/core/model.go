@@ -16,7 +16,6 @@ const (
 	FieldWeightOverride = "weight_override"
 	FieldIsActive       = "is_active"
 	FieldWeightsUpdated = "weights_updated_at"
-	FieldReview         = "review"
 	FieldPlatformName   = "platform_name"
 	FieldPlatform       = "platform"
 	FieldLink           = "link"
@@ -84,29 +83,11 @@ const (
 	OutcomeStopped   Outcome = "stopped"
 )
 
-// Review is where a red-flag phrase stands with the team. Only approved
-// phrases are looked for in a check.
-type Review string
-
-const (
-	// ReviewPending is a phrase suggested from the reports, waiting for the
-	// team.
-	ReviewPending Review = "pending"
-	// ReviewApproved is a phrase checks look for: from the seed, added by
-	// the team, or a suggestion the team approved.
-	ReviewApproved Review = "approved"
-	// ReviewRejected is a suggestion the team turned down; it is never
-	// suggested again.
-	ReviewRejected Review = "rejected"
-)
-
 // Keyword is a red-flag phrase, lowercase, Indonesian or English.
 type Keyword struct {
-	ID     string
-	Phrase string
-	// Pattern is empty for a suggestion whose reports ticked no pattern.
+	ID      string
+	Phrase  string
 	Pattern Pattern
-	Review  Review
 	Weight  float64
 	// WeightOverride is set by the team in the admin panel. Zero means unset;
 	// to silence a phrase the team turns IsActive off instead.

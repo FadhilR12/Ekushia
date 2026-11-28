@@ -6,7 +6,6 @@ import {
 	listKeywords,
 	parseSort,
 	recomputeWeights,
-	reviewKeyword,
 	updateKeyword,
 	fail as pageFail
 } from '$lib/server/data';
@@ -17,8 +16,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		pattern: url.searchParams.get('pola') ?? '',
 		active: url.searchParams.get('aktif') ?? '',
 		q: (url.searchParams.get('kata') ?? '').trim().slice(0, 120),
-		sortApproved: parseSort(url.searchParams.get('urut')),
-		sortPending: parseSort(url.searchParams.get('urutbaru'))
+		sort: parseSort(url.searchParams.get('urut'))
 	};
 	return { filter, ...(await listKeywords(locals.pb, filter)) };
 };
@@ -120,64 +118,12 @@ export const actions: Actions = {
 		return { action: 'create' as const, message: `Kata “${values.phrase}” ditambahkan.` };
 	},
 
-	// approve puts a suggested phrase to use, with the pattern and the weight
-	// the team chose
-	approve: async ({ locals, request }) => {
-		const data = await request.formData();
-		const id = String(data.get('id') ?? '');
-		const phrase = String(data.get('phrase') ?? '');
-		const pattern = String(data.get('pattern') ?? '');
-		const values = {
-			mode: data.get('mode') === 'manual' ? 'manual' : 'auto',
-			override: String(data.get('weight_override') ?? ''),
-			pattern
-		};
-		const errors: Record<string, string> = {};
-		if (!isPattern(pattern)) errors.pattern = 'Pilih jenis tanda bahayanya dulu.';
-		const w = readOverride(data);
-		if ('error' in w) errors.weight_override = w.error;
-		if (Object.keys(errors).length || 'error' in w) {
-			return fail(400, { action: 'review' as const, id, values, errors });
-		}
-		try {
-			await reviewKeyword(locals.pb, id, { approve: true, pattern, override: w.override });
-		} catch (err) {
-			if (err instanceof ClientResponseError && err.status === 404)
-				pageFail(err, 'Kata tidak ditemukan.');
-			return fail(503, { action: 'review' as const, id, values, message: MSG_UNREACHABLE });
-		}
-		return {
-			action: 'review' as const,
-			message: `Kata “${phrase}” disetujui dan sekarang dipakai saat cek.`
-		};
-	},
-
-	// reject turns a suggested phrase down; it is never suggested again
-	reject: async ({ locals, request }) => {
-		const data = await request.formData();
-		const id = String(data.get('id') ?? '');
-		const phrase = String(data.get('phrase') ?? '');
-		try {
-			await reviewKeyword(locals.pb, id, { approve: false });
-		} catch (err) {
-			if (err instanceof ClientResponseError && err.status === 404)
-				pageFail(err, 'Kata tidak ditemukan.');
-			return fail(503, { action: 'review' as const, id, message: MSG_UNREACHABLE });
-		}
-		return {
-			action: 'review' as const,
-			message: `Kata “${phrase}” ditolak dan tidak akan diusulkan lagi.`
-		};
-	},
-
 	recompute: async ({ locals }) => {
 		try {
 			const res = await recomputeWeights(locals.pb);
 			return {
 				action: 'recompute' as const,
-				message:
-					`Bobot sudah diperbarui. ${res.learned} dari ${res.keywords} kata punya bobot dari laporan.` +
-					(res.suggested ? ` Ada ${res.suggested} usulan kata baru untuk ditinjau.` : '')
+				message: `Bobot sudah diperbarui. ${res.learned} dari ${res.keywords} kata punya bobot dari laporan.`
 			};
 		} catch (err) {
 			if (err instanceof ClientResponseError && err.status === 429) {

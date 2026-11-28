@@ -811,7 +811,7 @@
 	.scale__track {
 		position: relative;
 		flex: none;
-		width: 150px;
+		width: 120px;
 		height: 18px;
 	}
 	.scale__track::before {
@@ -1031,8 +1031,8 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
-	/* tables stack below 900px: the weight scale and the edit button need the width */
-	@media (max-width: 900px) {
+	/* tables stack below 1100px: the weight scale, the date and the edit button need the width */
+	@media (max-width: 1100px) {
 		/* rows become stacked blocks, each value with its column name */
 		.data-table thead {
 			position: absolute;
@@ -1279,21 +1279,6 @@
 	}
 	.data-table th.num {
 		text-align: right;
-	}
-	dialog .row.split-row {
-		justify-content: space-between;
-	}
-	.row-end {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-	}
-	.btn.ghost.danger {
-		color: var(--color-error);
-		border-color: rgba(243, 182, 168, 0.36);
-	}
-	.btn.ghost.danger:hover {
-		border-color: var(--color-error);
 	}
 
 	/* report detail: the decision first, then the details */

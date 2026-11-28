@@ -214,11 +214,6 @@ func (m *mockStorage) UpdateKeywordWeights(ctx context.Context, weights []core.K
 	return args.Error(0)
 }
 
-func (m *mockStorage) CreateSuggestions(ctx context.Context, suggestions []core.Suggestion) error {
-	args := m.Called(ctx, suggestions)
-	return args.Error(0)
-}
-
 type mockFetcher struct {
 	mock.Mock
 }
@@ -245,8 +240,6 @@ func TestRecomputeWeights(t *testing.T) {
 	res, err := svc.RecomputeWeights(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, &core.WeightsResult{Keywords: 2, Learned: 1, At: now.UTC()}, res)
-	// one reporter suggests nothing
-	d.storage.AssertNotCalled(t, "CreateSuggestions", mock.Anything, mock.Anything)
 	d.storage.AssertExpectations(t)
 }
 
@@ -258,28 +251,4 @@ func TestRecomputeWeightsStorageFails(t *testing.T) {
 	_, err := svc.RecomputeWeights(context.Background())
 	require.Error(t, err)
 	d.storage.AssertNotCalled(t, "UpdateKeywordWeights", mock.Anything, mock.Anything, mock.Anything)
-}
-
-func TestRecomputeWeightsStoresSuggestionsFirst(t *testing.T) {
-	svc, d := newService(t)
-	msg := "Please pay the training fee before you start."
-	stored := []core.Keyword{{ID: "fee", Phrase: "training fee", Review: core.ReviewPending, Weight: 2.3}}
-	d.storage.On("ListKeywords", mock.Anything).Return([]core.Keyword{}, nil).Once()
-	d.storage.On("ListCountedReports", mock.Anything).Return([]core.Report{
-		{ReporterHash: "a", PlatformName: "X", Outcome: core.OutcomeNotPaid, ReceivedText: msg},
-		{ReporterHash: "b", PlatformName: "Y", Outcome: core.OutcomeNotPaid, ReceivedText: msg},
-	}, nil).Once()
-	d.storage.On("CreateSuggestions", mock.Anything, mock.MatchedBy(func(s []core.Suggestion) bool {
-		return len(s) > 0 && s[0].Phrase == "training fee"
-	})).Return(nil).Once()
-	// the keywords are listed again, so the suggestions get their weights
-	d.storage.On("ListKeywords", mock.Anything).Return(stored, nil).Once()
-	d.storage.On("UpdateKeywordWeights", mock.Anything, []core.KeywordWeight{
-		{ID: "fee", BadHits: 2, Weight: 2.3},
-	}, now.UTC()).Return(nil).Once()
-
-	res, err := svc.RecomputeWeights(context.Background())
-	require.NoError(t, err)
-	assert.Positive(t, res.Suggested)
-	d.storage.AssertExpectations(t)
 }

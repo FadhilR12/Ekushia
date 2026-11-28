@@ -130,8 +130,6 @@ export type Summary = {
 	reports: { total: number; counted: number; uncounted: number; lastWeek: number };
 	latest: ReportRow[];
 	weightsAt: string;
-	// suggested phrases waiting for the team
-	pending: number;
 };
 
 const DAY = 86400_000;
@@ -149,7 +147,7 @@ export async function getSummary(pb: PocketBase, now = new Date()): Promise<Summ
 	const since = new Date(now.getTime() - 29 * DAY);
 	const sinceDay = since.toISOString().slice(0, 10);
 	try {
-		const [stats, total, counted, lastWeek, latest, weights, pending] = await Promise.all([
+		const [stats, total, counted, lastWeek, latest, weights] = await Promise.all([
 			pb.collection(CHECK_STATS).getFullList({
 				filter: pb.filter('day >= {:day}', { day: sinceDay }),
 				fields: 'tier,count'
@@ -168,8 +166,7 @@ export async function getSummary(pb: PocketBase, now = new Date()): Promise<Summ
 				sort: '-weights_updated_at',
 				fields: 'weights_updated_at',
 				skipTotal: true
-			}),
-			pb.collection(KEYWORDS).getList(1, 1, { filter: 'review = "pending"', fields: 'id' })
+			})
 		]);
 		const checks: Record<Tier, number> = { caution: 0, mixed: 0, positive: 0 };
 		for (const s of stats) {
@@ -180,8 +177,7 @@ export async function getSummary(pb: PocketBase, now = new Date()): Promise<Summ
 			checks,
 			reports: { total, counted, uncounted: total - counted, lastWeek },
 			latest: latest.items.map(toRow),
-			weightsAt: weights.items[0]?.weights_updated_at ?? '',
-			pending: pending.totalItems
+			weightsAt: weights.items[0]?.weights_updated_at ?? ''
 		};
 	} catch (err) {
 		fail(err);
@@ -190,15 +186,11 @@ export async function getSummary(pb: PocketBase, now = new Date()): Promise<Summ
 
 // ---------------------------------------------------------------- keywords
 
-export type Review = 'pending' | 'approved' | 'rejected';
-
 export type Keyword = {
 	id: string;
 	phrase: string;
-	// empty for a suggestion whose reports ticked no pattern
 	pattern: string;
 	source: string;
-	review: Review;
 	badHits: number;
 	otherHits: number;
 	weight: number;
@@ -215,7 +207,6 @@ function toKeyword(r: RecordModel): Keyword {
 		phrase: r.phrase,
 		pattern: r.pattern ?? '',
 		source: r.source ?? '',
-		review: r.review || 'approved',
 		badHits: r.bad_hits ?? 0,
 		otherHits: r.other_hits ?? 0,
 		weight: r.weight ?? 0,
@@ -226,8 +217,8 @@ function toKeyword(r: RecordModel): Keyword {
 	};
 }
 
-// A sort is a column and a direction, "bobot:desc". Without one the approved
-// phrases follow the pattern list and the new ones the most reported first.
+// A sort is a column and a direction, "bobot:desc". Without one the phrases
+// follow the pattern list. "masuk" sorts by the date a phrase was added.
 export const SORT_KEYS = ['kata', 'laporan', 'bobot', 'masuk'] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 export type Sort = { key: SortKey; dir: 'asc' | 'desc' } | null;
@@ -252,23 +243,18 @@ function sortKeywords(list: Keyword[], sort: Sort, fallback: (a: Keyword, b: Key
 	return list.sort((a, b) => sign * by[sort.key](a, b) || a.phrase.localeCompare(b.phrase));
 }
 
-export type KeywordFilter = {
-	pattern: string;
-	active: string;
-	q: string;
-	sortApproved: Sort;
-	sortPending: Sort;
-};
+export type KeywordFilter = { pattern: string; active: string; q: string; sort: Sort };
 
-// listKeywords returns the phrases waiting for the team and the approved
-// ones; rejected phrases stay stored, so they are never suggested again,
-// but are not listed.
 export async function listKeywords(pb: PocketBase, f: KeywordFilter) {
-	const parts: string[] = ['review != "rejected"'];
+	const parts: string[] = [];
 	const params: Record<string, unknown> = {};
 	if (f.pattern) {
 		parts.push('pattern = {:pattern}');
 		params.pattern = f.pattern;
+	}
+	if (f.active === '1' || f.active === '0') {
+		parts.push('is_active = {:active}');
+		params.active = f.active === '1';
 	}
 	if (f.q) {
 		parts.push('phrase ~ {:q}');
@@ -276,27 +262,16 @@ export async function listKeywords(pb: PocketBase, f: KeywordFilter) {
 	}
 	try {
 		const records = await pb.collection(KEYWORDS).getFullList({
-			filter: pb.filter(parts.join(' && '), params)
+			filter: parts.length ? pb.filter(parts.join(' && '), params) : ''
 		});
-		const all = records.map(toKeyword);
-		const pending = sortKeywords(
-			all.filter((k) => k.review === 'pending'),
-			f.sortPending,
-			(a, b) =>
-				b.badHits - a.badHits || a.otherHits - b.otherHits || a.phrase.localeCompare(b.phrase)
-		);
-		const approved = sortKeywords(
-			all.filter(
-				(k) =>
-					k.review === 'approved' &&
-					(f.active === '1' ? k.isActive : f.active === '0' ? !k.isActive : true)
-			),
-			f.sortApproved,
+		const keywords = sortKeywords(
+			records.map(toKeyword),
+			f.sort,
 			(a, b) =>
 				patternOrder(a.pattern) - patternOrder(b.pattern) || a.phrase.localeCompare(b.phrase)
 		);
-		const weightsAt = all.reduce((max, k) => (k.weightsAt > max ? k.weightsAt : max), '');
-		return { pending, approved, weightsAt };
+		const weightsAt = keywords.reduce((max, k) => (k.weightsAt > max ? k.weightsAt : max), '');
+		return { keywords, weightsAt };
 	} catch (err) {
 		fail(err);
 	}
@@ -324,20 +299,7 @@ export async function createKeyword(
 		);
 }
 
-// reviewKeyword approves a suggested phrase with its pattern and weight, or
-// rejects it so it is never suggested again
-export async function reviewKeyword(
-	pb: PocketBase,
-	id: string,
-	v: { approve: true; pattern: string; override: number } | { approve: false }
-) {
-	const body = v.approve
-		? { review: 'approved', pattern: v.pattern, weight_override: v.override, is_active: true }
-		: { review: 'rejected' };
-	await pb.collection(KEYWORDS).update(id, body, { fields: 'id' });
-}
-
-export type Recompute = { keywords: number; learned: number; suggested: number; at: string };
+export type Recompute = { keywords: number; learned: number; at: string };
 
 export async function recomputeWeights(pb: PocketBase): Promise<Recompute> {
 	return pb.send<Recompute>('/api/admin/weights/recompute', { method: 'POST' });

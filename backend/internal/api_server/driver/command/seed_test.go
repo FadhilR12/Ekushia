@@ -70,7 +70,6 @@ func (s seedStorage) ListCountedReports(context.Context) ([]core.Report, error) 
 func (s seedStorage) UpdateKeywordWeights(context.Context, []core.KeywordWeight, time.Time) error {
 	return nil
 }
-func (s seedStorage) CreateSuggestions(context.Context, []core.Suggestion) error { return nil }
 
 type noFetch struct{}
 

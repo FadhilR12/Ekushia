@@ -18,12 +18,6 @@ Enum report_outcome {
 	stopped     // "Saya berhenti", e.g. after seeing red flags
 }
 
-Enum keyword_review {
-	pending   // suggested from the reports, waiting for the team ("Usulan baru")
-	approved  // looked for in checks: the seed, added by the team, or an approved suggestion
-	rejected  // turned down; kept so it is never suggested again
-}
-
 Enum keyword_pattern {
 	pay_first       // pay before working
 	sensitive_data  // OTP, card number, KTP/KK before a contract
@@ -57,11 +51,8 @@ Table platforms {
 }
 
 // Red-flag phrases. Admins list, add (phrase, pattern, source, a starting
-// weight of 1, 2 or 3 by severity; approved at once), review suggestions
-// (review, pattern) and edit (weight_override, is_active, pattern); hits and
-// weight belong to the weight job. The weight job also suggests phrases from
-// the counted reports as pending (PRD "Phrases from the reports"); checks
-// only look for approved, active phrases.
+// weight of 1, 2 or 3 by severity) and edit
+// (weight_override, is_active); hits and weight belong to the weight job.
 // The weight is recomputed by the weight job (hourly, on demand, after an
 // admin edit) from counted
 // reports (PRD "Weight from frequency"):
@@ -72,9 +63,8 @@ Table platforms {
 Table keywords {
 	id TEXT [primary key]
 	phrase TEXT [not null, unique]   // lowercase, Indonesian or English, matched on word boundaries
-	pattern keyword_pattern          // empty only for a suggestion whose reports ticked no pattern; required to approve
-	review keyword_review [not null] // indexed
-	source TEXT                      // where it came from, e.g. "chat #53" or "usulan dari laporan"
+	pattern keyword_pattern [not null]
+	source TEXT                      // where the seed came from, e.g. "chat #53"
 	bad_hits INTEGER [not null, default: 0]
 	other_hits INTEGER [not null, default: 0]
 	weight REAL [not null, default: 1.5]
