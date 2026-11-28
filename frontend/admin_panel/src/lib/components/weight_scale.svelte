@@ -21,9 +21,9 @@
 	</div>
 	<span class="scale__value">
 		{#if k.override}
-			{fmtWeight(k.override)}<small>diatur tim, dari laporan {fmtWeight(k.weight)}</small>
+			{fmtWeight(k.override)}<small>diatur sendiri, otomatis {fmtWeight(k.weight)}</small>
 		{:else if learned}
-			{fmtWeight(k.weight)}<small>dari laporan</small>
+			{fmtWeight(k.weight)}<small>otomatis dari laporan</small>
 		{:else}
 			{fmtWeight(k.weight)}<small>awal, belum ada laporan</small>
 		{/if}

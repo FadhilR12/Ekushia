@@ -21,7 +21,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 const MSG_UNREACHABLE = 'API Server tidak bisa dihubungi. Coba lagi sebentar lagi.';
 
-// parseWeight reads "2,5" or "2.5"; empty means no override (0)
+// parseWeight reads "2,5" or "2.5", one decimal from 0 to 3
 function parseWeight(raw: string): number | null {
 	const s = raw.trim().replace(',', '.');
 	if (s === '') return 0;
@@ -31,31 +31,47 @@ function parseWeight(raw: string): number | null {
 }
 
 export const actions: Actions = {
+	// update sets how a phrase is weighed: automatically from the reports, or
+	// a number the team picks; and whether checks look for it at all
 	update: async ({ locals, request }) => {
 		const data = await request.formData();
 		const id = String(data.get('id') ?? '');
+		const phrase = String(data.get('phrase') ?? '');
+		const mode = data.get('mode') === 'manual' ? 'manual' : 'auto';
 		const raw = String(data.get('weight_override') ?? '');
 		const isActive = data.get('is_active') === 'on';
-		const override = parseWeight(raw);
-		if (override === null) {
-			return fail(400, {
-				action: 'update' as const,
-				id,
-				values: { override: raw, isActive },
-				errors: {
-					weight_override:
-						'Isi angka 0,1 sampai 3 dengan satu angka di belakang koma, atau kosongkan.'
-				}
-			});
+		const values = { mode, override: raw, isActive };
+
+		let override = 0;
+		if (mode === 'manual') {
+			const n = parseWeight(raw);
+			const error =
+				raw.trim() === ''
+					? 'Isi angkanya, misalnya 2,5.'
+					: n === null || n === 0
+						? 'Isi angka dari 0,1 sampai 3, misalnya 2,5.'
+						: '';
+			if (error) {
+				return fail(400, {
+					action: 'update' as const,
+					id,
+					values,
+					errors: { weight_override: error }
+				});
+			}
+			override = n as number;
 		}
 		try {
 			await updateKeyword(locals.pb, id, { override, isActive });
 		} catch (err) {
 			if (err instanceof ClientResponseError && err.status === 404)
 				pageFail(err, 'Kata tidak ditemukan.');
-			return fail(503, { action: 'update' as const, id, message: MSG_UNREACHABLE });
+			return fail(503, { action: 'update' as const, id, values, message: MSG_UNREACHABLE });
 		}
-		return { action: 'update' as const, message: 'Bobot disimpan.' };
+		return {
+			action: 'update' as const,
+			message: phrase ? `Perubahan kata “${phrase}” disimpan.` : 'Perubahan disimpan.'
+		};
 	},
 
 	create: async ({ locals, request }) => {

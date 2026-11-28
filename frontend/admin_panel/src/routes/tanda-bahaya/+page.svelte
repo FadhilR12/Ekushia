@@ -14,6 +14,7 @@
 	let editDialog = $state<HTMLDialogElement>();
 	let addDialog = $state<HTMLDialogElement>();
 	let editing = $state<Keyword | null>(null);
+	let editMode = $state<'auto' | 'manual'>('auto');
 	let busy = $state('');
 
 	// the errors of the dialog that was just submitted
@@ -34,8 +35,19 @@
 		form && (form.action === 'recompute' || !('values' in form || 'id' in form)) ? form.message : ''
 	);
 
+	// what the edit dialog shows: what was just refused, else the phrase as stored
+	const editValues = $derived(
+		form?.action === 'update' && 'values' in form && form.values
+			? { override: form.values.override, isActive: form.values.isActive }
+			: {
+					override: editing?.override ? fmtWeight(editing.override) : '',
+					isActive: editing?.isActive ?? true
+				}
+	);
+
 	function openEdit(k: Keyword) {
 		editing = k;
+		editMode = k.override ? 'manual' : 'auto';
 		form = null;
 		editDialog?.showModal();
 	}
@@ -71,8 +83,8 @@
 	<div>
 		<h1>Tanda bahaya</h1>
 		<p class="lead">
-			Kata yang dicari di setiap lowongan yang dicek. Bobotnya dihitung dari laporan setiap jam;
-			kamu bisa mengatur bobot sendiri atau mematikan sebuah kata.
+			Kata yang dicari di setiap lowongan yang dicek. Makin tinggi bobotnya, makin kuat kata itu
+			mendorong saran ke Tunda dulu. Bobot dihitung otomatis dari laporan setiap jam.
 		</p>
 	</div>
 	<div class="actions">
@@ -120,8 +132,8 @@
 </form>
 
 <div class="legend">
-	<span><i class="k-learned"></i>Bobot dari laporan</span>
-	<span><i class="k-set"></i>Bobot yang diatur tim, ini yang dipakai</span>
+	<span><i class="k-learned"></i>Bobot otomatis dari laporan</span>
+	<span><i class="k-set"></i>Bobot yang diatur sendiri, ini yang dipakai</span>
 	<span><i class="k-zone"></i>Di bawah 0,9 sebuah kata sendirian masih bisa Boleh lanjut</span>
 	<span><i class="k-cap"></i>Bobot 3 cukup sendirian untuk Tunda dulu</span>
 </div>
@@ -129,15 +141,15 @@
 {#if data.keywords.length}
 	<table class="data-table">
 		<caption class="sr-only">
-			Kata tanda bahaya. Bertanda berarti laporan tidak dibayar atau dengan tanda bahaya yang
-			dicentang.
+			Kata tanda bahaya. Laporan bermasalah berarti anggota tidak dibayar atau mencentang tanda
+			bahaya.
 		</caption>
 		<thead>
 			<tr>
 				<th scope="col">Kata</th>
 				<th scope="col">Pola</th>
-				<th scope="col" class="num">Bertanda</th>
-				<th scope="col" class="num">Lainnya</th>
+				<th scope="col" class="num">Laporan bermasalah</th>
+				<th scope="col" class="num">Laporan lain</th>
 				<th scope="col">Bobot</th>
 				<th scope="col"><span class="sr-only">Ubah</span></th>
 			</tr>
@@ -150,11 +162,18 @@
 						{#if !k.isActive}<span class="tag off">Tidak aktif</span>{/if}
 					</td>
 					<td data-label="Pola" class="muted">{patternLabel(k.pattern)}</td>
-					<td data-label="Bertanda" class="num">{k.badHits}</td>
-					<td data-label="Lainnya" class="num">{k.otherHits}</td>
+					<td data-label="Laporan bermasalah" class="num">{k.badHits}</td>
+					<td data-label="Laporan lain" class="num">{k.otherHits}</td>
 					<td data-label="Bobot"><WeightScale {k} /></td>
 					<td class="action-cell">
-						<button class="row-btn" type="button" onclick={() => openEdit(k)}>Ubah bobot</button>
+						<button
+							class="row-btn"
+							type="button"
+							aria-label="Ubah kata {k.phrase}"
+							onclick={() => openEdit(k)}
+						>
+							Ubah
+						</button>
 					</td>
 				</tr>
 			{/each}
@@ -170,52 +189,89 @@
 	<p class="aside-note">Belum ada kata. Tambah kata pertama, atau jalankan seed di API Server.</p>
 {/if}
 <p class="aside-note">
-	Bertanda: laporan tidak dibayar, atau dengan tanda bahaya yang dicentang. Hanya laporan yang
+	Laporan bermasalah: anggota tidak dibayar, atau mencentang tanda bahaya. Hanya laporan yang
 	dihitung, satu laporan per pelapor per platform.
 	{#if data.weightsAt}Terakhir dihitung {fmtDateTime(data.weightsAt)}.{/if}
 </p>
 
 <dialog id="edit" bind:this={editDialog} aria-labelledby="edit-title">
 	{#if editing}
-		{@const v =
-			form?.action === 'update' && 'values' in form && form.values
-				? form.values
-				: {
-						override: editing.override ? fmtWeight(editing.override) : '',
-						isActive: editing.isActive
-					}}
-		<h2 id="edit-title">Ubah bobot</h2>
+		{@const learned = editing.badHits + editing.otherHits > 0}
+		<h2 id="edit-title">Ubah kata “{editing.phrase}”</h2>
 		<p class="help">
-			Kata <b class="phrase">{editing.phrase}</b>, bobot dari laporan {fmtWeight(editing.weight)}.
+			Bobot menentukan seberapa kuat kata ini mendorong hasil cek ke Tunda dulu. Makin tinggi
+			bobotnya, makin hati-hati saran untuk anggota.
 		</p>
 		<form method="post" action="?/update" use:enhance={submit('update')}>
 			<input type="hidden" name="id" value={editing.id} />
-			<div class="field">
-				<label for="e-bobot">Bobot yang dipakai</label>
-				<p class="field__error" id="e-bobot-error">{editErrors?.weight_override ?? ''}</p>
-				<input
-					class="input"
-					id="e-bobot"
-					name="weight_override"
-					inputmode="decimal"
-					autocomplete="off"
-					placeholder="Dari laporan"
-					value={v.override}
-					aria-invalid={editErrors?.weight_override ? 'true' : undefined}
-					aria-describedby="e-bobot-error e-bobot-help"
-				/>
-				<p class="help" id="e-bobot-help">
-					Antara 0,1 dan 3. Kosongkan untuk kembali memakai bobot dari laporan.
+			<input type="hidden" name="phrase" value={editing.phrase} />
+			<fieldset class="field">
+				<legend class="label">Bobot yang dipakai saat cek</legend>
+				<div class="choices">
+					<label class="choice">
+						<input type="radio" name="mode" value="auto" bind:group={editMode} />
+						<span>
+							<b>Otomatis dari laporan, sekarang {fmtWeight(editing.weight)}</b>
+							<small>
+								{#if learned}
+									Dihitung ulang setiap jam dari laporan anggota. Pilihan ini yang disarankan.
+								{:else}
+									Belum ada laporan yang memuat kata ini, jadi masih bobot awal. Angkanya berubah
+									sendiri begitu laporan masuk.
+								{/if}
+							</small>
+						</span>
+					</label>
+					<label class="choice">
+						<input type="radio" name="mode" value="manual" bind:group={editMode} />
+						<span>
+							<b>Atur sendiri</b>
+							<small>
+								Pakai kalau kamu yakin hitungan otomatis kurang tepat. Angkamu tidak berubah sendiri
+								sampai kamu kembali ke otomatis.
+							</small>
+						</span>
+					</label>
+				</div>
+			</fieldset>
+			{#if editMode === 'manual'}
+				<div class="field">
+					<label for="e-bobot">Bobot pilihanmu, dari 0,1 sampai 3</label>
+					<p class="field__error" id="e-bobot-error">{editErrors?.weight_override ?? ''}</p>
+					<input
+						class="input"
+						id="e-bobot"
+						name="weight_override"
+						inputmode="decimal"
+						autocomplete="off"
+						placeholder="contoh: 2,5"
+						value={editValues.override}
+						aria-invalid={editErrors?.weight_override ? 'true' : undefined}
+						aria-describedby="e-bobot-error e-bobot-guide"
+					/>
+					<ul class="weight-guide" id="e-bobot-guide">
+						<li><b>1</b> belum tentu tanda bahaya</li>
+						<li><b>2</b> tanda bahaya; bersama tanda lain bisa jadi Tunda dulu</li>
+						<li><b>3</b> cukup sendirian untuk Tunda dulu</li>
+					</ul>
+				</div>
+			{/if}
+			<fieldset class="field">
+				<legend class="label">Dicari saat cek?</legend>
+				<label class="check">
+					<input type="checkbox" name="is_active" checked={editValues.isActive} />
+					Ya, cari kata ini di setiap lowongan yang dicek
+				</label>
+				<p class="help">
+					Hilangkan centang kalau kata ini terlalu sering muncul di lowongan biasa. Katanya tidak
+					dihapus dan bisa dinyalakan lagi kapan saja.
 				</p>
-			</div>
-			<label class="check">
-				<input type="checkbox" name="is_active" checked={v.isActive} /> Aktif, dicari saat memeriksa lowongan
-			</label>
+			</fieldset>
 			{#if editFailed}<p class="field__error">{editFailed}</p>{/if}
 			<div class="row">
 				<button class="btn ghost" type="button" onclick={() => editDialog?.close()}>Batal</button>
 				<button class="btn" type="submit" aria-busy={busy === 'update' ? 'true' : undefined}>
-					Simpan bobot
+					Simpan perubahan
 				</button>
 			</div>
 		</form>

@@ -915,7 +915,11 @@
 
 	/* ---------- Dialog ---------- */
 	dialog {
-		width: min(460px, calc(100vw - 2 * var(--gutter)));
+		/* Tailwind's preflight zeroes every margin; a modal dialog is centred by auto margins */
+		margin: auto;
+		max-height: calc(100dvh - 2 * var(--gutter));
+		overflow-y: auto;
+		width: min(480px, calc(100vw - 2 * var(--gutter)));
 		padding: 1.5rem;
 		background: var(--color-panel);
 		color: var(--color-ink);
@@ -1209,5 +1213,19 @@
 	}
 	.status:not(:has(*)):empty {
 		display: none;
+	}
+
+	.weight-guide {
+		margin: 0.2rem 0 0;
+		padding: 0;
+		list-style: none;
+		display: grid;
+		gap: 0.2rem;
+		font-size: 0.76rem;
+		color: var(--color-faint);
+	}
+	.weight-guide b {
+		color: var(--color-muted);
+		font-weight: 500;
 	}
 }

@@ -34,7 +34,7 @@
       <div class="page-head enter">
         <div>
           <h1>Tanda bahaya</h1>
-          <p class="lead">Kata yang dicari di setiap lowongan yang dicek. Bobotnya dihitung dari laporan setiap jam; kamu bisa mengatur bobot sendiri atau mematikan sebuah kata.</p>
+          <p class="lead">Kata yang dicari di setiap lowongan yang dicek. Makin tinggi bobotnya, makin kuat kata itu mendorong saran ke Tunda dulu. Bobot dihitung otomatis dari laporan setiap jam.</p>
         </div>
         <div class="actions">
           <button class="btn ghost" type="button" data-open="add">Tambah kata</button>
@@ -60,141 +60,156 @@
       </form>
 
       <div class="legend">
-        <span><i class="k-learned"></i>Bobot dari laporan</span>
-        <span><i class="k-set"></i>Bobot yang diatur tim, ini yang dipakai</span>
+        <span><i class="k-learned"></i>Bobot otomatis dari laporan</span>
+        <span><i class="k-set"></i>Bobot yang diatur sendiri, ini yang dipakai</span>
         <span><i class="k-zone"></i>Di bawah 0,9 sebuah kata sendirian masih bisa Boleh lanjut</span>
         <span><i class="k-cap"></i>Bobot 3 cukup sendirian untuk Tunda dulu</span>
       </div>
 
       <table class="table">
-        <caption class="sr-only">Kata tanda bahaya. Bertanda berarti laporan tidak dibayar atau dengan tanda bahaya yang dicentang.</caption>
+        <caption class="sr-only">Kata tanda bahaya. Laporan bermasalah berarti anggota tidak dibayar atau mencentang tanda bahaya.</caption>
         <thead>
-          <tr><th scope="col">Kata</th><th scope="col">Pola</th><th scope="col" class="num">Bertanda</th><th scope="col" class="num">Lainnya</th><th scope="col">Bobot</th><th scope="col"><span class="sr-only">Ubah</span></th></tr>
+          <tr><th scope="col">Kata</th><th scope="col">Pola</th><th scope="col" class="num">Laporan bermasalah</th><th scope="col" class="num">Laporan lain</th><th scope="col">Bobot</th><th scope="col"><span class="sr-only">Ubah</span></th></tr>
         </thead>
         <tbody>
           <tr>
             <td class="lead-cell"><span class="phrase">biaya pendaftaran</span></td>
             <td data-label="Pola" class="muted">Bayar dulu</td>
-            <td data-label="Bertanda" class="num">13</td>
-            <td data-label="Lainnya" class="num">2</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,5 dari 3"><span class="scale__mark" style="--w: 2.5"></span></div><span class="scale__value">2,5<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="biaya pendaftaran" data-override="" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">13</td>
+            <td data-label="Laporan lain" class="num">2</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,5 dari 3"><span class="scale__mark" style="--w: 2.5"></span></div><span class="scale__value">2,5<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="biaya pendaftaran" data-override="" data-auto="2,5" data-active="true" aria-label="Ubah kata biaya pendaftaran">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">registration fee</span></td>
             <td data-label="Pola" class="muted">Bayar dulu</td>
-            <td data-label="Bertanda" class="num">9</td>
-            <td data-label="Lainnya" class="num">1</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,5 dari 3"><span class="scale__mark" style="--w: 2.5"></span></div><span class="scale__value">2,5<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="registration fee" data-override="" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">9</td>
+            <td data-label="Laporan lain" class="num">1</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,5 dari 3"><span class="scale__mark" style="--w: 2.5"></span></div><span class="scale__value">2,5<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="registration fee" data-override="" data-auto="2,5" data-active="true" aria-label="Ubah kata registration fee">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">deposit</span></td>
             <td data-label="Pola" class="muted">Bayar dulu</td>
-            <td data-label="Bertanda" class="num">2</td>
-            <td data-label="Lainnya" class="num">6</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 0,9 dari 3"><span class="scale__mark" style="--w: 0.9"></span></div><span class="scale__value">0,9<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="deposit" data-override="" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">2</td>
+            <td data-label="Laporan lain" class="num">6</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 0,9 dari 3"><span class="scale__mark" style="--w: 0.9"></span></div><span class="scale__value">0,9<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="deposit" data-override="" data-auto="0,9" data-active="true" aria-label="Ubah kata deposit">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">telegram</span></td>
             <td data-label="Pola" class="muted">Hanya chat</td>
-            <td data-label="Bertanda" class="num">11</td>
-            <td data-label="Lainnya" class="num">5</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,0 dari 3"><span class="scale__mark" style="--w: 2.0"></span></div><span class="scale__value">2,0<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="telegram" data-override="" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">11</td>
+            <td data-label="Laporan lain" class="num">5</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,0 dari 3"><span class="scale__mark" style="--w: 2.0"></span></div><span class="scale__value">2,0<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="telegram" data-override="" data-auto="2,0" data-active="true" aria-label="Ubah kata telegram">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">whatsapp only</span></td>
             <td data-label="Pola" class="muted">Hanya chat</td>
-            <td data-label="Bertanda" class="num">4</td>
-            <td data-label="Lainnya" class="num">0</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,5 dari 3"><span class="scale__mark" style="--w: 2.5"></span></div><span class="scale__value">2,5<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="whatsapp only" data-override="" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">4</td>
+            <td data-label="Laporan lain" class="num">0</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,5 dari 3"><span class="scale__mark" style="--w: 2.5"></span></div><span class="scale__value">2,5<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="whatsapp only" data-override="" data-auto="2,5" data-active="true" aria-label="Ubah kata whatsapp only">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">@gmail.com</span></td>
             <td data-label="Pola" class="muted">Email gratis</td>
-            <td data-label="Bertanda" class="num">6</td>
-            <td data-label="Lainnya" class="num">9</td>
-            <td data-label="Bobot"><div class="scale has-set"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,0 dari 3"><span class="scale__mark" style="--w: 1.2"></span><span class="scale__mark set" style="--w: 2.0"></span></div><span class="scale__value">2,0<small>diatur tim, dari laporan 1,2</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="@gmail.com" data-override="2,0" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">6</td>
+            <td data-label="Laporan lain" class="num">9</td>
+            <td data-label="Bobot"><div class="scale has-set"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,0 dari 3"><span class="scale__mark" style="--w: 1.2"></span><span class="scale__mark set" style="--w: 2.0"></span></div><span class="scale__value">2,0<small>diatur sendiri, otomatis 1,2</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="@gmail.com" data-override="2,0" data-auto="1,2" data-active="true" aria-label="Ubah kata @gmail.com">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">kode otp</span></td>
             <td data-label="Pola" class="muted">Data sensitif</td>
-            <td data-label="Bertanda" class="num">0</td>
-            <td data-label="Lainnya" class="num">0</td>
+            <td data-label="Laporan bermasalah" class="num">0</td>
+            <td data-label="Laporan lain" class="num">0</td>
             <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,0 dari 3"><span class="scale__mark" style="--w: 2.0"></span></div><span class="scale__value">2,0<small>awal, belum ada laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="kode otp" data-override="" data-active="true">Ubah bobot</button></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="kode otp" data-override="" data-auto="2,0" data-active="true" aria-label="Ubah kata kode otp">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">clone the repo</span></td>
             <td data-label="Pola" class="muted">Jalankan kode</td>
-            <td data-label="Bertanda" class="num">3</td>
-            <td data-label="Lainnya" class="num">0</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,4 dari 3"><span class="scale__mark" style="--w: 2.4"></span></div><span class="scale__value">2,4<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="clone the repo" data-override="" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">3</td>
+            <td data-label="Laporan lain" class="num">0</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,4 dari 3"><span class="scale__mark" style="--w: 2.4"></span></div><span class="scale__value">2,4<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="clone the repo" data-override="" data-auto="2,4" data-active="true" aria-label="Ubah kata clone the repo">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">npm install</span></td>
             <td data-label="Pola" class="muted">Jalankan kode</td>
-            <td data-label="Bertanda" class="num">0</td>
-            <td data-label="Lainnya" class="num">4</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 0,5 dari 3"><span class="scale__mark" style="--w: 0.5"></span></div><span class="scale__value">0,5<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="npm install" data-override="" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">0</td>
+            <td data-label="Laporan lain" class="num">4</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 0,5 dari 3"><span class="scale__mark" style="--w: 0.5"></span></div><span class="scale__value">0,5<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="npm install" data-override="" data-auto="0,5" data-active="true" aria-label="Ubah kata npm install">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">decide today</span></td>
             <td data-label="Pola" class="muted">Didesak</td>
-            <td data-label="Bertanda" class="num">5</td>
-            <td data-label="Lainnya" class="num">1</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,3 dari 3"><span class="scale__mark" style="--w: 2.3"></span></div><span class="scale__value">2,3<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="decide today" data-override="" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">5</td>
+            <td data-label="Laporan lain" class="num">1</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,3 dari 3"><span class="scale__mark" style="--w: 2.3"></span></div><span class="scale__value">2,3<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="decide today" data-override="" data-auto="2,3" data-active="true" aria-label="Ubah kata decide today">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">passive income</span></td>
             <td data-label="Pola" class="muted">Bayaran tak wajar</td>
-            <td data-label="Bertanda" class="num">2</td>
-            <td data-label="Lainnya" class="num">1</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 1,8 dari 3"><span class="scale__mark" style="--w: 1.8"></span></div><span class="scale__value">1,8<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="passive income" data-override="" data-active="true">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">2</td>
+            <td data-label="Laporan lain" class="num">1</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 1,8 dari 3"><span class="scale__mark" style="--w: 1.8"></span></div><span class="scale__value">1,8<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="passive income" data-override="" data-auto="1,8" data-active="true" aria-label="Ubah kata passive income">Ubah</button></td>
           </tr>
           <tr class="is-off">
             <td class="lead-cell"><span class="phrase">joki</span> <span class="tag off">Tidak aktif</span></td>
             <td data-label="Pola" class="muted">Akun dijual</td>
-            <td data-label="Bertanda" class="num">1</td>
-            <td data-label="Lainnya" class="num">0</td>
-            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,0 dari 3"><span class="scale__mark" style="--w: 2.0"></span></div><span class="scale__value">2,0<small>dari laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="joki" data-override="" data-active="false">Ubah bobot</button></td>
+            <td data-label="Laporan bermasalah" class="num">1</td>
+            <td data-label="Laporan lain" class="num">0</td>
+            <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 2,0 dari 3"><span class="scale__mark" style="--w: 2.0"></span></div><span class="scale__value">2,0<small>otomatis dari laporan</small></span></div></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="joki" data-override="" data-auto="2,0" data-active="false" aria-label="Ubah kata joki">Ubah</button></td>
           </tr>
           <tr>
             <td class="lead-cell"><span class="phrase">tugas ringan</span></td>
             <td data-label="Pola" class="muted">Tugas tak jelas</td>
-            <td data-label="Bertanda" class="num">0</td>
-            <td data-label="Lainnya" class="num">0</td>
+            <td data-label="Laporan bermasalah" class="num">0</td>
+            <td data-label="Laporan lain" class="num">0</td>
             <td data-label="Bobot"><div class="scale"><div class="scale__track" role="img" aria-label="Bobot dipakai 1,0 dari 3"><span class="scale__mark" style="--w: 1.0"></span></div><span class="scale__value">1,0<small>awal, belum ada laporan</small></span></div></td>
-            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="tugas ringan" data-override="" data-active="true">Ubah bobot</button></td>
+            <td class="action-cell"><button class="row-btn" type="button" data-edit data-phrase="tugas ringan" data-override="" data-auto="1,0" data-active="true" aria-label="Ubah kata tugas ringan">Ubah</button></td>
           </tr>
         </tbody>
       </table>
-      <p class="aside-note">Bertanda: laporan tidak dibayar, atau dengan tanda bahaya yang dicentang. Hanya laporan yang dihitung, satu laporan per pelapor per platform. Terakhir dihitung 28 Nov 2026, 10.00 WIB.</p>
+      <p class="aside-note">Laporan bermasalah: anggota tidak dibayar, atau mencentang tanda bahaya. Hanya laporan yang dihitung, satu laporan per pelapor per platform. Terakhir dihitung 28 Nov 2026, 10.00 WIB.</p>
     </div>
   </main>
 
   <dialog id="edit" aria-labelledby="edit-title">
-    <h2 id="edit-title">Ubah bobot</h2>
-    <p class="help">Kata <b class="phrase" id="edit-phrase"></b></p>
+    <h2 id="edit-title">Ubah kata <span id="edit-phrase"></span></h2>
+    <p class="help">Bobot menentukan seberapa kuat kata ini mendorong hasil cek ke Tunda dulu. Makin tinggi bobotnya, makin hati-hati saran untuk anggota.</p>
     <form method="dialog">
-      <div class="field">
-        <label for="e-bobot">Bobot yang dipakai</label>
-        <input class="input" id="e-bobot" name="weight_override" type="number" min="0" max="3" step="0.1" inputmode="decimal" placeholder="Dari laporan">
-        <p class="help">Antara 0,1 dan 3. Kosongkan untuk kembali memakai bobot dari laporan.</p>
+      <fieldset class="field">
+        <legend class="label">Bobot yang dipakai saat cek</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="mode" value="auto" id="e-auto"><span><b>Otomatis dari laporan, sekarang <span id="edit-auto"></span></b><small>Dihitung ulang setiap jam dari laporan anggota. Pilihan ini yang disarankan.</small></span></label>
+          <label class="choice"><input type="radio" name="mode" value="manual" id="e-manual"><span><b>Atur sendiri</b><small>Pakai kalau kamu yakin hitungan otomatis kurang tepat. Angkamu tidak berubah sendiri sampai kamu kembali ke otomatis.</small></span></label>
+        </div>
+      </fieldset>
+      <div class="field" id="e-manual-field" hidden>
+        <label for="e-bobot">Bobot pilihanmu, dari 0,1 sampai 3</label>
+        <input class="input" id="e-bobot" name="weight_override" inputmode="decimal" autocomplete="off" placeholder="contoh: 2,5" aria-describedby="e-bobot-guide">
+        <ul class="weight-guide" id="e-bobot-guide">
+          <li><b>1</b> belum tentu tanda bahaya</li>
+          <li><b>2</b> tanda bahaya; bersama tanda lain bisa jadi Tunda dulu</li>
+          <li><b>3</b> cukup sendirian untuk Tunda dulu</li>
+        </ul>
       </div>
-      <label class="check"><input type="checkbox" id="e-aktif" name="is_active"> Aktif, dicari saat memeriksa lowongan</label>
+      <fieldset class="field">
+        <legend class="label">Dicari saat cek?</legend>
+        <label class="check"><input type="checkbox" id="e-aktif" name="is_active"> Ya, cari kata ini di setiap lowongan yang dicek</label>
+        <p class="help">Hilangkan centang kalau kata ini terlalu sering muncul di lowongan biasa. Katanya tidak dihapus dan bisa dinyalakan lagi kapan saja.</p>
+      </fieldset>
       <div class="row">
         <button class="btn ghost" type="button" data-close>Batal</button>
-        <button class="btn" type="submit">Simpan bobot</button>
+        <button class="btn" type="submit">Simpan perubahan</button>
       </div>
     </form>
   </dialog>
@@ -237,10 +252,16 @@
     // mock only: the real panel uses form actions
     const edit = document.getElementById('edit');
     document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
-      document.getElementById('edit-phrase').textContent = b.dataset.phrase;
-      document.getElementById('e-bobot').value = b.dataset.override.replace(',', '.');
+      document.getElementById('edit-phrase').textContent = '“' + b.dataset.phrase + '”';
+      document.getElementById('edit-auto').textContent = b.dataset.auto;
+      document.getElementById('e-bobot').value = b.dataset.override;
+      document.getElementById(b.dataset.override ? 'e-manual' : 'e-auto').checked = true;
+      document.getElementById('e-manual-field').hidden = !b.dataset.override;
       document.getElementById('e-aktif').checked = b.dataset.active === 'true';
       edit.showModal();
+    }));
+    document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => {
+      document.getElementById('e-manual-field').hidden = !document.getElementById('e-manual').checked;
     }));
     document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.open).showModal()));
     document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
