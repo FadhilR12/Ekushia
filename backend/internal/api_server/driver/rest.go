@@ -2,6 +2,7 @@ package driver
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/ghazlabs/ekushia/backend/internal/api_server/core"
 	pbcore "github.com/pocketbase/pocketbase/core"
@@ -91,4 +92,24 @@ func (a *API) serveReport(e *pbcore.RequestEvent) error {
 		return toApiError(err)
 	}
 	return e.JSON(http.StatusCreated, map[string]any{})
+}
+
+type recomputeRespBody struct {
+	Keywords int    `json:"keywords"`
+	Learned  int    `json:"learned"`
+	At       string `json:"at"`
+}
+
+// serveRecomputeWeights handles POST /api/admin/weights/recompute, the admin
+// panel's "Hitung ulang bobot".
+func (a *API) serveRecomputeWeights(e *pbcore.RequestEvent) error {
+	res, err := a.Service.RecomputeWeights(e.Request.Context())
+	if err != nil {
+		return toApiError(err)
+	}
+	return e.JSON(http.StatusOK, recomputeRespBody{
+		Keywords: res.Keywords,
+		Learned:  res.Learned,
+		At:       res.At.UTC().Format(time.RFC3339),
+	})
 }

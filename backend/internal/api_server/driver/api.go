@@ -11,6 +11,7 @@ import (
 	_ "github.com/ghazlabs/ekushia/backend/internal/api_server/driver/migrations"
 	"github.com/ghazlabs/ekushia/backend/internal/shared/utils"
 	"github.com/pocketbase/pocketbase"
+	"github.com/pocketbase/pocketbase/apis"
 	pbcore "github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/plugins/migratecmd"
 )
@@ -20,8 +21,9 @@ import (
 const migrationsDir = "internal/api_server/driver/migrations"
 
 // API drives the core service from PocketBase: the public check and report
-// routes, and the contact cleanup. No
-// collection is publicly readable; the team uses the PocketBase dashboard.
+// routes, the admin panel's hooks and recompute route, and the jobs. No
+// collection is publicly readable; the team uses the admin panel, signed in
+// as an admins record.
 type API struct {
 	APIConfig
 }
@@ -69,7 +71,20 @@ func (a *API) bind(app pbcore.App) {
 	app.OnServe().BindFunc(func(se *pbcore.ServeEvent) error {
 		se.Router.POST("/api/check", a.serveCheck)
 		se.Router.POST("/api/reports", a.serveReport)
+		se.Router.POST("/api/admin/weights/recompute", a.serveRecomputeWeights).
+			Bind(apis.RequireAuth(collectionAdmins))
 		return se.Next()
+	})
+
+	a.bindAdminHooks(app)
+
+	// the weights are learned from the counted reports every hour (PRD,
+	// Weight from frequency), and after each admin edit that changes them
+	app.Cron().MustAdd("recompute_weights", "0 * * * *", func() {
+		_, err := a.Service.RecomputeWeights(context.Background())
+		if err != nil {
+			app.Logger().Error("failed to recompute the keyword weights", "err", err)
+		}
 	})
 
 	// contacts are deleted 90 days after the report, checked daily (UTC)

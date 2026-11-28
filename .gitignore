@@ -12,7 +12,8 @@ coverage.out
 # Node / SvelteKit
 node_modules/
 .svelte-kit/
-build/
+# SvelteKit output only; deploy/build/ holds the Dockerfiles
+/frontend/*/build/
 .env
 .env.*
 !.env.example

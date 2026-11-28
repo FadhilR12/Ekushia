@@ -13,6 +13,9 @@ test:
 
 # the API Server without Docker, on :7988 with the seed data
 dev-api: export REPORTER_SALT ?= local-dev-salt
+# the first admin of the admin panel, created once by the admins migration
+dev-api: export ADMIN_EMAIL ?= admin@ekushia.example
+dev-api: export ADMIN_PASS ?= admin1234567
 dev-api:
 	cd backend && go run ./cmd/api_server migrate up && go run ./cmd/api_server seed && go run ./cmd/api_server serve --http=127.0.0.1:7988
 

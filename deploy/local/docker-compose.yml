@@ -8,6 +8,9 @@ services:
     environment:
       - SUPERUSER_EMAIL=admin@ekushia.example
       - SUPERUSER_PASS=admin1234567
+      # the first admin of the admin panel
+      - ADMIN_EMAIL=admin@ekushia.example
+      - ADMIN_PASS=admin1234567
       - SEED_DATA=true
       # salts the hash that counts one reporter once; use a long random value in production
       - REPORTER_SALT=local-dev-salt
