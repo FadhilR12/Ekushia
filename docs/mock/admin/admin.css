@@ -387,7 +387,7 @@ tr.is-off .scale__mark { background: var(--faint); }
 
 .phrase { font-weight: 500; overflow-wrap: anywhere; }
 .row-btn {
-  min-height: 44px; padding: 0 0.9rem;
+  min-height: 44px; white-space: nowrap; padding: 0 0.9rem;
   background: none; border: 1px solid var(--line-strong); border-radius: 999px;
   font-size: 0.78rem; color: var(--text); cursor: pointer;
   transition: border-color .15s, transform .15s;

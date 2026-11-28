@@ -1,0 +1,118 @@
+import { fail } from '@sveltejs/kit';
+import { ClientResponseError } from 'pocketbase';
+import { isPattern, SEVERITIES } from '$lib/labels';
+import {
+	createKeyword,
+	listKeywords,
+	recomputeWeights,
+	updateKeyword,
+	fail as pageFail
+} from '$lib/server/data';
+import type { Actions, PageServerLoad } from './$types';
+
+export const load: PageServerLoad = async ({ locals, url }) => {
+	const filter = {
+		pattern: url.searchParams.get('pola') ?? '',
+		active: url.searchParams.get('aktif') ?? '',
+		q: (url.searchParams.get('kata') ?? '').trim().slice(0, 120)
+	};
+	return { filter, ...(await listKeywords(locals.pb, filter)) };
+};
+
+const MSG_UNREACHABLE = 'API Server tidak bisa dihubungi. Coba lagi sebentar lagi.';
+
+// parseWeight reads "2,5" or "2.5"; empty means no override (0)
+function parseWeight(raw: string): number | null {
+	const s = raw.trim().replace(',', '.');
+	if (s === '') return 0;
+	if (!/^\d(\.\d)?$/.test(s)) return null;
+	const n = Number(s);
+	return n >= 0 && n <= 3 ? n : null;
+}
+
+export const actions: Actions = {
+	update: async ({ locals, request }) => {
+		const data = await request.formData();
+		const id = String(data.get('id') ?? '');
+		const raw = String(data.get('weight_override') ?? '');
+		const isActive = data.get('is_active') === 'on';
+		const override = parseWeight(raw);
+		if (override === null) {
+			return fail(400, {
+				action: 'update' as const,
+				id,
+				values: { override: raw, isActive },
+				errors: {
+					weight_override:
+						'Isi angka 0,1 sampai 3 dengan satu angka di belakang koma, atau kosongkan.'
+				}
+			});
+		}
+		try {
+			await updateKeyword(locals.pb, id, { override, isActive });
+		} catch (err) {
+			if (err instanceof ClientResponseError && err.status === 404)
+				pageFail(err, 'Kata tidak ditemukan.');
+			return fail(503, { action: 'update' as const, id, message: MSG_UNREACHABLE });
+		}
+		return { action: 'update' as const, message: 'Bobot disimpan.' };
+	},
+
+	create: async ({ locals, request }) => {
+		const data = await request.formData();
+		const values = {
+			phrase: String(data.get('phrase') ?? '')
+				.trim()
+				.toLowerCase(),
+			pattern: String(data.get('pattern') ?? ''),
+			weight: String(data.get('weight') ?? ''),
+			source: String(data.get('source') ?? '').trim()
+		};
+		const errors: Partial<Record<keyof typeof values, string>> = {};
+		if (values.phrase.length < 2) errors.phrase = 'Isi katanya, paling sedikit 2 huruf.';
+		else if (values.phrase.length > 120) errors.phrase = 'Paling banyak 120 huruf.';
+		if (!isPattern(values.pattern)) errors.pattern = 'Pilih polanya.';
+		const weight = Number(values.weight);
+		if (!SEVERITIES.some((s) => s.weight === weight)) errors.weight = 'Pilih tingkat bahayanya.';
+		if (values.source.length > 200) errors.source = 'Paling banyak 200 huruf.';
+		if (Object.keys(errors).length) return fail(400, { action: 'create' as const, values, errors });
+
+		try {
+			await createKeyword(locals.pb, { ...values, weight });
+		} catch (err) {
+			if (err instanceof ClientResponseError && err.status === 400) {
+				const taken = err.response?.data?.phrase?.code === 'validation_not_unique';
+				return fail(400, {
+					action: 'create' as const,
+					values,
+					errors: {
+						phrase: taken
+							? 'Kata ini sudah ada di daftar.'
+							: 'Kata ini tidak bisa disimpan. Periksa lagi isinya.'
+					}
+				});
+			}
+			return fail(503, { action: 'create' as const, values, message: MSG_UNREACHABLE });
+		}
+		return { action: 'create' as const, message: `Kata “${values.phrase}” ditambahkan.` };
+	},
+
+	recompute: async ({ locals }) => {
+		try {
+			const res = await recomputeWeights(locals.pb);
+			return {
+				action: 'recompute' as const,
+				message: `Bobot dihitung ulang: ${res.keywords} kata, ${res.learned} di antaranya dari laporan.`
+			};
+		} catch (err) {
+			if (err instanceof ClientResponseError && err.status === 429) {
+				return fail(429, {
+					action: 'recompute' as const,
+					error: true,
+					message: 'Bobot baru saja dihitung ulang beberapa kali. Tunggu semenit lalu coba lagi.'
+				});
+			}
+			return fail(503, { action: 'recompute' as const, error: true, message: MSG_UNREACHABLE });
+		}
+	}
+};

@@ -1,9 +1,9 @@
-.PHONY: run stop test dev-api dev-web
+.PHONY: run stop test dev-api dev-web dev-admin
 
-# runs the API Server and the public web locally with the seed data
+# runs the API Server, the public web and the admin panel locally with the seed data
 run:
 	-docker compose -p ekushia_local -f ./deploy/local/docker-compose.yml down
-	docker compose -p ekushia_local -f ./deploy/local/docker-compose.yml up --build --attach api_server --attach public_web
+	docker compose -p ekushia_local -f ./deploy/local/docker-compose.yml up --build --attach api_server --attach public_web --attach admin_panel
 
 stop:
 	docker compose -p ekushia_local -f ./deploy/local/docker-compose.yml down
@@ -22,3 +22,7 @@ dev-api:
 # the public web dev server, against dev-api
 dev-web:
 	cd frontend/public_web && API_SERVER_URL=http://127.0.0.1:7988 npm run dev
+
+# the admin panel dev server, against dev-api; sign in with ADMIN_EMAIL / ADMIN_PASS of dev-api
+dev-admin:
+	cd frontend/admin_panel && POCKETBASE_URL=http://127.0.0.1:7988 npm run dev -- --port 7987
