@@ -86,6 +86,7 @@ const parse = (pbDate: string) => new Date(pbDate.replace(' ', 'T'));
 export const fmtDateTime = (pbDate: string) =>
 	pbDate ? `${DATE_TIME.format(parse(pbDate))} WIB` : '';
 export const fmtDate = (d: Date) => DATE.format(d);
+export const fmtDay = (pbDate: string) => (pbDate ? DATE.format(parse(pbDate)) : '');
 
 export const fmtInt = (n: number) => n.toLocaleString('id-ID');
 // one decimal with a comma, "2,5"

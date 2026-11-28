@@ -1228,4 +1228,71 @@
 		color: var(--color-muted);
 		font-weight: 500;
 	}
+
+	/* Tanda bahaya: two sections, sortable columns, the review dialog */
+	.section-head h2 {
+		display: flex;
+		align-items: baseline;
+		gap: 0.6rem;
+		margin-bottom: 0.3rem;
+	}
+	.section-head .count {
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		font-weight: 500;
+		color: var(--color-muted);
+		border: 1px solid var(--color-line-strong);
+		border-radius: 999px;
+		padding: 0.05rem 0.55rem;
+	}
+	.section-head .lead {
+		margin-top: 0;
+	}
+	.sort-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		min-height: 32px;
+		padding: 0;
+		background: none;
+		border: 0;
+		font: inherit;
+		color: inherit;
+		cursor: pointer;
+		transition: color 0.15s;
+	}
+	.sort-btn svg {
+		width: 14px;
+		height: 14px;
+		opacity: 0.55;
+	}
+	.sort-btn:hover,
+	.sort-btn.active {
+		color: var(--color-ink);
+	}
+	.sort-btn.active svg {
+		opacity: 1;
+		color: var(--color-accent-strong);
+	}
+	.data-table th.num .sort-btn {
+		margin-left: auto;
+	}
+	.data-table th.num {
+		text-align: right;
+	}
+	dialog .row.split-row {
+		justify-content: space-between;
+	}
+	.row-end {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.btn.ghost.danger {
+		color: var(--color-error);
+		border-color: rgba(243, 182, 168, 0.36);
+	}
+	.btn.ghost.danger:hover {
+		border-color: var(--color-error);
+	}
 }

@@ -4,7 +4,9 @@ import { isPattern, SEVERITIES } from '$lib/labels';
 import {
 	createKeyword,
 	listKeywords,
+	parseSort,
 	recomputeWeights,
+	reviewKeyword,
 	updateKeyword,
 	fail as pageFail
 } from '$lib/server/data';
@@ -14,7 +16,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const filter = {
 		pattern: url.searchParams.get('pola') ?? '',
 		active: url.searchParams.get('aktif') ?? '',
-		q: (url.searchParams.get('kata') ?? '').trim().slice(0, 120)
+		q: (url.searchParams.get('kata') ?? '').trim().slice(0, 120),
+		sortApproved: parseSort(url.searchParams.get('urut')),
+		sortPending: parseSort(url.searchParams.get('urutbaru'))
 	};
 	return { filter, ...(await listKeywords(locals.pb, filter)) };
 };
@@ -30,6 +34,17 @@ function parseWeight(raw: string): number | null {
 	return n >= 0 && n <= 3 ? n : null;
 }
 
+// readOverride reads the weight the team picked: 0 for automatic, or the
+// error to show under the field
+function readOverride(data: FormData): { override: number } | { error: string } {
+	if (data.get('mode') !== 'manual') return { override: 0 };
+	const raw = String(data.get('weight_override') ?? '');
+	if (raw.trim() === '') return { error: 'Isi angkanya, misalnya 2,5.' };
+	const n = parseWeight(raw);
+	if (n === null || n === 0) return { error: 'Isi angka dari 0,1 sampai 3, misalnya 2,5.' };
+	return { override: n };
+}
+
 export const actions: Actions = {
 	// update sets how a phrase is weighed: automatically from the reports, or
 	// a number the team picks; and whether checks look for it at all
@@ -42,25 +57,16 @@ export const actions: Actions = {
 		const isActive = data.get('is_active') === 'on';
 		const values = { mode, override: raw, isActive };
 
-		let override = 0;
-		if (mode === 'manual') {
-			const n = parseWeight(raw);
-			const error =
-				raw.trim() === ''
-					? 'Isi angkanya, misalnya 2,5.'
-					: n === null || n === 0
-						? 'Isi angka dari 0,1 sampai 3, misalnya 2,5.'
-						: '';
-			if (error) {
-				return fail(400, {
-					action: 'update' as const,
-					id,
-					values,
-					errors: { weight_override: error }
-				});
-			}
-			override = n as number;
+		const w = readOverride(data);
+		if ('error' in w) {
+			return fail(400, {
+				action: 'update' as const,
+				id,
+				values,
+				errors: { weight_override: w.error }
+			});
 		}
+		const override = w.override;
 		try {
 			await updateKeyword(locals.pb, id, { override, isActive });
 		} catch (err) {
@@ -113,12 +119,64 @@ export const actions: Actions = {
 		return { action: 'create' as const, message: `Kata “${values.phrase}” ditambahkan.` };
 	},
 
+	// approve puts a suggested phrase to use, with the pattern and the weight
+	// the team chose
+	approve: async ({ locals, request }) => {
+		const data = await request.formData();
+		const id = String(data.get('id') ?? '');
+		const phrase = String(data.get('phrase') ?? '');
+		const pattern = String(data.get('pattern') ?? '');
+		const values = {
+			mode: data.get('mode') === 'manual' ? 'manual' : 'auto',
+			override: String(data.get('weight_override') ?? ''),
+			pattern
+		};
+		const errors: Record<string, string> = {};
+		if (!isPattern(pattern)) errors.pattern = 'Pilih polanya dulu.';
+		const w = readOverride(data);
+		if ('error' in w) errors.weight_override = w.error;
+		if (Object.keys(errors).length || 'error' in w) {
+			return fail(400, { action: 'review' as const, id, values, errors });
+		}
+		try {
+			await reviewKeyword(locals.pb, id, { approve: true, pattern, override: w.override });
+		} catch (err) {
+			if (err instanceof ClientResponseError && err.status === 404)
+				pageFail(err, 'Kata tidak ditemukan.');
+			return fail(503, { action: 'review' as const, id, values, message: MSG_UNREACHABLE });
+		}
+		return {
+			action: 'review' as const,
+			message: `Kata “${phrase}” disetujui dan mulai dipakai saat cek.`
+		};
+	},
+
+	// reject turns a suggested phrase down; it is never suggested again
+	reject: async ({ locals, request }) => {
+		const data = await request.formData();
+		const id = String(data.get('id') ?? '');
+		const phrase = String(data.get('phrase') ?? '');
+		try {
+			await reviewKeyword(locals.pb, id, { approve: false });
+		} catch (err) {
+			if (err instanceof ClientResponseError && err.status === 404)
+				pageFail(err, 'Kata tidak ditemukan.');
+			return fail(503, { action: 'review' as const, id, message: MSG_UNREACHABLE });
+		}
+		return {
+			action: 'review' as const,
+			message: `Kata “${phrase}” ditolak dan tidak akan diusulkan lagi.`
+		};
+	},
+
 	recompute: async ({ locals }) => {
 		try {
 			const res = await recomputeWeights(locals.pb);
 			return {
 				action: 'recompute' as const,
-				message: `Bobot dihitung ulang: ${res.keywords} kata, ${res.learned} di antaranya dari laporan.`
+				message:
+					`Bobot dihitung ulang: ${res.keywords} kata, ${res.learned} di antaranya dari laporan.` +
+					(res.suggested ? ` ${res.suggested} kata baru masuk untuk ditinjau.` : '')
 			};
 		} catch (err) {
 			if (err instanceof ClientResponseError && err.status === 429) {

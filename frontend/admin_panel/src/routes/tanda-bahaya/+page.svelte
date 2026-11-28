@@ -2,47 +2,68 @@
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import type { SubmitFunction } from '@sveltejs/kit';
+	import SortHeader from '$lib/components/sort_header.svelte';
+	import WeightChoice from '$lib/components/weight_choice.svelte';
 	import WeightScale from '$lib/components/weight_scale.svelte';
-	import { PATTERNS, SEVERITIES, fmtDateTime, fmtWeight, patternLabel } from '$lib/labels';
-	import type { Keyword } from '$lib/server/data';
+	import {
+		PATTERNS,
+		SEVERITIES,
+		fmtDateTime,
+		fmtDay,
+		fmtInt,
+		fmtWeight,
+		patternLabel
+	} from '$lib/labels';
+	import type { Keyword, Sort } from '$lib/server/data';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 	const f = $derived(data.filter);
 	const filtered = $derived(!!(f.pattern || f.active || f.q));
+	const sortValue = (s: Sort) => (s ? `${s.key}:${s.dir}` : '');
 
 	let editDialog = $state<HTMLDialogElement>();
+	let reviewDialog = $state<HTMLDialogElement>();
 	let addDialog = $state<HTMLDialogElement>();
 	let editing = $state<Keyword | null>(null);
+	let reviewing = $state<Keyword | null>(null);
 	let editMode = $state<'auto' | 'manual'>('auto');
+	let reviewMode = $state<'auto' | 'manual'>('auto');
 	let busy = $state('');
 
 	// the errors of the dialog that was just submitted
 	type Errors = Record<string, string | undefined>;
-	const editErrors: Errors = $derived(
-		form?.action === 'update' && 'errors' in form ? (form.errors as Errors) : {}
-	);
-	const editFailed = $derived(form?.action === 'update' && 'id' in form ? form.message : '');
-	const addErrors: Errors = $derived(
-		form?.action === 'create' && 'errors' in form ? (form.errors as Errors) : {}
-	);
+	const errorsOf = (action: string): Errors =>
+		form?.action === action && 'errors' in form ? (form.errors as Errors) : {};
+	const failedOf = (action: string) =>
+		form?.action === action && 'id' in form && 'message' in form ? form.message : '';
+	const editErrors = $derived(errorsOf('update'));
+	const editFailed = $derived(failedOf('update'));
+	const reviewErrors = $derived(errorsOf('review'));
+	const reviewFailed = $derived(failedOf('review'));
+	const addErrors = $derived(errorsOf('create'));
 	const addFailed = $derived(
 		form?.action === 'create' && 'values' in form && !('errors' in form) ? form.message : ''
 	);
 	const addValues = $derived(form?.action === 'create' && 'values' in form ? form.values : null);
-	// success messages and the recompute's answer show above the table
+	// success messages and the recompute's answer show above the sections
 	const pageStatus = $derived(
 		form && (form.action === 'recompute' || !('values' in form || 'id' in form)) ? form.message : ''
 	);
 
-	// what the edit dialog shows: what was just refused, else the phrase as stored
+	// what a dialog shows: what was just refused, else the phrase as stored
 	const editValues = $derived(
-		form?.action === 'update' && 'values' in form && form.values
+		form?.action === 'update' && 'values' in form && form.values && 'isActive' in form.values
 			? { override: form.values.override, isActive: form.values.isActive }
 			: {
 					override: editing?.override ? fmtWeight(editing.override) : '',
 					isActive: editing?.isActive ?? true
 				}
+	);
+	const reviewValues = $derived(
+		form?.action === 'review' && 'values' in form && form.values && 'pattern' in form.values
+			? { override: form.values.override, pattern: form.values.pattern }
+			: { override: '', pattern: reviewing?.pattern ?? '' }
 	);
 
 	function openEdit(k: Keyword) {
@@ -50,6 +71,12 @@
 		editMode = k.override ? 'manual' : 'auto';
 		form = null;
 		editDialog?.showModal();
+	}
+	function openReview(k: Keyword) {
+		reviewing = k;
+		reviewMode = 'auto';
+		form = null;
+		reviewDialog?.showModal();
 	}
 	function openAdd() {
 		form = null;
@@ -128,75 +155,260 @@
 			value={f.q}
 		/>
 	</div>
+	{#if f.sortApproved}<input type="hidden" name="urut" value={sortValue(f.sortApproved)} />{/if}
+	{#if f.sortPending}<input type="hidden" name="urutbaru" value={sortValue(f.sortPending)} />{/if}
 	<button class="btn ghost" type="submit">Saring kata</button>
 </form>
 
-<div class="legend">
-	<span><i class="k-learned"></i>Bobot otomatis dari laporan</span>
-	<span><i class="k-set"></i>Bobot yang diatur sendiri, ini yang dipakai</span>
-	<span><i class="k-zone"></i>Di bawah 0,9 sebuah kata sendirian masih bisa Boleh lanjut</span>
-	<span><i class="k-cap"></i>Bobot 3 cukup sendirian untuk Tunda dulu</span>
-</div>
+<!-- Each section sorts through its own GET form: the filters and the other
+     section's order stay in the address. -->
+<form id="sort-pending" method="get" hidden>
+	{#if f.pattern}<input type="hidden" name="pola" value={f.pattern} />{/if}
+	{#if f.active}<input type="hidden" name="aktif" value={f.active} />{/if}
+	{#if f.q}<input type="hidden" name="kata" value={f.q} />{/if}
+	{#if f.sortApproved}<input type="hidden" name="urut" value={sortValue(f.sortApproved)} />{/if}
+</form>
+<form id="sort-approved" method="get" hidden>
+	{#if f.pattern}<input type="hidden" name="pola" value={f.pattern} />{/if}
+	{#if f.active}<input type="hidden" name="aktif" value={f.active} />{/if}
+	{#if f.q}<input type="hidden" name="kata" value={f.q} />{/if}
+	{#if f.sortPending}<input type="hidden" name="urutbaru" value={sortValue(f.sortPending)} />{/if}
+</form>
 
-{#if data.keywords.length}
-	<table class="data-table">
-		<caption class="sr-only">
-			Kata tanda bahaya. Laporan bermasalah berarti anggota tidak dibayar atau mencentang tanda
-			bahaya.
-		</caption>
-		<thead>
-			<tr>
-				<th scope="col">Kata</th>
-				<th scope="col">Pola</th>
-				<th scope="col" class="num">Laporan bermasalah</th>
-				<th scope="col" class="num">Laporan lain</th>
-				<th scope="col">Bobot</th>
-				<th scope="col"><span class="sr-only">Ubah</span></th>
-			</tr>
-		</thead>
-		<tbody>
-			{#each data.keywords as k (k.id)}
-				<tr class:is-off={!k.isActive}>
-					<td class="lead-cell">
-						<span class="phrase">{k.phrase}</span>
-						{#if !k.isActive}<span class="tag off">Tidak aktif</span>{/if}
-					</td>
-					<td data-label="Pola" class="muted">{patternLabel(k.pattern)}</td>
-					<td data-label="Laporan bermasalah" class="num">{k.badHits}</td>
-					<td data-label="Laporan lain" class="num">{k.otherHits}</td>
-					<td data-label="Bobot"><WeightScale {k} /></td>
-					<td class="action-cell">
-						<button
-							class="row-btn"
-							type="button"
-							aria-label="Ubah kata {k.phrase}"
-							onclick={() => openEdit(k)}
-						>
-							Ubah
-						</button>
-					</td>
+<section class="section" aria-labelledby="baru-title">
+	<div class="section-head">
+		<h2 id="baru-title">Baru masuk <span class="count">{fmtInt(data.pending.length)}</span></h2>
+		<p class="lead">
+			Kata yang sering muncul di pesan yang diterima anggota dalam laporan bermasalah. Belum dipakai
+			saat cek sampai kamu setujui.
+		</p>
+	</div>
+	{#if data.pending.length}
+		<table class="data-table">
+			<caption class="sr-only">Kata baru dari laporan, menunggu ditinjau</caption>
+			<thead>
+				<tr>
+					<SortHeader
+						label="Kata"
+						key="kata"
+						sort={f.sortPending}
+						param="urutbaru"
+						form="sort-pending"
+					/>
+					<th scope="col">Perkiraan pola</th>
+					<SortHeader
+						label="Laporan bermasalah"
+						key="laporan"
+						sort={f.sortPending}
+						param="urutbaru"
+						form="sort-pending"
+						num
+					/>
+					<th scope="col" class="num">Laporan lain</th>
+					<SortHeader
+						label="Masuk"
+						key="masuk"
+						sort={f.sortPending}
+						param="urutbaru"
+						form="sort-pending"
+					/>
+					<SortHeader
+						label="Bobot otomatis"
+						key="bobot"
+						sort={f.sortPending}
+						param="urutbaru"
+						form="sort-pending"
+						num
+					/>
+					<th scope="col"><span class="sr-only">Tinjau</span></th>
 				</tr>
-			{/each}
-		</tbody>
-	</table>
-{:else if filtered}
+			</thead>
+			<tbody>
+				{#each data.pending as k (k.id)}
+					<tr>
+						<td class="lead-cell"><span class="phrase">{k.phrase}</span></td>
+						<td data-label="Perkiraan pola" class="muted">
+							{k.pattern ? patternLabel(k.pattern) : 'Belum ada'}
+						</td>
+						<td data-label="Laporan bermasalah" class="num">{k.badHits}</td>
+						<td data-label="Laporan lain" class="num">{k.otherHits}</td>
+						<td data-label="Masuk" class="muted nowrap">{fmtDay(k.created)}</td>
+						<td data-label="Bobot otomatis" class="num">{fmtWeight(k.weight)}</td>
+						<td class="action-cell">
+							<button
+								class="btn"
+								type="button"
+								aria-label="Tinjau kata {k.phrase}"
+								onclick={() => openReview(k)}
+							>
+								Tinjau
+							</button>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	{:else}
+		<p class="aside-note">
+			{filtered
+				? 'Tidak ada kata baru dengan filter ini.'
+				: 'Belum ada kata baru. Kata diusulkan otomatis setiap jam dari laporan yang dihitung.'}
+		</p>
+	{/if}
+</section>
+
+<section class="section" aria-labelledby="ok-title">
+	<div class="section-head">
+		<h2 id="ok-title">Sudah disetujui <span class="count">{fmtInt(data.approved.length)}</span></h2>
+		<p class="lead">Kata yang dicari saat cek, kecuali yang tidak aktif.</p>
+	</div>
+	<div class="legend">
+		<span><i class="k-learned"></i>Bobot otomatis dari laporan</span>
+		<span><i class="k-set"></i>Bobot yang diatur sendiri, ini yang dipakai</span>
+		<span><i class="k-zone"></i>Di bawah 0,9 sebuah kata sendirian masih bisa Boleh lanjut</span>
+		<span><i class="k-cap"></i>Bobot 3 cukup sendirian untuk Tunda dulu</span>
+	</div>
+	{#if data.approved.length}
+		<table class="data-table">
+			<caption class="sr-only">
+				Kata tanda bahaya yang sudah disetujui. Laporan bermasalah berarti anggota tidak dibayar
+				atau mencentang tanda bahaya.
+			</caption>
+			<thead>
+				<tr>
+					<SortHeader
+						label="Kata"
+						key="kata"
+						sort={f.sortApproved}
+						param="urut"
+						form="sort-approved"
+					/>
+					<th scope="col">Pola</th>
+					<SortHeader
+						label="Laporan bermasalah"
+						key="laporan"
+						sort={f.sortApproved}
+						param="urut"
+						form="sort-approved"
+						num
+					/>
+					<th scope="col" class="num">Laporan lain</th>
+					<SortHeader
+						label="Bobot"
+						key="bobot"
+						sort={f.sortApproved}
+						param="urut"
+						form="sort-approved"
+					/>
+					<th scope="col"><span class="sr-only">Ubah</span></th>
+				</tr>
+			</thead>
+			<tbody>
+				{#each data.approved as k (k.id)}
+					<tr class:is-off={!k.isActive}>
+						<td class="lead-cell">
+							<span class="phrase">{k.phrase}</span>
+							{#if !k.isActive}<span class="tag off">Tidak aktif</span>{/if}
+						</td>
+						<td data-label="Pola" class="muted">{patternLabel(k.pattern)}</td>
+						<td data-label="Laporan bermasalah" class="num">{k.badHits}</td>
+						<td data-label="Laporan lain" class="num">{k.otherHits}</td>
+						<td data-label="Bobot"><WeightScale {k} /></td>
+						<td class="action-cell">
+							<button
+								class="row-btn"
+								type="button"
+								aria-label="Ubah kata {k.phrase}"
+								onclick={() => openEdit(k)}
+							>
+								Ubah
+							</button>
+						</td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	{:else if filtered}
+		<p class="aside-note">
+			Tidak ada kata dengan filter ini. <a class="link" href={resolve('/tanda-bahaya')}>
+				Hapus filter
+			</a> untuk melihat semua.
+		</p>
+	{:else}
+		<p class="aside-note">Belum ada kata. Tambah kata pertama, atau jalankan seed di API Server.</p>
+	{/if}
 	<p class="aside-note">
-		Tidak ada kata dengan filter ini. <a class="link" href={resolve('/tanda-bahaya')}>
-			Hapus filter
-		</a> untuk melihat semua.
+		Laporan bermasalah: anggota tidak dibayar, atau mencentang tanda bahaya. Hanya laporan yang
+		dihitung, satu laporan per pelapor per platform.
+		{#if data.weightsAt}Terakhir dihitung {fmtDateTime(data.weightsAt)}.{/if}
 	</p>
-{:else}
-	<p class="aside-note">Belum ada kata. Tambah kata pertama, atau jalankan seed di API Server.</p>
-{/if}
-<p class="aside-note">
-	Laporan bermasalah: anggota tidak dibayar, atau mencentang tanda bahaya. Hanya laporan yang
-	dihitung, satu laporan per pelapor per platform.
-	{#if data.weightsAt}Terakhir dihitung {fmtDateTime(data.weightsAt)}.{/if}
-</p>
+</section>
+
+<dialog id="review" bind:this={reviewDialog} aria-labelledby="review-title">
+	{#if reviewing}
+		<h2 id="review-title">Tinjau kata “{reviewing.phrase}”</h2>
+		<p class="help">
+			Muncul di {reviewing.badHits} laporan bermasalah dan {reviewing.otherHits} laporan lain. Kalau disetujui,
+			kata ini mulai dicari di setiap lowongan yang dicek.
+		</p>
+		<form method="post" action="?/approve" use:enhance={submit('review')}>
+			<input type="hidden" name="id" value={reviewing.id} />
+			<input type="hidden" name="phrase" value={reviewing.phrase} />
+			<div class="field">
+				<label for="r-pola">Pola</label>
+				<p class="field__error" id="r-pola-error">{reviewErrors.pattern ?? ''}</p>
+				<select
+					class="input"
+					id="r-pola"
+					name="pattern"
+					value={reviewValues.pattern}
+					aria-invalid={reviewErrors.pattern ? 'true' : undefined}
+					aria-describedby="r-pola-error r-pola-help"
+				>
+					<option value="">Pilih pola</option>
+					{#each PATTERNS as p (p.value)}<option value={p.value}>{p.label}</option>{/each}
+				</select>
+				<p class="help" id="r-pola-help">
+					{reviewing.pattern
+						? 'Perkiraan dari tanda bahaya yang paling sering dicentang pelapor. Ganti kalau kurang pas.'
+						: 'Pelapor tidak mencentang tanda bahaya, jadi pilih sendiri yang paling pas.'}
+				</p>
+			</div>
+			<WeightChoice
+				id="r"
+				weight={reviewing.weight}
+				learned={reviewing.badHits + reviewing.otherHits > 0}
+				bind:mode={reviewMode}
+				override={reviewValues.override}
+				error={reviewErrors.weight_override}
+			/>
+			{#if reviewFailed}<p class="field__error">{reviewFailed}</p>{/if}
+			<div class="row split-row">
+				<button
+					class="btn ghost danger"
+					type="submit"
+					formaction="?/reject"
+					formnovalidate
+					aria-describedby="r-reject-help"
+				>
+					Tolak
+				</button>
+				<span class="row-end">
+					<button class="btn ghost" type="button" onclick={() => reviewDialog?.close()}>
+						Batal
+					</button>
+					<button class="btn" type="submit" aria-busy={busy === 'review' ? 'true' : undefined}>
+						Setujui dan pakai
+					</button>
+				</span>
+			</div>
+			<p class="help" id="r-reject-help">Kata yang ditolak tidak akan diusulkan lagi.</p>
+		</form>
+	{/if}
+</dialog>
 
 <dialog id="edit" bind:this={editDialog} aria-labelledby="edit-title">
 	{#if editing}
-		{@const learned = editing.badHits + editing.otherHits > 0}
 		<h2 id="edit-title">Ubah kata “{editing.phrase}”</h2>
 		<p class="help">
 			Bobot menentukan seberapa kuat kata ini mendorong hasil cek ke Tunda dulu. Makin tinggi
@@ -205,57 +417,14 @@
 		<form method="post" action="?/update" use:enhance={submit('update')}>
 			<input type="hidden" name="id" value={editing.id} />
 			<input type="hidden" name="phrase" value={editing.phrase} />
-			<fieldset class="field">
-				<legend class="label">Bobot yang dipakai saat cek</legend>
-				<div class="choices">
-					<label class="choice">
-						<input type="radio" name="mode" value="auto" bind:group={editMode} />
-						<span>
-							<b>Otomatis dari laporan, sekarang {fmtWeight(editing.weight)}</b>
-							<small>
-								{#if learned}
-									Dihitung ulang setiap jam dari laporan anggota. Pilihan ini yang disarankan.
-								{:else}
-									Belum ada laporan yang memuat kata ini, jadi masih bobot awal. Angkanya berubah
-									sendiri begitu laporan masuk.
-								{/if}
-							</small>
-						</span>
-					</label>
-					<label class="choice">
-						<input type="radio" name="mode" value="manual" bind:group={editMode} />
-						<span>
-							<b>Atur sendiri</b>
-							<small>
-								Pakai kalau kamu yakin hitungan otomatis kurang tepat. Angkamu tidak berubah sendiri
-								sampai kamu kembali ke otomatis.
-							</small>
-						</span>
-					</label>
-				</div>
-			</fieldset>
-			{#if editMode === 'manual'}
-				<div class="field">
-					<label for="e-bobot">Bobot pilihanmu, dari 0,1 sampai 3</label>
-					<p class="field__error" id="e-bobot-error">{editErrors?.weight_override ?? ''}</p>
-					<input
-						class="input"
-						id="e-bobot"
-						name="weight_override"
-						inputmode="decimal"
-						autocomplete="off"
-						placeholder="contoh: 2,5"
-						value={editValues.override}
-						aria-invalid={editErrors?.weight_override ? 'true' : undefined}
-						aria-describedby="e-bobot-error e-bobot-guide"
-					/>
-					<ul class="weight-guide" id="e-bobot-guide">
-						<li><b>1</b> belum tentu tanda bahaya</li>
-						<li><b>2</b> tanda bahaya; bersama tanda lain bisa jadi Tunda dulu</li>
-						<li><b>3</b> cukup sendirian untuk Tunda dulu</li>
-					</ul>
-				</div>
-			{/if}
+			<WeightChoice
+				id="e"
+				weight={editing.weight}
+				learned={editing.badHits + editing.otherHits > 0}
+				bind:mode={editMode}
+				override={editValues.override}
+				error={editErrors.weight_override}
+			/>
 			<fieldset class="field">
 				<legend class="label">Dicari saat cek?</legend>
 				<label class="check">
