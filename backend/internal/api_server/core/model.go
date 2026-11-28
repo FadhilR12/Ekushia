@@ -15,6 +15,7 @@ const (
 	FieldWeight         = "weight"
 	FieldWeightOverride = "weight_override"
 	FieldIsActive       = "is_active"
+	FieldWeightsUpdated = "weights_updated_at"
 	FieldPlatformName   = "platform_name"
 	FieldPlatform       = "platform"
 	FieldLink           = "link"
@@ -88,7 +89,7 @@ type Keyword struct {
 	Phrase  string
 	Pattern Pattern
 	Weight  float64
-	// WeightOverride is set by the team in the dashboard. Zero means unset;
+	// WeightOverride is set by the team in the admin panel. Zero means unset;
 	// to silence a phrase the team turns IsActive off instead.
 	WeightOverride float64
 	IsActive       bool
@@ -157,7 +158,7 @@ type CheckResult struct {
 }
 
 // Report is a member's experience with a vacancy. It is never shown to the
-// public; the team reads it in the dashboard.
+// public; the team reads it in the admin panel.
 type Report struct {
 	PlatformName string
 	// PlatformID is the recognized platform, empty when none.

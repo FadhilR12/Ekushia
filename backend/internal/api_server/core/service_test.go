@@ -199,6 +199,21 @@ func (m *mockStorage) ClearContactsBefore(ctx context.Context, cutoff time.Time)
 	return args.Int(0), args.Error(1)
 }
 
+func (m *mockStorage) ListKeywords(ctx context.Context) ([]core.Keyword, error) {
+	args := m.Called(ctx)
+	return args.Get(0).([]core.Keyword), args.Error(1)
+}
+
+func (m *mockStorage) ListCountedReports(ctx context.Context) ([]core.Report, error) {
+	args := m.Called(ctx)
+	return args.Get(0).([]core.Report), args.Error(1)
+}
+
+func (m *mockStorage) UpdateKeywordWeights(ctx context.Context, weights []core.KeywordWeight, at time.Time) error {
+	args := m.Called(ctx, weights, at)
+	return args.Error(0)
+}
+
 type mockFetcher struct {
 	mock.Mock
 }
@@ -206,4 +221,34 @@ type mockFetcher struct {
 func (m *mockFetcher) Fetch(ctx context.Context, url string) (string, error) {
 	args := m.Called(ctx, url)
 	return args.String(0), args.Error(1)
+}
+
+func TestRecomputeWeights(t *testing.T) {
+	svc, d := newService(t)
+	d.storage.On("ListKeywords", mock.Anything).Return([]core.Keyword{
+		{ID: "fee", Phrase: "registration fee", Weight: 3, WeightOverride: 1},
+		{ID: "joki", Phrase: "joki", Weight: 2},
+	}, nil).Once()
+	d.storage.On("ListCountedReports", mock.Anything).Return([]core.Report{
+		{ReporterHash: "a", PlatformName: "Acme", Outcome: core.OutcomeNotPaid, ReceivedText: "Pay the registration fee."},
+	}, nil).Once()
+	d.storage.On("UpdateKeywordWeights", mock.Anything, []core.KeywordWeight{
+		{ID: "fee", BadHits: 1, Weight: 2},
+		{ID: "joki", Weight: 2},
+	}, now.UTC()).Return(nil).Once()
+
+	res, err := svc.RecomputeWeights(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, &core.WeightsResult{Keywords: 2, Learned: 1, At: now.UTC()}, res)
+	d.storage.AssertExpectations(t)
+}
+
+func TestRecomputeWeightsStorageFails(t *testing.T) {
+	svc, d := newService(t)
+	d.storage.On("ListKeywords", mock.Anything).Return([]core.Keyword{}, nil).Once()
+	d.storage.On("ListCountedReports", mock.Anything).Return([]core.Report{}, errors.New("db down")).Once()
+
+	_, err := svc.RecomputeWeights(context.Background())
+	require.Error(t, err)
+	d.storage.AssertNotCalled(t, "UpdateKeywordWeights", mock.Anything, mock.Anything, mock.Anything)
 }

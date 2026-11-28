@@ -65,6 +65,11 @@ func (s seedStorage) CreateReport(context.Context, core.Report) error           
 func (s seedStorage) ClearContactsBefore(context.Context, time.Time) (int, error) {
 	return 0, nil
 }
+func (s seedStorage) ListKeywords(context.Context) ([]core.Keyword, error)      { return s.keywords, nil }
+func (s seedStorage) ListCountedReports(context.Context) ([]core.Report, error) { return nil, nil }
+func (s seedStorage) UpdateKeywordWeights(context.Context, []core.KeywordWeight, time.Time) error {
+	return nil
+}
 
 type noFetch struct{}
 

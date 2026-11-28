@@ -164,3 +164,58 @@ func TestClearContactsBefore(t *testing.T) {
 	assert.Empty(t, get(old.Id))
 	assert.Equal(t, "new@example.com", get(recent.Id))
 }
+
+func TestListKeywordsIncludesInactive(t *testing.T) {
+	s, app := newStorage(t)
+	save(t, app, "keywords", map[string]any{"phrase": "telegram", "pattern": "chat_only", "weight": 2, "is_active": true})
+	save(t, app, "keywords", map[string]any{"phrase": "joki", "pattern": "sold_account", "weight": 2, "is_active": false})
+
+	got, err := s.ListKeywords(context.Background())
+	require.NoError(t, err)
+	assert.Len(t, got, 2)
+}
+
+func TestListCountedReportsNewestFirst(t *testing.T) {
+	s, app := newStorage(t)
+	report := func(story string, counted bool) *pbcore.Record {
+		return save(t, app, "reports", map[string]any{
+			core.FieldPlatformName: "Acme", core.FieldOutcome: "not_paid", core.FieldConsent: true,
+			core.FieldStory: story + strings.Repeat(".", 30), core.FieldReporterHash: "h",
+			core.FieldPatterns: []string{"pay_first"}, core.FieldIsCounted: counted,
+		})
+	}
+	older := report("older", true)
+	report("newer", true)
+	report("spam", false)
+	_, err := app.DB().NewQuery("UPDATE reports SET created = {:c} WHERE id = {:id}").
+		Bind(dbx.Params{"c": "2026-01-01 00:00:00.000Z", "id": older.Id}).Execute()
+	require.NoError(t, err)
+
+	got, err := s.ListCountedReports(context.Background())
+	require.NoError(t, err)
+	require.Len(t, got, 2)
+	assert.True(t, strings.HasPrefix(got[0].Story, "newer"))
+	assert.True(t, strings.HasPrefix(got[1].Story, "older"))
+	assert.Equal(t, []core.Pattern{core.PatternPayFirst}, got[0].Patterns)
+	assert.Equal(t, core.OutcomeNotPaid, got[0].Outcome)
+}
+
+func TestUpdateKeywordWeights(t *testing.T) {
+	s, app := newStorage(t)
+	k := save(t, app, "keywords", map[string]any{"phrase": "telegram", "pattern": "chat_only", "weight": 2, "weight_override": 1, "is_active": true})
+	at := time.Date(2026, 11, 28, 3, 0, 0, 0, time.UTC)
+
+	err := s.UpdateKeywordWeights(context.Background(), []core.KeywordWeight{
+		{ID: k.Id, BadHits: 13, OtherHits: 2, Weight: 2.5},
+	}, at)
+	require.NoError(t, err)
+
+	r, err := app.FindRecordById("keywords", k.Id)
+	require.NoError(t, err)
+	assert.Equal(t, 13, r.GetInt(core.FieldBadHits))
+	assert.Equal(t, 2, r.GetInt(core.FieldOtherHits))
+	assert.Equal(t, 2.5, r.GetFloat(core.FieldWeight))
+	// the team's override is left alone
+	assert.Equal(t, 1.0, r.GetFloat(core.FieldWeightOverride))
+	assert.Equal(t, at, r.GetDateTime(core.FieldWeightsUpdated).Time())
+}

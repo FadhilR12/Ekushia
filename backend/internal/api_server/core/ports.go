@@ -23,6 +23,15 @@ type Storage interface {
 	// ClearContactsBefore blanks the contact of the reports created before
 	// cutoff and returns how many were cleared.
 	ClearContactsBefore(ctx context.Context, cutoff time.Time) (int, error)
+	// ListKeywords returns every red-flag phrase, inactive ones too, so their
+	// weights stay current when the team turns them on again.
+	ListKeywords(ctx context.Context) ([]Keyword, error)
+	// ListCountedReports returns the reports the team keeps counted, newest
+	// first.
+	ListCountedReports(ctx context.Context) ([]Report, error)
+	// UpdateKeywordWeights writes the hit counts and learned weights of the
+	// keywords, all or none, stamped with at.
+	UpdateKeywordWeights(ctx context.Context, weights []KeywordWeight, at time.Time) error
 }
 
 // PageFetcher reads the visible text of a vacancy page.

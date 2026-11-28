@@ -40,3 +40,25 @@ func toPlatform(r *pbcore.Record) core.Platform {
 		EmailDomains: emailDomains,
 	}
 }
+
+// toReport converts a reports record to a report. The contact is left out:
+// nothing in the core reads it.
+func toReport(r *pbcore.Record) core.Report {
+	raw := r.GetStringSlice(core.FieldPatterns)
+	patterns := make([]core.Pattern, 0, len(raw))
+	for _, p := range raw {
+		patterns = append(patterns, core.Pattern(p))
+	}
+	return core.Report{
+		PlatformName: r.GetString(core.FieldPlatformName),
+		PlatformID:   r.GetString(core.FieldPlatform),
+		Link:         r.GetString(core.FieldLink),
+		ReceivedText: r.GetString(core.FieldReceivedText),
+		Outcome:      core.Outcome(r.GetString(core.FieldOutcome)),
+		Patterns:     patterns,
+		OtherFlag:    r.GetString(core.FieldOtherFlag),
+		Story:        r.GetString(core.FieldStory),
+		ReporterHash: r.GetString(core.FieldReporterHash),
+		IsCounted:    r.GetBool(core.FieldIsCounted),
+	}
+}

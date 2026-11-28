@@ -155,3 +155,55 @@ func (s *Storage) ClearContactsBefore(ctx context.Context, cutoff time.Time) (in
 	}
 	return int(n), nil
 }
+
+func (s *Storage) ListKeywords(ctx context.Context) ([]core.Keyword, error) {
+	records, err := s.App.FindAllRecords(collectionKeywords)
+	if err != nil {
+		return nil, fmt.Errorf("failed to find the keywords: %w", err)
+	}
+	keywords := make([]core.Keyword, 0, len(records))
+	for _, r := range records {
+		keywords = append(keywords, toKeyword(r))
+	}
+	return keywords, nil
+}
+
+func (s *Storage) ListCountedReports(ctx context.Context) ([]core.Report, error) {
+	records, err := s.App.FindRecordsByFilter(
+		collectionReports,
+		core.FieldIsCounted+" = true",
+		"-created", 0, 0,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to find the counted reports: %w", err)
+	}
+	reports := make([]core.Report, 0, len(records))
+	for _, r := range records {
+		reports = append(reports, toReport(r))
+	}
+	return reports, nil
+}
+
+func (s *Storage) UpdateKeywordWeights(ctx context.Context, weights []core.KeywordWeight, at time.Time) error {
+	stamp := at.UTC().Format(types.DefaultDateLayout)
+	// raw updates, so the weight job neither changes `updated` nor runs the
+	// record hooks meant for the team's edits
+	err := s.App.RunInTransaction(func(tx pbcore.App) error {
+		for _, w := range weights {
+			_, err := tx.DB().Update(collectionKeywords, dbx.Params{
+				core.FieldBadHits:        w.BadHits,
+				core.FieldOtherHits:      w.OtherHits,
+				core.FieldWeight:         w.Weight,
+				core.FieldWeightsUpdated: stamp,
+			}, dbx.HashExp{"id": w.ID}).WithContext(ctx).Execute()
+			if err != nil {
+				return fmt.Errorf("failed to update keyword %v: %w", w.ID, err)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("failed to update the keyword weights: %w", err)
+	}
+	return nil
+}

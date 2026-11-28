@@ -26,6 +26,19 @@ type Service interface {
 	// ClearOldContacts blanks the contacts of the reports older than
 	// ContactRetention.
 	ClearOldContacts(ctx context.Context) error
+	// RecomputeWeights learns the weight of every keyword from the counted
+	// reports. The override set by the team is left alone and still wins.
+	RecomputeWeights(ctx context.Context) (*WeightsResult, error)
+}
+
+// WeightsResult is what a weight recompute changed.
+type WeightsResult struct {
+	// Keywords is how many keywords were written.
+	Keywords int
+	// Learned is how many of them are contained in at least one counted
+	// report, so their weight comes from the reports.
+	Learned int
+	At      time.Time
 }
 
 type ServiceConfig struct {
@@ -154,4 +167,31 @@ func (s *service) ClearOldContacts(ctx context.Context) error {
 	}
 	s.Logger.Info("cleared the old report contacts", "count", n)
 	return nil
+}
+
+func (s *service) RecomputeWeights(ctx context.Context) (*WeightsResult, error) {
+	keywords, err := s.Storage.ListKeywords(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list the keywords: %w", err)
+	}
+	reports, err := s.Storage.ListCountedReports(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list the counted reports: %w", err)
+	}
+
+	weights := computeWeights(keywords, reports)
+	at := s.Now().UTC()
+	err = s.Storage.UpdateKeywordWeights(ctx, weights, at)
+	if err != nil {
+		return nil, fmt.Errorf("failed to update the keyword weights: %w", err)
+	}
+
+	res := &WeightsResult{Keywords: len(weights), At: at}
+	for _, w := range weights {
+		if w.BadHits+w.OtherHits > 0 {
+			res.Learned++
+		}
+	}
+	s.Logger.Info("recomputed the keyword weights", "keywords", res.Keywords, "learned", res.Learned, "reports", len(reports))
+	return res, nil
 }
