@@ -4,6 +4,16 @@ Ekushia is a vacancy checker for Indonesian remote-work talent. A job seeker pas
 
 > **Status:** MVP of the check flow (Beranda → Memeriksa → Hasil). The report form is next. Start with [`docs/PRD.md`](docs/PRD.md).
 
+## Demo
+
+Check a vacancy (Cek lowongan):
+
+![Checking a vacancy](docs/cek_lowongan.gif)
+
+Share an experience with a platform (Ceritakan pengalaman):
+
+![Sharing an experience](docs/ceritakan_pengalaman.gif)
+
 ## Run locally
 
 With Docker:
