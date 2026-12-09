@@ -1,4 +1,4 @@
-.PHONY: run stop test dev-api dev-web dev-admin
+.PHONY: run stop deploy test dev-api dev-web dev-admin
 
 # runs the API Server, the public web and the admin panel locally with the seed data
 run:
@@ -7,6 +7,10 @@ run:
 
 stop:
 	docker compose -p ekushia_local -f ./deploy/local/docker-compose.yml down
+
+deploy:
+	-make stop
+	docker compose -p ekushia_local -f ./deploy/local/docker-compose.yml up --build -d
 
 test:
 	cd backend && go test -short ./...
