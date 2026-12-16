@@ -57,7 +57,7 @@ services:
     environment:
       - PORT=7987
       # the address at the team's end of the SSH tunnel
-      - ORIGIN=http://localhost:7987
+      - ORIGIN=http://10.8.0.1:7987
       - POCKETBASE_URL=http://api_server:7988
     ports:
       - 10.8.0.1:7987:7987
