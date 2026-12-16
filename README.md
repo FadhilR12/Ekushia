@@ -35,6 +35,35 @@ make dev-web                                   # public web dev server
 
 Tests: `make test`.
 
+## Deploy
+
+On the VPS, once:
+
+```sh
+cp deploy/production/.env.example deploy/production/.env   # then fill in every value
+chmod 600 deploy/production/.env
+```
+
+Then, for every release:
+
+```sh
+git pull && make deploy
+```
+
+| Service | Port | Reachable from |
+| --- | --- | --- |
+| public_web | 7986 | The internet: http://54.179.59.79:7986 |
+| admin_panel | 7987 | The VPS only, through the tunnel |
+| api_server | 7988 | The VPS only, through the tunnel |
+
+Open the tunnel from your own computer, then use http://localhost:7987 (admin panel) and http://localhost:7988/_/ (PocketBase dashboard):
+
+```sh
+ssh -N -L 7987:127.0.0.1:7987 -L 7988:127.0.0.1:7988 <user>@54.179.59.79
+```
+
+The accounts in `.env` are created only on the first start. Change the passwords in the dashboard afterwards.
+
 ## Env
 
 | Service | Variable | Purpose |
@@ -42,9 +71,9 @@ Tests: `make test`.
 | api_server | `PORT` | Port of `serve` (Docker entrypoint) |
 | api_server | `SUPERUSER_EMAIL`, `SUPERUSER_PASS` | First dashboard account, created by the migration |
 | api_server | `REPORTER_SALT` | Required. Salts the hash of IP and user agent that counts one reporter once; a long random value in production |
-| api_server | `SEED_DATA` | `true` runs the migrations and the seed before serving (local only) |
+| api_server | `SEED_DATA` | `true` runs the migrations and the seed before serving (local only); `lists` does the same without the sample reports (production) |
 | public_web | `API_SERVER_URL` | Where the public web's server calls `POST /api/check` |
-| public_web | `PORT`, `ORIGIN` | adapter-node settings |
+| public_web, admin_panel | `PORT`, `ORIGIN` | adapter-node settings. `ORIGIN` must be the address in the browser, or every form gets a 403 |
 
 The API Server trusts `X-Forwarded-For` for its rate limit (30 checks per IP per hour), so it must only be reachable from the public web's server, never from the internet directly.
 
@@ -74,7 +103,7 @@ Ekushia/
 │   ├── cmd/api_server/
 │   └── internal/api_server/{core,driver,driven}/
 ├── frontend/public_web/      # SvelteKit + Tailwind
-├── deploy/{build,local}/
+├── deploy/{build,local,production}/
 ├── docs/
 └── Makefile
 ```

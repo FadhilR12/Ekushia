@@ -8,9 +8,15 @@ run:
 stop:
 	docker compose -p ekushia_local -f ./deploy/local/docker-compose.yml down
 
+# runs the production stack on the VPS; needs deploy/production/.env, see its .env.example.
+# The local stack is stopped only once the new images are built, it uses the same ports.
 deploy:
-	-make stop
-	docker compose -p ekushia_local -f ./deploy/local/docker-compose.yml up --build -d
+	@test -f ./deploy/production/.env || { echo "deploy/production/.env is missing: copy .env.example and fill it in"; exit 1; }
+	docker compose -f ./deploy/production/docker-compose.yml config --quiet
+	docker compose -f ./deploy/production/docker-compose.yml build
+	-$(MAKE) stop
+	docker compose -f ./deploy/production/docker-compose.yml up -d
+	docker compose -f ./deploy/production/docker-compose.yml ps
 
 test:
 	cd backend && go test -short ./...

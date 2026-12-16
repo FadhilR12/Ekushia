@@ -7,8 +7,8 @@ Vacancy checker for Indonesian remote-work talent (IDNRemote community). The pro
 - `backend/`: Go + PocketBase API Server, its own `go.mod` (Go 1.27, PocketBase v0.40).
 - `frontend/public_web/`: SvelteKit 2, Svelte 5 runes, TypeScript, Tailwind v4, adapter-node.
 - `frontend/admin_panel/`: the private admin app, same stack plus the PocketBase JS SDK, called only server-side; signs in as an `admins` record (httpOnly `pb_auth` cookie).
-- `deploy/build/<service>/Dockerfile`, `deploy/local/docker-compose.yml`.
-- `Makefile`: `make run` (Docker), `make test`, `make dev-api`, `make dev-web`, `make dev-admin`.
+- `deploy/build/<service>/Dockerfile`, `deploy/local/docker-compose.yml`, `deploy/production/docker-compose.yml` (VPS; only the public web is public).
+- `Makefile`: `make run` (Docker), `make deploy` (on the VPS), `make test`, `make dev-api`, `make dev-web`, `make dev-admin`.
 
 ## Backend architecture (hexagonal, same as ../idnremote)
 

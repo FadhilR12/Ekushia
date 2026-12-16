@@ -1,0 +1,63 @@
+# The production stack on the VPS. Only the public web is reachable from the
+# internet. The admin panel and the API Server (with the PocketBase dashboard)
+# listen on the VPS's loopback only and are opened through an SSH tunnel, see
+# "Deploy" in README.md. Docker's published ports bypass ufw, so keep the
+# 127.0.0.1 prefixes.
+#
+# The values come from deploy/production/.env, see .env.example.
+name: ekushia_production
+
+services:
+  api_server:
+    build:
+      context: ../..
+      dockerfile: ./deploy/build/api_server/Dockerfile
+    restart: unless-stopped
+    environment:
+      # both accounts are created once, on the first start with an empty
+      # database; change the passwords in the dashboard afterwards
+      - SUPERUSER_EMAIL=${SUPERUSER_EMAIL:?is required}
+      - SUPERUSER_PASS=${SUPERUSER_PASS:?is required}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:?is required}
+      - ADMIN_PASS=${ADMIN_PASS:?is required}
+      - REPORTER_SALT=${REPORTER_SALT:?is required}
+      # the platforms and the red-flag phrases, without the sample reports
+      - SEED_DATA=lists
+      - PORT=7988
+    ports:
+      - 127.0.0.1:7988:7988
+    volumes:
+      - api_server_data:/app/pb_data
+
+  public_web:
+    build:
+      context: ../..
+      dockerfile: ./deploy/build/public_web/Dockerfile
+    restart: unless-stopped
+    environment:
+      - PORT=7986
+      # must be the address in the reader's browser, or every form gets a 403
+      - ORIGIN=${PUBLIC_WEB_ORIGIN:?is required}
+      - API_SERVER_URL=http://api_server:7988
+    ports:
+      - 7986:7986
+    depends_on:
+      - api_server
+
+  admin_panel:
+    build:
+      context: ../..
+      dockerfile: ./deploy/build/admin_panel/Dockerfile
+    restart: unless-stopped
+    environment:
+      - PORT=7987
+      # the address at the team's end of the SSH tunnel
+      - ORIGIN=http://localhost:7987
+      - POCKETBASE_URL=http://api_server:7988
+    ports:
+      - 127.0.0.1:7987:7987
+    depends_on:
+      - api_server
+
+volumes:
+  api_server_data:
