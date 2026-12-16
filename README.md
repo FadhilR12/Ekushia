@@ -52,9 +52,15 @@ git pull && make deploy
 
 | Service | Port | Reachable from |
 | --- | --- | --- |
-| public_web | 7986 | The internet: http://54.179.59.79:7986 |
+| public_web | 7986 | The internet, through nginx: https://ekushia.fadhilr.com |
 | admin_panel | 7987 | The VPS only, through the tunnel |
 | api_server | 7988 | The VPS only, through the tunnel |
+
+nginx on the VPS ends the HTTPS and proxies to `127.0.0.1:7986`. It must pass the reader's IP, which the rate limits and the reporter hash use:
+
+```nginx
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+```
 
 Open the tunnel from your own computer, then use http://localhost:7987 (admin panel) and http://localhost:7988/_/ (PocketBase dashboard):
 
@@ -72,6 +78,7 @@ The accounts in `.env` are created only on the first start. Change the passwords
 | api_server | `SUPERUSER_EMAIL`, `SUPERUSER_PASS` | First dashboard account, created by the migration |
 | api_server | `REPORTER_SALT` | Required. Salts the hash of IP and user agent that counts one reporter once; a long random value in production |
 | api_server | `SEED_DATA` | `true` runs the migrations and the seed before serving (local only); `lists` does the same without the sample reports (production) |
+| public_web | `ADDRESS_HEADER`, `XFF_DEPTH` | adapter-node settings that read the reader's IP behind nginx (production) |
 | public_web | `API_SERVER_URL` | Where the public web's server calls `POST /api/check` |
 | public_web, admin_panel | `PORT`, `ORIGIN` | adapter-node settings. `ORIGIN` must be the address in the browser, or every form gets a 403 |
 

@@ -1,8 +1,8 @@
-# The production stack on the VPS. Only the public web is reachable from the
-# internet. The admin panel and the API Server (with the PocketBase dashboard)
-# listen on the VPS's loopback only and are opened through an SSH tunnel, see
-# "Deploy" in README.md. Docker's published ports bypass ufw, so keep the
-# 127.0.0.1 prefixes.
+# The production stack on the VPS. Every port listens on the VPS's loopback
+# only: nginx on the VPS serves the public web over HTTPS, and the admin panel
+# and the API Server (with the PocketBase dashboard) are opened through an SSH
+# tunnel, see "Deploy" in README.md. Docker's published ports bypass ufw, so
+# keep the 127.0.0.1 prefixes.
 #
 # The values come from deploy/production/.env, see .env.example.
 name: ekushia_production
@@ -39,8 +39,13 @@ services:
       # must be the address in the reader's browser, or every form gets a 403
       - ORIGIN=${PUBLIC_WEB_ORIGIN:?is required}
       - API_SERVER_URL=http://api_server:7988
+      # the reader's IP, for the rate limits and the reporter hash. nginx must
+      # append it to this header, or every form fails. Depth 1 reads the entry
+      # nginx added, not one the caller sent.
+      - ADDRESS_HEADER=X-Forwarded-For
+      - XFF_DEPTH=1
     ports:
-      - 7986:7986
+      - 127.0.0.1:7986:7986
     depends_on:
       - api_server
 
