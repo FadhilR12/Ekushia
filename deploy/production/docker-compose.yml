@@ -25,7 +25,7 @@ services:
       - SEED_DATA=lists
       - PORT=7988
     ports:
-      - 127.0.0.1:7988:7988
+      - 10.8.0.1:7988:7988
     volumes:
       - api_server_data:/app/pb_data
 
@@ -60,7 +60,7 @@ services:
       - ORIGIN=http://localhost:7987
       - POCKETBASE_URL=http://api_server:7988
     ports:
-      - 127.0.0.1:7987:7987
+      - 10.8.0.1:7987:7987
     depends_on:
       - api_server
 
