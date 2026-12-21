@@ -83,7 +83,15 @@
 		content="Tempel link atau pesan recruiter, dapatkan saran langkah berikutnya dari pengalaman anggota IDNRemote."
 	/>
 	<meta property="og:type" content="website" />
-	<meta name="twitter:card" content="summary" />
+	<meta property="og:url" content="https://ekushia.fadhilr.com/" />
+	<meta property="og:site_name" content="Ekushia" />
+	<meta property="og:locale" content="id_ID" />
+	<meta property="og:image" content="https://ekushia.fadhilr.com/og-image.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="Ekushia: cek lowongan kerja remote sebelum melamar" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:image" content="https://ekushia.fadhilr.com/og-image.png" />
 </svelte:head>
 
 {#if view === 'checking'}
