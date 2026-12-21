@@ -1,5 +1,8 @@
 <script lang="ts">
 	import './layout.css';
+	import { onMount } from 'svelte';
+	import { env } from '$env/dynamic/public';
+	import { startAnalytics } from '$lib/analytics';
 	import Navbar from '$lib/components/navbar.svelte';
 	import Footer from '$lib/components/footer.svelte';
 	import AboutDialog from '$lib/components/about_dialog.svelte';
@@ -7,6 +10,8 @@
 
 	let { children } = $props();
 	let aboutOpen = $state(false);
+
+	onMount(() => startAnalytics(env.PUBLIC_GA_ID));
 </script>
 
 <Navbar onAbout={() => (aboutOpen = true)} />

@@ -258,6 +258,7 @@ Only the API Server touches PocketBase. `public_web` calls it from its server si
   - has a 5-second timeout and a 1 MB cap;
   - never executes scripts.
 - **Admin app:** private, not linked from the public web, behind its own sign-in (an httpOnly cookie). Report contacts are shown only there.
+- **Visit analytics:** the public web loads Google Analytics 4 only when `PUBLIC_GA_ID` is set. It counts page views; the check and report forms are POSTed, so the checked input, report bodies and contacts never reach it. The reports are read in Google Analytics by the accounts given access there; the admin app links to it ("Analitik"). The public sees only the measurement ID in the page source.
 - **Spam defenses:** a honeypot field and rate limits on the report form. Add a CAPTCHA only if spam appears.
 
 ## Design

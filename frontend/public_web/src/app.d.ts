@@ -8,6 +8,12 @@ declare global {
 		// interface PageState {}
 		// interface Platform {}
 	}
+
+	// Google Analytics (see $lib/analytics.ts)
+	interface Window {
+		dataLayer: unknown[];
+		gtag?: (...args: unknown[]) => void;
+	}
 }
 
 export {};

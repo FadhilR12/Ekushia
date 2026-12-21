@@ -80,6 +80,7 @@ The accounts in `.env` are created only on the first start. Change the passwords
 | api_server | `SEED_DATA` | `true` runs the migrations and the seed before serving (local only); `lists` does the same without the sample reports (production) |
 | public_web | `ADDRESS_HEADER`, `XFF_DEPTH` | adapter-node settings that read the reader's IP behind nginx (production) |
 | public_web | `API_SERVER_URL` | Where the public web's server calls `POST /api/check` |
+| public_web | `PUBLIC_GA_ID` | Optional. Google Analytics 4 measurement ID (`G-...`); while empty, no analytics tag is loaded. Read the visits in Google Analytics (the admin panel links to it as "Analitik") |
 | public_web, admin_panel | `PORT`, `ORIGIN` | adapter-node settings. `ORIGIN` must be the address in the browser, or every form gets a 403 |
 
 The API Server trusts `X-Forwarded-For` for its rate limit (30 checks per IP per hour), so it must only be reachable from the public web's server, never from the internet directly.

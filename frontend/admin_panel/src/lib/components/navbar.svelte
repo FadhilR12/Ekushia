@@ -14,6 +14,9 @@
 			match: (p: string) => p.startsWith('/tanda-bahaya')
 		}
 	];
+
+	// visit analytics live in Google Analytics, open only to the accounts given access
+	const ANALYTICS_URL = 'https://analytics.google.com/analytics/web/';
 </script>
 
 <a class="skip-link" href="#main">Langsung ke isi halaman</a>
@@ -27,6 +30,7 @@
 						{l.label}
 					</a>
 				{/each}
+				<a href={ANALYTICS_URL} target="_blank" rel="noopener noreferrer">Analitik ↗</a>
 			</nav>
 			<form class="logout" method="post" action={resolve('/logout')}>
 				<button type="submit">Keluar</button>
