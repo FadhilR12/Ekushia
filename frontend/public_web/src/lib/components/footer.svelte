@@ -4,7 +4,7 @@
 
 <footer class="border-t border-line">
 	<div
-		class="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-1.5 text-[0.72rem] text-faint"
+		class="mx-auto flex w-full max-w-[1080px] flex-wrap items-center justify-between gap-x-4 gap-y-2 py-1.5 pr-16 pl-4 min-[1200px]:pr-4 text-[0.72rem] text-faint"
 	>
 		<span>© 2026 Ekushia, Komunitas IDNRemote</span>
 		<button
